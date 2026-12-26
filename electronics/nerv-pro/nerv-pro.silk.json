@@ -1,0 +1,21 @@
+{
+  "SILK_R_LEG": ["F", "J11"],
+  "SILK_L_LEG": ["F", "J12"],
+  "SILK_R_ARM": ["F", "J13"],
+  "SILK_L_ARM": ["F", "J14"],
+  "SILK_WAIST": ["F", "J15"],
+  "SILK_BRAKE_1": ["F", "J5"],
+  "SILK_BRAKE_2": ["F", "J7"],
+  "SILK_HEAD": ["F", "J2"],
+  "SILK_USB": ["F", "J3"],
+  "SILK_STOP": ["F", "J4"],
+  "SILK_SWD": ["F", "J6"],
+  "SILK_48V": ["F", "J1"],
+  "SILK_PLUS_B": ["B"],
+  "SILK_MINUS_B": ["B"],
+  "SILK_TITLE": ["F"],
+  "SILK_LOGO_F": ["F"],
+  "SILK_HV_F": ["F"],
+  "SILK_LOGO_B": ["B"],
+  "SILK_HV_B": ["B"]
+}

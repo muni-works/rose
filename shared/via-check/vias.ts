@@ -52,10 +52,11 @@ const meet = ({ shape: a, box: p }: Piece, { shape: b, box: q }: Piece): boolean
 
 /** A net's copper in groups that meet without a via, and the groups each via joins. */
 export type Net = { ends: (refs: string[]) => Set<number>; vias: number[][] };
-const readNet = (board: Copper, net: string): Net => {
-  const pads = board.pads.filter((p) => p.net === net).flatMap((p) => p.shapes.map((shape) => ({ ...piece(shape), layers: p.layers, ref: p.name.split(" pad ")[0], id: p as object })));
-  const fills = board.zones.filter((z) => z.net === net).flatMap((z) => (z.copper ?? []).map((points) => ({ ...piece({ points, filled: true, grow: 0 }), layers: [z.layer], ref: "", id: {} })));
-  const wide = board.traces.filter((t) => t.net === net && t.width >= WIDE).map((t) => ({ ...piece({ points: [t.start, t.end], filled: false, grow: t.width / 2 }), layers: [t.layer], ref: "", id: {} }));
+/** `pads`: the group of each pad, by its name. `thinnest`: thinner tracks don't count. */
+export const readNet = (board: Copper, net: string, thinnest = WIDE): Net & { pads: Map<string, number> } => {
+  const pads = board.pads.filter((p) => p.net === net).flatMap((p) => p.shapes.map((shape) => ({ ...piece(shape), layers: p.layers, ref: p.name.split(" pad ")[0], name: p.name, id: p as object })));
+  const fills = board.zones.filter((z) => z.net === net).flatMap((z) => (z.copper ?? []).map((points) => ({ ...piece({ points, filled: true, grow: 0 }), layers: [z.layer], ref: "", name: "", id: {} })));
+  const wide = board.traces.filter((t) => t.net === net && t.width >= thinnest).map((t) => ({ ...piece({ points: [t.start, t.end], filled: false, grow: t.width / 2 }), layers: [t.layer], ref: "", name: "", id: {} }));
   const pieces = [...pads, ...fills, ...wide];
   // A pin through the board joins its layers.
   const root = pieces.map((_, i) => i);
@@ -70,6 +71,7 @@ const readNet = (board: Copper, net: string): Net => {
     return [...new Set(pieces.flatMap((p, i) => (p.layers.some((l) => layers.includes(l)) && meet(p, dot) ? [find(i)] : [])))];
   };
   return {
+    pads: new Map(pieces.flatMap((p, i) => (p.name ? [[p.name, find(i)] as const] : []))),
     ends: (refs) => new Set(pieces.flatMap((p, i) => (refs.includes(p.ref) ? [find(i)] : []))),
     vias: board.vias.filter((v) => v.net === net).map(joins).filter((g) => g.length > 1),
   };

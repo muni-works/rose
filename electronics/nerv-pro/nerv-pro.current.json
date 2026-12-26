@@ -1,0 +1,571 @@
+{
+ "by": "nerv, 2026-12-26",
+ "each": 3.5,
+ "fewest": 4,
+ "why": "A 0.25 mm hole with 20 um of copper has 0.55 mOhm over the 0.5 mm from F.Cu to In3: 7 mW at 3.5 A, 27 mW if one takes double its share (calculated). Fewer than four never, so that one broken via doesn't matter",
+ "paths": [
+  {
+   "net": "VIN_RAW",
+   "from": [
+    "J1"
+   ],
+   "to": [
+    "F1"
+   ],
+   "amps": 80,
+   "why": "F1's rating"
+  },
+  {
+   "net": "VIN_F",
+   "from": [
+    "F1"
+   ],
+   "to": [
+    "Q1",
+    "Q72"
+   ],
+   "amps": 80
+  },
+  {
+   "net": "VIN",
+   "from": [
+    "Q1",
+    "Q72"
+   ],
+   "to": [
+    "RS1",
+    "RS2"
+   ],
+   "amps": 80
+  },
+  {
+   "net": "VIN_S",
+   "from": [
+    "RS1",
+    "RS2"
+   ],
+   "to": [
+    "Q2",
+    "Q3",
+    "Q71"
+   ],
+   "amps": 80
+  },
+  {
+   "net": "VBUS48",
+   "from": [
+    "Q2",
+    "Q3",
+    "Q71"
+   ],
+   "to": [
+    "RS11",
+    "RS12",
+    "RS13",
+    "RS14",
+    "RS15"
+   ],
+   "amps": 80
+  },
+  {
+   "net": "VBUS48",
+   "from": [
+    "Q2",
+    "Q3",
+    "Q71"
+   ],
+   "to": [
+    "RS11"
+   ],
+   "amps": 45.6,
+   "why": "the leg's slow trip, highest"
+  },
+  {
+   "net": "P1_SH",
+   "from": [
+    "RS11"
+   ],
+   "to": [
+    "Q11",
+    "Q51"
+   ],
+   "amps": 45.6
+  },
+  {
+   "net": "P1_SRC",
+   "from": [
+    "Q11",
+    "Q51"
+   ],
+   "to": [
+    "Q21",
+    "Q61"
+   ],
+   "amps": 45.6
+  },
+  {
+   "net": "P1_OUT",
+   "from": [
+    "Q21",
+    "Q61"
+   ],
+   "to": [
+    "J11"
+   ],
+   "amps": 45.6
+  },
+  {
+   "net": "GND",
+   "from": [
+    "J11"
+   ],
+   "to": [
+    "J1"
+   ],
+   "amps": 45.6
+  },
+  {
+   "net": "GND",
+   "from": [
+    "D31"
+   ],
+   "to": [
+    "J1"
+   ],
+   "amps": 5,
+   "why": "the cable's current when the branch opens, the diode's rating"
+  },
+  {
+   "net": "P1_OUT",
+   "from": [
+    "D31"
+   ],
+   "to": [
+    "J11"
+   ],
+   "amps": 5
+  },
+  {
+   "net": "GND",
+   "from": [
+    "D61"
+   ],
+   "to": [
+    "J1"
+   ],
+   "amps": 5
+  },
+  {
+   "net": "P1_OUT",
+   "from": [
+    "D61"
+   ],
+   "to": [
+    "J11"
+   ],
+   "amps": 5
+  },
+  {
+   "net": "VBUS48",
+   "from": [
+    "Q2",
+    "Q3",
+    "Q71"
+   ],
+   "to": [
+    "RS12"
+   ],
+   "amps": 45.6
+  },
+  {
+   "net": "P2_SH",
+   "from": [
+    "RS12"
+   ],
+   "to": [
+    "Q12",
+    "Q52"
+   ],
+   "amps": 45.6
+  },
+  {
+   "net": "P2_SRC",
+   "from": [
+    "Q12",
+    "Q52"
+   ],
+   "to": [
+    "Q22",
+    "Q62"
+   ],
+   "amps": 45.6
+  },
+  {
+   "net": "P2_OUT",
+   "from": [
+    "Q22",
+    "Q62"
+   ],
+   "to": [
+    "J12"
+   ],
+   "amps": 45.6
+  },
+  {
+   "net": "GND",
+   "from": [
+    "J12"
+   ],
+   "to": [
+    "J1"
+   ],
+   "amps": 45.6
+  },
+  {
+   "net": "GND",
+   "from": [
+    "D32"
+   ],
+   "to": [
+    "J1"
+   ],
+   "amps": 5
+  },
+  {
+   "net": "P2_OUT",
+   "from": [
+    "D32"
+   ],
+   "to": [
+    "J12"
+   ],
+   "amps": 5
+  },
+  {
+   "net": "GND",
+   "from": [
+    "D62"
+   ],
+   "to": [
+    "J1"
+   ],
+   "amps": 5
+  },
+  {
+   "net": "P2_OUT",
+   "from": [
+    "D62"
+   ],
+   "to": [
+    "J12"
+   ],
+   "amps": 5
+  },
+  {
+   "net": "VBUS48",
+   "from": [
+    "Q2",
+    "Q3",
+    "Q71"
+   ],
+   "to": [
+    "RS13"
+   ],
+   "amps": 17.9,
+   "why": "arm, waist: slow trip"
+  },
+  {
+   "net": "P3_SH",
+   "from": [
+    "RS13"
+   ],
+   "to": [
+    "Q13"
+   ],
+   "amps": 17.9
+  },
+  {
+   "net": "P3_SRC",
+   "from": [
+    "Q13"
+   ],
+   "to": [
+    "Q23"
+   ],
+   "amps": 17.9
+  },
+  {
+   "net": "P3_OUT",
+   "from": [
+    "Q23"
+   ],
+   "to": [
+    "J13"
+   ],
+   "amps": 17.9
+  },
+  {
+   "net": "GND",
+   "from": [
+    "J13"
+   ],
+   "to": [
+    "J1"
+   ],
+   "amps": 17.9
+  },
+  {
+   "net": "GND",
+   "from": [
+    "D33"
+   ],
+   "to": [
+    "J1"
+   ],
+   "amps": 5
+  },
+  {
+   "net": "P3_OUT",
+   "from": [
+    "D33"
+   ],
+   "to": [
+    "J13"
+   ],
+   "amps": 5
+  },
+  {
+   "net": "VBUS48",
+   "from": [
+    "Q2",
+    "Q3",
+    "Q71"
+   ],
+   "to": [
+    "RS14"
+   ],
+   "amps": 17.9
+  },
+  {
+   "net": "P4_SH",
+   "from": [
+    "RS14"
+   ],
+   "to": [
+    "Q14"
+   ],
+   "amps": 17.9
+  },
+  {
+   "net": "P4_SRC",
+   "from": [
+    "Q14"
+   ],
+   "to": [
+    "Q24"
+   ],
+   "amps": 17.9
+  },
+  {
+   "net": "P4_OUT",
+   "from": [
+    "Q24"
+   ],
+   "to": [
+    "J14"
+   ],
+   "amps": 17.9
+  },
+  {
+   "net": "GND",
+   "from": [
+    "J14"
+   ],
+   "to": [
+    "J1"
+   ],
+   "amps": 17.9
+  },
+  {
+   "net": "GND",
+   "from": [
+    "D34"
+   ],
+   "to": [
+    "J1"
+   ],
+   "amps": 5
+  },
+  {
+   "net": "P4_OUT",
+   "from": [
+    "D34"
+   ],
+   "to": [
+    "J14"
+   ],
+   "amps": 5
+  },
+  {
+   "net": "VBUS48",
+   "from": [
+    "Q2",
+    "Q3",
+    "Q71"
+   ],
+   "to": [
+    "RS15"
+   ],
+   "amps": 17.9
+  },
+  {
+   "net": "P5_SH",
+   "from": [
+    "RS15"
+   ],
+   "to": [
+    "Q15"
+   ],
+   "amps": 17.9
+  },
+  {
+   "net": "P5_SRC",
+   "from": [
+    "Q15"
+   ],
+   "to": [
+    "Q25"
+   ],
+   "amps": 17.9
+  },
+  {
+   "net": "P5_OUT",
+   "from": [
+    "Q25"
+   ],
+   "to": [
+    "J15"
+   ],
+   "amps": 17.9
+  },
+  {
+   "net": "GND",
+   "from": [
+    "J15"
+   ],
+   "to": [
+    "J1"
+   ],
+   "amps": 17.9
+  },
+  {
+   "net": "GND",
+   "from": [
+    "D35"
+   ],
+   "to": [
+    "J1"
+   ],
+   "amps": 5
+  },
+  {
+   "net": "P5_OUT",
+   "from": [
+    "D35"
+   ],
+   "to": [
+    "J15"
+   ],
+   "amps": 5
+  },
+  {
+   "net": "VBUS48",
+   "from": [
+    "RS11",
+    "RS12",
+    "RS13",
+    "RS14",
+    "RS15"
+   ],
+   "to": [
+    "F3"
+   ],
+   "amps": 7,
+   "why": "F3's rating"
+  },
+  {
+   "net": "BRK_F",
+   "from": [
+    "F3"
+   ],
+   "to": [
+    "J5"
+   ],
+   "amps": 7
+  },
+  {
+   "net": "BRK_D",
+   "from": [
+    "J5"
+   ],
+   "to": [
+    "Q8"
+   ],
+   "amps": 7
+  },
+  {
+   "net": "GND",
+   "from": [
+    "Q8"
+   ],
+   "to": [
+    "J1"
+   ],
+   "amps": 7
+  },
+  {
+   "net": "VBUS48",
+   "from": [
+    "RS11",
+    "RS12",
+    "RS13",
+    "RS14",
+    "RS15"
+   ],
+   "to": [
+    "F5"
+   ],
+   "amps": 7
+  },
+  {
+   "net": "BRK2_F",
+   "from": [
+    "F5"
+   ],
+   "to": [
+    "J7"
+   ],
+   "amps": 7
+  },
+  {
+   "net": "BRK2_D",
+   "from": [
+    "J7"
+   ],
+   "to": [
+    "Q18"
+   ],
+   "amps": 7
+  },
+  {
+   "net": "GND",
+   "from": [
+    "Q18"
+   ],
+   "to": [
+    "J1"
+   ],
+   "amps": 7
+  }
+ ]
+}

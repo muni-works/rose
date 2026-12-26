@@ -2,7 +2,7 @@
 # nerv: KiCad 10.0.9's DRC of the board with our own rules, areas refilled, on scratch copies.
 # First it proves the rules count: the high-voltage class is set to 5 mm, and KiCad has to complain about it.
 # Then the parts' own metal against foreign copper on the filled board, which KiCad doesn't look at,
-# and the number of vias side by side on every high-current path.
+# the number of vias side by side on every high-current path, and pads of power nets that only a thin track connects.
 #   drc.sh nerv.kicad_pcb OUT
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -31,4 +31,5 @@ const errors=real.violations.filter(v=>v.severity==="error").length+real.unconne
 process.exit(errors?1:0)' "$out"
 node ../../shared/metal-check/metal.ts "$out/real/nerv.kicad_pcb" nerv.metal.json --parts nerv.parts.json --volts nerv.volts.json --filled
 node ../../shared/via-check/vias.ts "$out/real/nerv.kicad_pcb" nerv.current.json
+node ../../shared/thin-check/thin.ts "$out/real/nerv.kicad_pcb" nerv.thin.json
 echo "$sum" > "$out/checked.sha256"

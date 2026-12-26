@@ -1,0 +1,31 @@
+{
+ "by": "paseo agent cf5bc70c",
+ "wide": 1,
+ "nets": ["VIN_RAW","VIN_F","VIN","VIN_S","VBUS48","P1_SH","P1_SRC","P1_OUT","P2_SH","P2_SRC","P2_OUT","P3_SH","P3_SRC","P3_OUT","P4_SH","P4_SRC","P4_OUT","BRK_F","BRK_D","PC48","VIN_BK"],
+ "partly": [
+  {"net":"GND","parts":["J11","J1","D31","J12","D32","J13","D33","J14","D34","Q8","J2","C1","C8","C9","C12","C50","C51","C52","C53","C58","C59","C60","C61","C62","C63","C71","C72","C73","C303","C403","C503","C603"],"why":"Plugs, clamps, brake transistors and the capacitors of the power stages. Chips and small parts carry little current to ground."}
+ ],
+ "thin": [
+  {"net":"VIN_F","pads":["D45.2","U1.4"],"why":"Gate clamp and sense pin of the ideal diode"},
+  {"net":"VIN","pads":["R1.2","R91.1","U1.6"],"why":"Supply and sense pins of U1, voltage divider"},
+  {"net":"VIN","pads":["F4.1"],"why":"The 5 V supply's own 0.5 A fuse"},
+  {"net":"VIN_BK","pads":["F4.2","R20.1","U5.2"],"why":"The 5 V supply, behind its 0.5 A fuse"},
+  {"net":"VBUS48","pads":["C5.2","U2.13","R311.1","R411.1","R511.1","R611.1","R94.1","R95.1"],"why":"Chip supply pins behind 100 ohm, boost capacitor, voltage divider"},
+  {"net":"VBUS48","pads":["C50.1"],"why":"2.2 uF ceramic, one of several; the board is finished and stays"},
+  {"net":"P2_OUT","pads":["C403.1"],"why":"2.2 uF ceramic; the board is finished and stays"},
+  {"net":"P3_OUT","pads":["C503.1"],"why":"2.2 uF ceramic; the board is finished and stays"},
+  {"net":"P1_SH","pads":["R320.1","R321.1","R322.1"],"why":"Pre-charge resistors, 120 ohm each, only for a moment"},
+  {"net":"P2_SH","pads":["R420.1","R421.1","R422.1"],"why":"As P1_SH"},
+  {"net":"P3_SH","pads":["R520.1","R521.1","R522.1","R523.1"],"why":"As P1_SH"},
+  {"net":"P4_SH","pads":["R620.1","R621.1","R622.1","R623.1"],"why":"As P1_SH"},
+  {"net":"P1_SRC","pads":["C302.2","U11.13","Q41.2"],"why":"Boost capacitor and source pin of the port's chip; the pre-charge transistor, only for a moment"},
+  {"net":"P2_SRC","pads":["C402.2","U12.13","Q42.2"],"why":"As P1_SRC"},
+  {"net":"P3_SRC","pads":["C502.2","U13.13","Q43.2"],"why":"As P1_SRC"},
+  {"net":"P4_SRC","pads":["C602.2","U14.13","Q44.2"],"why":"As P1_SRC"},
+  {"net":"P1_OUT","pads":["R330.1"],"why":"Voltage divider"},
+  {"net":"P2_OUT","pads":["R430.1"],"why":"Voltage divider"},
+  {"net":"P3_OUT","pads":["R530.1"],"why":"Voltage divider"},
+  {"net":"P4_OUT","pads":["R630.1"],"why":"Voltage divider"},
+  {"net":"BRK_D","pads":["R101.1"],"why":"Voltage divider, 499 kohm"}
+ ]
+}
