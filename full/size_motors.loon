@@ -1,0 +1,47 @@
+; size_motors.loon -- rook full, 1.82 m: where the motors sit, as plain cylinders. LAYOUT ONLY, nothing here is a part.
+; Run with VCAD_LOON_PATH=<repo root>. mm. x forward, y left, z up from the FLOOR, standing. Sums and choices: SIZE.md
+; Positions are the mini's times S. NARROW true: shoulders and hips moved in, everything else the same.
+[use shared.robstride [RS04_D RS04_BODY_L RS04_COVER_L RS04_COVER_D RS03_D RS03_LEN RS06_D RS06_LEN RS00_D RS00_LEN]]
+[let NARROW false]
+[let S 1.664]
+[let D2R 0.017453292519943295]
+[let up [fn [z] [* S [+ z 570.0]]]]                 ; from the mini's drawings, which count from its waist
+[let HIP_Y  [if NARROW 95.0 130.0]]                 ; hip roll, knee and ankle
+[let PIT_Y  [if NARROW 58.0 83.0]]                  ; output face of the hip-pitch motor
+[let ARM_IN [if NARROW 68.0 0.0]]                   ; shoulders moved in by this much each side
+[let J1_Y   [if NARROW 107.0 130.6]]                ; output face of the first shoulder motor: 64 mm are free between it and the second one when wide
+[let R04 [/ RS04_D 2.0]] [let L04 [+ RS04_BODY_L RS04_COVER_L]]
+
+[let cyl [fn [r l] [translate 0.0 0.0 [/ l -2.0] [cylinder-n r l 64]]]]   ; centred, along z
+[let ax [fn [x y z o] [translate x y z [rotate 0.0 90.0 0.0 o]]]]
+[let ay [fn [x y z o] [translate x y z [rotate 90.0 0.0 0.0 o]]]]
+[let az [fn [x y z o] [translate x y z o]]]
+[let two [fn [o] [union o [mirror 0.0 0.0 0.0 0.0 1.0 0.0 o]]]]
+[let all [fn [v] [fold [nth v 0] [fn [a b] [union a b]] [slice v 1 [len v]]]]]
+[let m04 [cyl R04 L04]]
+
+; ---- legs: pitch, roll, turn, two on the knee, two at the ankle
+[let hips [two [all #[[ay 0.0 [- PIT_Y [/ L04 2.0]] [up -41.0] m04] [ax -6.0 HIP_Y [up -130.0] m04] [az 0.0 HIP_Y [- [up -193.0] [/ L04 2.0]] m04]]]]]
+[let knees [two [all #[[ay 0.0 [+ HIP_Y 26.6] [up -316.0] m04] [ay 0.0 [- HIP_Y 26.6] [up -316.0] m04]]]]]
+[let ankles [two [all #[[ay 7.0 HIP_Y [up -396.0] [cyl [/ RS06_D 2.0] RS06_LEN]] [ay 20.0 HIP_Y [up -458.0] [cyl [/ RS06_D 2.0] RS06_LEN]]]]]]
+
+; ---- waist: one turns, two lean the chest through rods, like the ankle
+[let waist-turn [az 0.0 0.0 973.0 [cyl [/ RS03_D 2.0] RS03_LEN]]]
+[let waist-lean [two [ay -45.0 31.0 1148.0 m04]]]
+
+; ---- arms, hanging 5 degrees out. d = distance from the shoulder's middle along the arm
+[let SH_Y [- 247.9 ARM_IN]] [let SH_Z [up 258.6]]
+[let arm [fn [d o] [translate 0.0 SH_Y SH_Z [rotate 5.0 0.0 0.0 [translate 0.0 0.0 [- 0.0 d] o]]]]]
+[let m06 [cyl [/ RS06_D 2.0] RS06_LEN]] [let m00 [cyl [/ RS00_D 2.0] RS00_LEN]] [let m03 [cyl [/ RS03_D 2.0] RS03_LEN]]
+[let shoulders [two [union
+  [translate 0.0 J1_Y [up 271.0] [rotate 80.0 0.0 0.0 [translate 0.0 0.0 [/ RS03_LEN 2.0] m03]]]
+  [ax 0.0 SH_Y SH_Z m03]]]]
+[let elbows [two [union [arm 132.0 m06] [arm 291.0 [rotate 0.0 90.0 0.0 m06]]]]]
+[let wrists [two [all #[[arm 367.0 m00] [arm 427.0 [rotate 0.0 90.0 0.0 m00]] [arm 488.0 [rotate 90.0 0.0 0.0 m00]]]]]]
+
+; ---- battery: 96 cells of 21 x 70 with case, 4.1 litres
+[let pack [if NARROW [translate -95.0 -95.0 1213.0 [cube 190.0 190.0 115.0]] [translate -100.0 -80.0 1213.0 [cube 95.0 160.0 270.0]]]]
+
+[root hips "RS04"] [root knees "RS04"] [root waist-lean "RS04"]
+[root waist-turn "RS03"] [root shoulders "RS03"]
+[root ankles "RS06"] [root elbows "RS06"] [root wrists "RS00"] [root pack "battery"]
