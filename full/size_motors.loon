@@ -6,7 +6,7 @@
 [let D2R 0.017453292519943295]
 [let up [fn [z] [* S [+ z 570.0]]]]                 ; from the mini's drawings, which count from its waist
 [let HIP_Y 130.0]                                   ; hip turn, hip roll, knee and ankle
-[let PIT_Y 53.2]                                    ; output face of the hip-pitch motor, moved: 3.6 mm stay between the two
+[let PIT_Y 53.2]                                    ; output face of the hip-pitch motor, moved: 2 mm stay between the two
 [let J1_Y 131.8]                                    ; output face of the first shoulder motor: 23.7 mm are free between it and the second one
 [let R04 [/ RS04_D 2.0]] [let L04 [+ RS04_BODY_L RS04_COVER_L]]
 
