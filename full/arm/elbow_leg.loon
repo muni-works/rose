@@ -1,0 +1,16 @@
+; rook full arm: elbow plates. Two flat plates with two equal end blocks (small_parts.loon, block) between them make a stiff box from the upper-arm motor's output (J3) down to the elbow. Wires run inside.
+;   leg   outer plate, carries the elbow motor (J4, RS06) on its ring by the front face        back  the plate opposite, ends above the motor
+; One of each per arm, SAME PARTS left and right: the whole box is turned 180 degrees about z on the right arm.
+; FRAME     arm frame, see lib.loon. J3's output face at z -107.5, blocks at z -115.5 to -123.5 and -235 to -243, J4's axis along y at z -291, its front face at y 19.5.
+; METAL     7075-T6 sheet, 4 mm, no folds. Folding 5083 was tried and fails when the arm twists. DO NOT MAKE, NOT RELEASED: calculated only.
+; SCREWS    each plate 2x M4x14 countersunk into each block's edge. J4: 8x M3x10 countersunk, 6 go in (8.5 there)
+[use shared.robstride [RS06_FRONT_PTS]]
+[use full.arm.lib [arc slab rrect cyy hy]]
+[let T 4.0] [let YL 19.5] [let YB -22.0] [let ZE -291.0]
+[let edge #[#[-22.0 -119.5] #[22.0 -119.5] #[-22.0 -239.0] #[22.0 -239.0]]]
+[let win [rrect -15.0 15.0 -226.0 -133.0 8.0]]
+[let leg-o [flatten #[#[#[-28.0 -115.5] #[-28.0 -245.0]] [arc 0.0 ZE 44.0 125.0 415.0 80] #[#[28.0 -245.0] #[28.0 -115.5]]]]]
+[let ring-cuts [translate 0.0 0.0 ZE [union [cyy 26.1 0.0 40.0] [union [hy RS06_FRONT_PTS 3.4 0.0 40.0] [hy RS06_FRONT_PTS 6.4 [- [+ YL T] 1.6] 40.0]]]]]
+[pub let leg [difference [union [union [slab win 0.0 40.0] ring-cuts] [union [hy edge 4.5 0.0 40.0] [hy edge 8.4 [- [+ YL T] 2.2] 40.0]]] [slab leg-o YL [+ YL T]]]]
+[pub let back [difference [union [slab win -40.0 0.0] [union [hy edge 4.5 -40.0 0.0] [hy edge 8.4 -40.0 [+ [- YB T] 2.2]]]] [slab #[#[-28.0 -115.5] #[-28.0 -243.0] #[28.0 -243.0] #[28.0 -115.5]] [- YB T] YB]]]
+[root leg "al7075"] [root back "al7075"]
