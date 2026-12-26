@@ -2,7 +2,7 @@
   (version 20241229)
   (generator "gen_lib.py")
   (layer "F.Cu")
-  (descr "Amass XT90PW(2+2)-M.G.Y, 1 + 2 - 3 CAN_L 4 CAN_H (pad 4 is the contact nearest the board, as on the XT30); seen from above with the mating face at -y, + is on the right. Data sheet page 3, hole drawing. Slots for the feet as on the XT90PW-M sheet of 2026")
+  (descr "Amass XT90PW(2+2)-M.G.Y, 1 + 2 - 3 CAN_L 4 CAN_H (which contact belongs to which hole is not in the sheet: beep it out before making a cable); seen from above with the mating face at -y, + is on the right. Data sheet page 3, hole drawing. Slots for the feet as on the XT90PW-M sheet of 2026")
   (attr smd)
   (property "Reference" "REF**" (at 0 -17.50 0) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
   (property "Value" "AMASS_XT90PW22_M" (at 0 17.50 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))

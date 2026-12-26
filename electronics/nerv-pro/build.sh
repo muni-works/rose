@@ -1,5 +1,5 @@
 #!/bin/bash
-# nerv pro: the Loon file -> KiCad schematic and board, then the checks that need no routing. About 20 seconds.
+# nerv pro: the Loon file -> KiCad schematic and board, then all checks. About a minute.
 #   VCAD       vcad program
 #   KICAD_LIB  folder with symbols/ and footprints/ out of the kicad/kicad:10.0.9 image
 #   OUT        where the files go (default: a new temporary folder). Nothing in the repo is changed
@@ -24,9 +24,10 @@ grep "^Findings: 0 wrong" "$OUT/pads.txt"
 echo "== voltages (list, not a pass: rows after a dead chip are the same kinds as on nerv)"
 node "$shared/voltage-check/voltage.ts" "$OUT/nerv-pro.vcad" --volts nerv-pro.volts.json > "$OUT/volts.txt" || true
 grep '^[0-9]* parts\. Over:' "$OUT/volts.txt"
-echo "== KiCad 10.0.9: electrical rules, then overlaps on the board (nothing is routed)"
-cp "$OUT"/nerv-pro.kicad_p* "$OUT/sch/"
-docker run --rm -u "$(id -u)" -e HOME=/tmp -m 4g -v "$OUT/sch:/w" kicad/kicad:10.0.9 sh -c \
-  'kicad-cli sch erc --severity-error --exit-code-violations -o /w/erc.rpt /w/nerv-pro.kicad_sch && kicad-cli pcb drc --severity-error -o /w/drc.rpt /w/nerv-pro.kicad_pcb' | grep Found
-if grep -E '^\[(courtyards_overlap|shorting_items|clearance|hole_clearance|copper_edge_clearance)' "$OUT/sch/drc.rpt" | sort | uniq -c | grep .; then echo "FAILED: parts too close"; exit 1; fi
+echo "== KiCad 10.0.9: electrical rules"
+cp "$OUT/nerv-pro.kicad_pro" "$OUT/sch/"
+docker run --rm -u "$(id -u)" -e HOME=/tmp -m 4g -v "$OUT/sch:/w" kicad/kicad:10.0.9 \
+  kicad-cli sch erc --severity-error --exit-code-violations -o /w/erc.rpt /w/nerv-pro.kicad_sch | grep Found
+echo "== KiCad 10.0.9: design rules of the routed board (drc.sh)"
+./drc.sh "$OUT/nerv-pro.kicad_pcb" "$OUT/drc"
 echo "ok. Files in $OUT"

@@ -1,4 +1,4 @@
-// Block diagram and the draft placement in one picture. The board comes from nerv-pro.loon, the blocks are listed here.
+// Block diagram and the placement in one picture. The board comes from nerv-pro.loon, the blocks are listed here.
 //   node --experimental-strip-types picture.ts > plan.svg
 import { readFileSync } from 'node:fs'
 const src = readFileSync(new URL('nerv-pro.loon', import.meta.url), 'utf8').replace(/;;.*$/gm, '')
@@ -46,5 +46,5 @@ for (const [, r, x, y, a] of src.matchAll(/\[EcadPlace "(J(?:1|2|5|7|1[1-5])|F1|
   text(+(l + w / 2).toFixed(1), +(o + h / 2 + 5).toFixed(1), NAME[r] ?? (r.startsWith('RS') ? '' : r), NAME[r] ? 14 : 12, 'text-anchor="middle"') }
 text(40, Y0 + 30, `Board: ${BW} x ${BH} mm`, 20, 'font-weight="700"')
 ;['True to scale, seen from', 'the front (below in the', 'robot). Lies flat on the', 'battery, under the neck.', '', 'Solid: plugs, fuse and', 'current sensors, front.', 'Dashed: big transistors', '(Q) on the back. The other', '470 parts fit as well and', 'are left out here.'].forEach((r, i) => text(40, Y0 + 60 + i * 24, r, 16))
-text(40, 1362, 'Nothing routed, measured or ordered. Trip values calculated from the simulated walk at 70 kg.', 16)
+text(40, 1362, 'Routed on 6 layers. Nothing measured or ordered. Trip values calculated from the simulated walk at 70 kg.', 16)
 console.log(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1385" width="1600" height="1385" font-family="Helvetica, Arial, sans-serif" fill="#1b1b1b"><rect width="1600" height="1385" fill="#fff"/>\n${out.join('\n')}\n</svg>`)

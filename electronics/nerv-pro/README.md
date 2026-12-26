@@ -1,11 +1,11 @@
 # nerv pro: the power board of rook full
 
-**Full circuit, not routed. Nothing is measured or ordered.** The mini keeps [`nerv`](../nerv) unchanged. Cam's yes to a bigger board: 2026-12-26.
+**Full circuit, routed on 6 layers. Nothing is measured or ordered.** The mini keeps [`nerv`](../nerv) unchanged. Cam's yes to a bigger board: 2026-12-26.
 
 ![Block diagram and board](plan.svg)
 
-- [`nerv-pro.loon`](nerv-pro.loon): the circuit, 509 parts, and a first placement that shows they fit. Not a layout.
-- [`build.sh`](build.sh) exports it and runs the checks that need no routing.
+- [`nerv-pro.loon`](nerv-pro.loon): the circuit, 509 parts, the placement and all copper.
+- [`build.sh`](build.sh) exports it and runs all checks. [`drc.sh`](drc.sh) is its last step: KiCad's design rules with our own on top ([`nerv-pro.kicad_dru`](nerv-pro.kicad_dru)).
 - [`picture.ts`](picture.ts) writes `plan.svg`; the board in it is read from the Loon file.
 
 ## What it has to carry
@@ -16,7 +16,7 @@ Simulated walk with shoves ([`mini/walk/new-legs`](../../mini/walk/new-legs)), s
 | Total | 118 A for 5 ms | 0.31 s above 50 A | 50 A after 0.65 s (0.48 at the earliest) | 160 A |
 | One leg | 107 A for 5 ms | 0.23 s above 45 A | 45.6 A after 0.65 s (0.48 at the earliest) | 139 A |
 
-- **The slow trips sit at what the plugs take for good:** XT90 45 A for 85 C of warming ([Amass](https://www.china-amass.net/uploads/XT90PW-M-SPEC.pdf)). Lasting current, 35 A in all and 20 A per leg, is watched by the program as on nerv.
+- **What the plugs take:** the battery's XT90 45 A for good, at 85 C of warming ([Amass](https://www.china-amass.net/uploads/XT90PW-M-SPEC.pdf)). The leg's XT90(2+2) only 30 A for good and 60 A for one minute ([Amass](https://datasheet.lcsc.com/datasheet/pdf/a11713f8aff3715867398e4b36c74373.pdf?productCode=C3040694)). The leg's slow trip at 45.6 A is after 0.65 s, so it fits. Lasting current, 35 A in all and 20 A per leg, is watched by the program as on nerv.
 - Arms and waist take nerv's leg branch as it is: 17.9 A after 0.35 s, 52 A at once.
 - **Leg wire:** two 14 AWG silicone wires per pole. At the trip each carries 22.5 A, by scaling about as warm as the mini's 16 AWG at 16 A.
 
@@ -106,7 +106,7 @@ A second LM5013: 16.8 V, 2 A, ahead of the breaker behind a 2 A fuse, so it stay
 - **The back isn't flat:** the transistors are 2.3 mm high. The plate needs a soft heat pad over them, about 3 mm more height.
 - **Cables, 25 mm free left and right: the XT90 fits.** Plugged in it reaches 13.5 mm past the board's plug ([Amass](https://www.china-amass.net/uploads/XT90PW-M-SPEC.pdf)), which leaves 11 mm for the bend of two 14 AWG. Shrink tube instead of Amass' rear cover, the cover takes 5 mm more.
 - **Arm wire, planned:** two pairs of 20 AWG side by side, same length, joined at both ends (lymb). At 17.9 A for good about 70 C over the air, calculated. Not drawn yet.
-- **6 layers drawn instead of 8.** The routing has to prove it.
+- **6 layers are enough, 8 aren't needed.** See the next section.
 
 | Heat, calculated | Walking | At 35 A lasting |
 |---|---:|---:|
@@ -115,7 +115,34 @@ A second LM5013: 16.8 V, 2 A, ahead of the breaker behind a 2 A fuse, so it stay
 | Head supply, 5 V | 3.9 W | 5.2 W |
 | **Together** | **about 12 W** | **about 17 W** |
 
-Without a fan and without the plate, scaled from nerv's figures by area, that's about 27 to 37 C over the air on average when walking, 40 to 53 at 35 A, hot spots 15 to 25 more. The plate brings it down. Not calculated yet.
+The table is the first estimate from the parts. Calculated from the finished copper at 35 A lasting, without fan and plate, 1 oz on every layer, degrees over the air:
+
+| | Heat | Board on average | Hottest spot |
+|---|---:|---:|---:|
+| Both legs 12 A each, both faces open to the air | 14.3 W | +45 | +73 |
+| The same, back face gives off only 30 % | 14.3 W | +64 | +94 |
+| One leg 20 A, both faces open | 15.3 W | +48 | +75 |
+| The same, back face 30 % | 15.3 W | +68 | **+97** |
+
+- **35 A lasting needs the plate.** At 40 C air and with a covered back the hottest spot would be near 137 C, too hot for a board. Walking is less, not calculated on the finished copper.
+- Biggest drop in the copper: 61 mV across the motor bus. Most through one via: 2.9 A.
+
+## Routing
+![The six layers](layers.png)
+
+| Layer | What's on it |
+|---|---|
+| Front | plugs, controller, signals, start charger's path |
+| Inside 1 | ground, whole |
+| Inside 2 | signals, one strip for the head supply |
+| Inside 3 | 48 V motor bus, with an island of 3.3 V under the controller |
+| Inside 4 | signals, strips from the battery input to the two small fuses and to C92 |
+| Back | power transistors, signals |
+
+- **KiCad 10.0.9: 0 errors, 0 open connections.** 295 warnings: 199 because KiCad's library isn't set up in the check, 96 about the white print.
+- **KiCad doesn't check current.** A first version passed with 0 errors too, but the charger's 2.7 A ran over tracks 0.15 mm wide, and three input capacitors and the input clamp hung on tracks of 0.2 mm. Found by taking all thin tracks of the power nets away and looking which pads were cut off. Now the charger's path is 1 mm wide, capacitors and clamps sit on copper areas. What still hangs on thin tracks: pins that measure or switch, the transistor and resistor that fill the motor bus (0.4 A), and the 5 V supply.
+- One input capacitor each (`C96`, `C101`) moved right next to the two LM5013.
+- Vias in pads have to be filled and capped. That costs extra and isn't in a quote yet.
 
 ## Parts and cost
 Stock and prices from JLC's public parts list on 2026-12-26, small quantities.
@@ -143,10 +170,10 @@ Stock and prices from JLC's public parts list on 2026-12-26, small quantities.
 
 **About 550 to 950 dollars per board when two are built,** 1,100 to 1,900 together, five bare boards included. nerv's own estimate is 1,100 to 1,750 for two. Parts are about 190 of it per board, the rest is board, assembly, shipping and duty. Estimate from the first plan, no quote.
 
-**Kept cheap:** 6 layers, 1 oz copper, plain vias where they fit, one type for all big transistors and one for all small ones, nerv's part types elsewhere. 14 pulse resistors fell away. Parts on both sides are needed, one side is too small.
+**Kept cheap:** 6 layers, 1 oz copper, one type for all big transistors and one for all small ones, nerv's part types elsewhere. 14 pulse resistors fell away. Parts on both sides are needed, one side is too small.
 
 ## Lands against the makers' drawings
-Compared on 2026-12-26 by the drawer. Second look by the coordinator before anything is ordered.
+Compared on 2026-12-26 by the drawer. The coordinator looked at both plugs too and agrees; for the battery plug the sheet prints no signs, the chamfered side is minus as on the leg plug. Fuse, coil and capacitor: the drawer's reading only.
 
 | Land | Drawing | Result |
 |---|---|---|
@@ -162,8 +189,9 @@ Checked with [`voltage-check`](../../shared/voltage-check). 66 parts have a row 
 - **Not in the check, 9 parts:** the Molex plugs of brake and head and the programming contacts (no sheet), the inputs of the comparators `U22`, `U42`, `U30`, `U38` (their limit counts from their own supply, all behind 20k or more) and three pins of `U7` at 3.3 V or less.
 
 ## Open
-- [ ] Routing on 6 layers
+- [ ] White print: 96 warnings, text over pads and over each other
+- [ ] Layer build-up and copper weight are assumed (1 oz inside too), many makers put 0.5 oz inside. To settle with the quote
 - [ ] Program: 40 A per leg, averaged over 0.3 s, and the board reports that average
 - [ ] The battery has to give 80 A for 0.3 s and up to 118 A for some ms. Its own protection isn't chosen
-- [ ] Second look at the lands above
 - [ ] Plus and minus of both XT90 types checked on the real part
+- [ ] **Before a leg cable is made: beep out CAN_H and CAN_L on the real leg plug.** Its two signal contacts sit side by side, the sheet doesn't say which hole belongs to which
