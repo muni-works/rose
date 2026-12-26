@@ -76,10 +76,11 @@
 [let stop-a [sec 28.0 33.55 13.4 [- CH1 1.0] 10]] [let stop-b [sec 28.0 33.55 [+ CH0 1.0] -36.4 10]]
 [let stop-b2 [sec 28.5 33.55 [+ CH0 1.0] -36.4 10]]                         ; its top 1.7 mm start further out: the lid's thick part passes at r 28.3
 [let stop-raw [union [slab i-wall -35.3 -27.0] [union [slab stop-a -32.15 -27.0] [union [slab stop-b -34.5 -32.15] [slab stop-b2 -36.2 -34.0]]]]]
-; the lid's thick part lies on the inner wall at y -35.3. Two notches for the arcs' hooks, slanted so an arc pulls straight out. Four threads
+; the lid's thick part lies on the inner wall at y -35.3. Two notches for the arcs' hooks, slanted so an arc pulls straight out,
 ; and a round pocket at -10 degrees behind both arcs: the 2 mm hex key goes in there and pushes a used arc out
-[let stop-cut [union [union [cy [nth [pol 28.3 -10.0] 0] [nth [pol 28.3 -10.0] 1] 1.35 -37.0 -28.1] [union [slab #[[pol 28.9 13.7] [pol 27.5 13.7] [pol 27.5 9.0] [pol 28.9 7.5]] -32.15 -28.05] [slab #[[pol 28.9 -36.7] [pol 27.5 -36.7] [pol 27.5 -32.0] [pol 28.9 -30.5]] -38.0 -32.1]]]
-         [fold [cy [nth [pol 26.0 -50.0] 0] [nth [pol 26.0 -50.0] 1] 1.25 -37.0 -26.3] [fn [acc a] [union acc [cy [nth [pol 26.0 a] 0] [nth [pol 26.0 a] 1] 1.25 -37.0 -26.3]]] #[-20.0 0.0 26.0]]]]
+[let stop-cut [union [cy [nth [pol 28.3 -10.0] 0] [nth [pol 28.3 -10.0] 1] 1.35 -37.0 -28.1] [union [slab #[[pol 28.9 13.7] [pol 27.5 13.7] [pol 27.5 9.0] [pol 28.9 7.5]] -32.15 -28.05] [slab #[[pol 28.9 -36.7] [pol 27.5 -36.7] [pol 27.5 -32.0] [pol 28.9 -30.5]] -38.0 -32.1]]]]
+; the four threads go 1.7 into the plate, so they are cut after the stop is joined to it
+[let stop-threads [fold [cy [nth [pol 26.0 -50.0] 0] [nth [pol 26.0 -50.0] 1] 1.25 -37.0 -26.3] [fn [acc a] [union acc [cy [nth [pol 26.0 a] 0] [nth [pol 26.0 a] 1] 1.25 -37.0 -26.3]]] #[-20.0 0.0 26.0]]]
 [let stop [difference stop-cut stop-raw]]
 [let groove [slab [sec 33.6 35.42 [+ CH0 0.4] [- CH1 0.4] 44] -29.0 -27.0]]
 ; the outer 2.75 mm go away beyond r 37.4: the rear cap turns past there
@@ -90,7 +91,7 @@
 ; the hollow round J3's motor, r 29.2, drawn in 2.5 degree steps
 [let r-hollow [bar [flatten #[[arc 0.0 0.0 29.22 125.0 235.0 44] #[#[-10.0 -23.94] #[-10.0 23.94]]]] 43.0 xf3]]
 [let r-sinks [union [four [fn [x z] [sinkm x z ybo 3.0]] 97.2 21.0] [four [fn [x z] [sinkm x z -25.95 2.9]] 86.0 23.0]]]
-[pub let rear [union stop [difference r-holes [difference r-sinks [difference r-hollow [difference groove [difference r-thin r-blank]]]]]]]
+[pub let rear [difference stop-threads [union stop [difference r-holes [difference r-sinks [difference r-hollow [difference groove [difference r-thin r-blank]]]]]]]]
 
 ; ---- cup: ring in front of J3, four posts back between the plates. Its two tongues fill the plates' slots, J3's screws need them ----
 [let c-half #[#[-28.0 11.4] #[-22.0 11.4] #[-22.0 27.8] #[-19.0 28.8] #[0.0 30.0] #[19.0 28.8] #[23.0 27.0] #[23.0 17.4] #[29.0 17.4]]]
