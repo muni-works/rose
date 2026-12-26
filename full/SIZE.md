@@ -27,7 +27,7 @@ The outer shape is in [`look/`](look/): shapes, the check that every motor fits,
 ## Hip: the turn motor sits above the sideways motor
 Order from the pelvis down: forward/back, turn, sideways. The mini has forward/back, sideways, turn. That takes the turn motor out of the thigh, which gets 110 x 107 mm in the middle instead of 128 x 128.
 
-**In the walking simulation it costs nothing.** Mini scaled to 70 kg, straight walk of about 0.8 m/s, same 24 shoves for both ([`hip-order.ts`](../mini/walk/new-legs/hip-order.ts)). N.m, mini's order / this one, runs that stayed up:
+**In the walking simulation it costs nothing.** Mini scaled to 70 kg, straight walk set to 0.8 m/s, which really made about 0.55, same 24 shoves for both ([`hip-order.ts`](../mini/walk/new-legs/hip-order.ts)). N.m, mini's order / this one, runs that stayed up:
 
 | | Average (rms) | 99 % of the time under | Highest, motors held to 120 |
 |---|---:|---:|---:|
@@ -75,7 +75,7 @@ Margins are from the exported parts, at the simulation's hardest moments, calcul
 ## Thigh and knee metal
 
 ![Thigh metal](look/thigh.jpg)
-Left thigh, drawn in [`frame/thigh.loon`](frame/thigh.loon). **Draft, not for making.**
+Left thigh, drawn in [`frame/thigh.loon`](frame/thigh.loon). **Draft, not for making.** **The knee is being changed:** its motors move into the shin, two side plates on the thigh hold them. Saddle, knee tube and knee plates below will be replaced.
 
 | Part | Per robot | Made from | Weight each | Margin, goal 1.5 |
 |---|---:|---|---:|---:|
