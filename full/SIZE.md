@@ -83,7 +83,7 @@ Margins are from the exported parts, at the simulation's hardest moments, calcul
 | Turn | 23 | **18** | 26 | **24** | simulation |
 | Knee, both motors together | 71 | **53** | 73 | **59** | simulation |
 | Falls without a shove, runs of 7 seconds | 0 of 32 | 1 of 56 | 0 of 32 | 1 of 56 | simulation |
-| Still up after a shove | 41 of 48 | 34 of 48 | 39 of 48 | 32 of 48 | simulation |
+| Still up after a shove | 78 of 96 | 68 of 96 | 79 of 96 | 60 of 96 | simulation |
 | Heat, both forward/back motors together, W | 163 | **111** | 249 | **215** | torque x maker's figures |
 | Minutes to 75 degrees, no heat lost | 11 | **14** | 8 | **9** | estimate |
 | Minutes, metal behind and a plain cover | 14 | **28** | 10 | **12** | estimate |
