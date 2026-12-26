@@ -12,7 +12,8 @@
 |---|---|---|---|
 | 2026-12-26 | **The robot is named rook** (rook mini, rook full). Was rose. The repo is now `muni-works/rook`, old links forward. "rose" in these files now means only the agent of that name | Cam | the name should sound more like a robot |
 | 2026-12-26 | **rook full: 1.82 m and about 70 kg with battery.** The mini's look, enlarged. Replaces the older 1.70 m | Cam | [`full/SIZE.md`](full/SIZE.md) |
-| 2026-12-26 | **rook full: width A, but sleek.** 61.5 cm at the shoulders, 65 with the arms hanging | Cam | [picture](full/look/look.jpg) |
+| 2026-12-26 | **rook full: legs 48 mm longer, shoulders 40 mm further in on each side.** 53.5 cm at the shoulders. Height stays 1.82 m | Cam | closer to a person, the neck looked too long. [Picture](full/look/look.jpg) |
+| 2026-12-26 | ~~**rook full: width A, but sleek.** 61.5 cm at the shoulders, 65 with the arms hanging~~ Still sleek, but narrower, see above | Cam | |
 | 2026-12-26 | **rook full's hip: the turn motor moves up, above the sideways motor,** and the hips flow into the thigh | Cam | slimmer thigh, same motor loads in the simulation |
 | 2026-12-26 | **rook full's hip gets a bearing of its own,** one per side at the forward/back motor: crossed roller 80 x 96 x 8 mm | Cam | RobStride gives no limit for tipping |
 | 2026-12-26 | **rook full's knee: two RS04 on one axis,** no rods, no belt | Cam | one is too weak for a one-leg squat |

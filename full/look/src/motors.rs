@@ -13,18 +13,18 @@ pub fn list() -> Vec<M> {
     let arm = |d: f64| { let (a, b) = (d.min(291.0), (d - 291.0).max(0.0)); [0, 1, 2].map(|k| SH[k] + a * dn[k] + b * fdn[k]) };
     let rod = |a: V, b: V| { let d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]; let l = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt(); M { n: "ankle rod", c: [(a[0] + b[0]) / 2.0, 130.0 + (a[1] + b[1]) / 2.0, (a[2] + b[2]) / 2.0], ax: d.map(|v| v / l), k: K::Cyl(5.0, l), col: [0.62, 0.22, 0.55] } };
     let c = |n, c, ax, r, l, col| M { n, c, ax, k: K::Cyl(r, l), col };
-    let j1 = 28.3; // half an RS03
+    let (j1, face) = (28.3, 77.3 + 28.3); // half an RS03; its middle to the shoulder's middle
     vec![
-        c("hip forward/back RS04 (moved)", [0., 27.9, 880.3], y, 60., 52.2, O), c("hip sideways RS04", [-6., 130., 732.2], x, 60., 52.2, O), c("hip turn RS04 (moved)", [0., 130., 838.1], z, 60., 52.2, O),
+        c("hip forward/back RS04 (moved)", [0., 27.9, PITCH_Z], y, 60., 52.2, O), c("hip sideways RS04", [-6., 130., HIP[2]], x, 60., 52.2, O), c("hip turn RS04 (moved)", [0., 130., 886.1], z, 60., 52.2, O),
         c("knee RS04 outer", [0., 156.1, KNEE_Z], y, 60., 52.2, O), c("knee RS04 inner", [0., 103.9, KNEE_Z], y, 60., 52.2, O),
-        c("ankle RS06 upper (moved)", [-3., 130., 312.], y, 44., 50.5, G), c("ankle RS06 lower (moved)", [-3., 130., 222.], y, 44., 50.5, G),
-        c("waist turn RS03", [0., 0., 973.], z, 53.6, 56.6, Y), c("waist lean RS04 (moved)", [-28., 31., 1148.], y, 60., 52.2, O),
-        c("shoulder 1 RS03", [0., 130.6 - j1 * ct, SH[2] + (SH[1] - 130.6) * st / ct + j1 * st], [0., ct, -st], 53.6, 56.6, Y), c("shoulder 2 RS03", SH, x, 53.6, 56.6, Y),
+        c("ankle RS06 upper (moved)", [-3., 130., 336.], y, 44., 50.5, G), c("ankle RS06 lower (moved)", [-3., 130., 246.], y, 44., 50.5, G),
+        c("waist turn RS03", [0., 0., 1021.], z, 53.6, 56.6, Y), c("waist lean RS04 (moved)", [-28., 31., 1196.], y, 60., 52.2, O),
+        c("shoulder 1 RS03", [0., SH[1] - face * ct, SH[2] + face * st], [0., ct, -st], 53.6, 2.0 * j1, Y), c("shoulder 2 RS03", SH, x, 53.6, 56.6, Y),
         c("upper arm turn RS06 (moved)", arm(85.), dn, 44., 50.5, G), c("elbow RS06", arm(291.), ou, 44., 50.5, G),
         c("forearm turn RS00", arm(367.), fdn, 28.5, 52., B), c("wrist 1 RS00", arm(426.5), ou, 28.5, 52., B), c("wrist 2 RS00", arm(484.5), fx, 28.5, 52., B),
-        rod([-30., 36.5, 312.], [-37., 26., 113.]), rod([-30., -35.5, 222.], [-36.5, -27., 113.]),
+        rod([-30., 36.5, 336.], [-37., 26., 113.]), rod([-30., -35.5, 246.], [-36.5, -27., 113.]),
         // 3 layers of 32 cells, 21 x 70, with 5 mm case
-        M { n: "battery (moved)", c: [-13., 0., 1326.5], ax: z, k: K::Box([70., 62., 113.5]), col: D },
+        M { n: "battery (moved)", c: [-10., 0., 1374.], ax: z, k: K::Box([70., 62., 113.5]), col: D },
     ]
 }
 /// distance from a point to the motor's surface, negative inside
