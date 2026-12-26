@@ -8,7 +8,7 @@
 
 **What was in the way:** the corners of the pockets under the claws. They are sharp in the older drawing, and no cutter gets into them from the open side.
 
-**2026-12-26, EL05 and chest half: true circles.** The round outlines were drawn in one-degree steps, now they are arcs, so both export as an exact STEP. Fits as before: round faces move by 0.0012 at most, heights and stop walls not at all. The ends of the two slots moved by 0.02 and now stop 0.01 short of the stop walls. That is below the rest face, nothing touches there. The RS00 half keeps its steps.
+**2026-12-26, EL05 and chest half: true circles.** The round outlines were drawn in one-degree steps, now they are arcs, so both export as an exact STEP. Fits as before: round faces move by 0.0012 at most, heights and stop walls not at all. The ends of the two slots moved by 0.02 and now stop 0.01 short of the stop walls. That is below the rest face, nothing touches there. Each half is drawn as one body at full height, so the claw ring is 31.00 outside like the rest, it was 30.99. The neck cover's ledge at r 31.3 keeps 0.30. The RS00 half keeps its steps.
 
 **What changed, all of it hidden once a motor is on:**
 - **Two slots from the motor side,** 0.6 deeper outward than the pocket, 11 degrees long, at the two stop walls (199 and 319 degrees). An end mill 2 across clears the corner through them, so the lug still meets a flat wall. Their upper end is part of the seat for the spring.
@@ -84,5 +84,5 @@ Goal 1.5. It would give way at roughly 115 Nm. A fall onto the hand is about 180
 **With the head's own contact ring** (`../ring/RING.md`): both files, ground first, no wrong pairs.
 
     sha256 arm-rs00-lathe.stl ce1ad3fd00042299a33ee18fb93b841679dda4e86d3a25b829e033ee8616ada1
-    sha256 arm-chest-lathe.stl 95b55b254677da76629d901ede0d66953828297479b2ed703127c3291a9ee0c1
-    sha256 arm-el05-lathe.stl 22c801f1897236ae1df33bd57cb9132632eaa6929bff262d74c287c863ba3c4c
+    sha256 arm-chest-lathe.stl 42258d85ce1eee21dfd041523fb8d1522a7b7060b82f585356d02fca56112ddc
+    sha256 arm-el05-lathe.stl f5bf969b583d64e0b187332cbe4c6a81dbc52c74b39a62c53981f5edfd74bb7c
