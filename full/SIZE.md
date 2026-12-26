@@ -72,6 +72,25 @@ Margins are from the exported parts, at the simulation's hardest moments, calcul
 
 **Heat decides how long it walks.** By hand, easily 50 % off: both forward/back motors together make about 210 W on a quick walk and 90 W on a slow one. From 25 to 75 degrees at the housing that takes about 9 and 25 minutes. The closed cover lets only 10 to 20 W out.
 
+## Thigh and knee metal
+
+![Thigh metal](look/thigh.jpg)
+Left thigh, drawn in [`frame/thigh.loon`](frame/thigh.loon). **Draft, not for making.**
+
+| Part | Per robot | Made from | Weight each | Margin, goal 1.5 |
+|---|---:|---|---:|---:|
+| Head, in front of the sideways motor | 2 | 7075, milled | 660 g | 2.3 |
+| Thigh tube | 2 | stock tube 3.5 x 1/8 inch, 6061, sawn straight, 172 long | 400 g | over 1.9 |
+| Saddle, thigh tube to knee tube | 2 | 6061, turned, one curved cut | 280 g | over 1.9 |
+| Knee tube, both knee motors inside | 2 | the pelvis's tube, 112 long | 360 g | over 1.9 |
+| Knee plate | 4 | 6061 sheet, 4 mm, laser cut | 50 g | over 1.9 |
+
+Both thighs: 3.6 kg. Margins as at the hip: exported parts, hardest moments, joined solidly.
+
+**The head has to be milled.** Between the sideways motor and the thigh's cover are only 28 mm. The thigh tube itself, cut open there, had a margin of 0.3.
+
+**Open:** the screws, the shin's side plates on the knee motors, end stops, cables. The knee's cover has to get up to 2 mm fuller low at the back, left and right, or the knee tube's ends come too close to it.
+
 ## Knee: two RS04 on one axis
 **Decided: (b).** 
 Standing on one leg with the knee at 90 degrees needs **193 N.m** (182 before the legs got longer; the table and figures below still have 182), hip straight over the ankle. It's more than the 167 scaled from older legs, because the mini's thigh is longer than its shin.
