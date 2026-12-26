@@ -104,8 +104,8 @@
 <text x="547.2" y="1035.6" font-size="12" text-anchor="middle" fill="#777">Q13</text>
 <rect x="788.6" y="1000.9" width="77.3" height="59.4" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="5 4"/>
 <text x="827.2" y="1035.6" font-size="12" text-anchor="middle" fill="#777">Q24</text>
-<rect x="710.2" y="1000.9" width="77.3" height="59.4" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="5 4"/>
-<text x="748.8" y="1035.6" font-size="12" text-anchor="middle" fill="#777">Q14</text>
+<rect x="710.2" y="1001.3" width="77.3" height="59.4" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="748.8" y="1035.9" font-size="12" text-anchor="middle" fill="#777">Q14</text>
 <rect x="603.8" y="760.1" width="77.3" height="59.4" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="5 4"/>
 <text x="642.4" y="794.8" font-size="12" text-anchor="middle" fill="#777">Q25</text>
 <rect x="682.2" y="760.1" width="77.3" height="59.4" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="5 4"/>
@@ -120,10 +120,10 @@
 <text x="881.5" y="1178.4" font-size="12" text-anchor="middle" fill="#777">Q3</text>
 <rect x="842.9" y="1203.1" width="77.3" height="59.4" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="5 4"/>
 <text x="881.5" y="1237.8" font-size="12" text-anchor="middle" fill="#777">Q71</text>
-<rect x="336.4" y="870.2" width="157.4" height="119.3" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
-<text x="415" y="934.8" font-size="14" text-anchor="middle">right leg</text>
-<rect x="802.3" y="870.2" width="157.4" height="119.3" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
-<text x="881" y="934.8" font-size="14" text-anchor="middle">left leg</text>
+<rect x="335.8" y="870.2" width="157.4" height="119.3" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="414.5" y="934.8" font-size="14" text-anchor="middle">right leg</text>
+<rect x="802.8" y="870.2" width="157.4" height="119.3" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="881.5" y="934.8" font-size="14" text-anchor="middle">left leg</text>
 <rect x="338.6" y="1004.0" width="73.0" height="89.6" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
 <text x="375.1" y="1053.8" font-size="14" text-anchor="middle">right arm</text>
 <rect x="884.4" y="1004.0" width="73.0" height="89.6" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
@@ -132,28 +132,28 @@
 <text x="540.2" y="785.1" font-size="14" text-anchor="middle">waist</text>
 <rect x="587.0" y="1145.4" width="122.1" height="163.5" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
 <text x="648" y="1232.2" font-size="14" text-anchor="middle">battery</text>
-<rect x="530.4" y="1067.0" width="235.2" height="72.8" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
-<text x="648" y="1108.4" font-size="14" text-anchor="middle">fuse</text>
+<rect x="530.4" y="1072.5" width="235.2" height="72.8" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="648" y="1113.9" font-size="14" text-anchor="middle">fuse</text>
 <rect x="383.5" y="1246.7" width="59.7" height="61.1" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
 <text x="413.4" y="1282.3" font-size="14" text-anchor="middle">brake 1</text>
 <rect x="448.5" y="1246.7" width="59.7" height="61.1" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
 <text x="478.3" y="1282.3" font-size="14" text-anchor="middle">brake 2</text>
 <rect x="778.4" y="742.2" width="38.9" height="69.9" fill="#d5efd8" stroke="#3a9148" stroke-width="1.5"/>
 <text x="797.8" y="782.1" font-size="14" text-anchor="middle">head</text>
-<rect x="598.2" y="894.1" width="21.3" height="49.1" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
-<text x="608.8" y="923.6" font-size="12" text-anchor="middle"></text>
-<rect x="676.6" y="894.1" width="21.3" height="49.1" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
-<text x="687.2" y="923.6" font-size="12" text-anchor="middle"></text>
-<rect x="833.4" y="1129.3" width="21.3" height="49.1" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
-<text x="844" y="1158.8" font-size="12" text-anchor="middle"></text>
-<rect x="811.0" y="1129.3" width="21.3" height="49.1" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
-<text x="821.6" y="1158.8" font-size="12" text-anchor="middle"></text>
-<rect x="459.8" y="1020.5" width="21.3" height="49.1" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
-<text x="470.5" y="1050" font-size="12" text-anchor="middle"></text>
-<rect x="755.5" y="1017.2" width="21.3" height="49.1" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
-<text x="766.2" y="1046.7" font-size="12" text-anchor="middle"></text>
-<rect x="615.5" y="749.5" width="49.1" height="21.3" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
-<text x="640" y="765.1" font-size="12" text-anchor="middle"></text>
+<rect x="601.0" y="845.9" width="21.3" height="49.1" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="611.6" y="875.4" font-size="12" text-anchor="middle"></text>
+<rect x="673.8" y="845.9" width="21.3" height="49.1" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="684.4" y="875.4" font-size="12" text-anchor="middle"></text>
+<rect x="818.4" y="1124.1" width="49.1" height="21.3" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="842.9" y="1139.8" font-size="12" text-anchor="middle"></text>
+<rect x="818.4" y="1155.5" width="49.1" height="21.3" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="842.9" y="1171.1" font-size="12" text-anchor="middle"></text>
+<rect x="508.6" y="1035.8" width="21.3" height="49.1" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="519.2" y="1065.3" font-size="12" text-anchor="middle"></text>
+<rect x="766.2" y="1035.8" width="21.3" height="49.1" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="776.8" y="1065.3" font-size="12" text-anchor="middle"></text>
+<rect x="724.2" y="796.6" width="21.3" height="49.1" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="734.8" y="826.2" font-size="12" text-anchor="middle"></text>
 <text x="40" y="775" font-size="20" font-weight="700">Board: 110 x 100 mm</text>
 <text x="40" y="805" font-size="16" >True to scale, seen from</text>
 <text x="40" y="829" font-size="16" >the front (below in the</text>
@@ -166,5 +166,5 @@
 <text x="40" y="997" font-size="16" >(Q) on the back. The other</text>
 <text x="40" y="1021" font-size="16" >470 parts fit as well and</text>
 <text x="40" y="1045" font-size="16" >are left out here.</text>
-<text x="40" y="1362" font-size="16" >Nothing routed, measured or ordered. Trip values calculated from the simulated walk at 70 kg.</text>
+<text x="40" y="1362" font-size="16" >Routed on 6 layers. Nothing measured or ordered. Trip values calculated from the simulated walk at 70 kg.</text>
 </svg>
