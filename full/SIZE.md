@@ -55,8 +55,22 @@ Sellers state 11.2 to 15 kN static for the same size, so buy one that says 13.3 
 
 **The motor drives through five spring steel sheets,** 0.2 mm each, held inside at radius 23 and outside at 31. They bend with the tipping, 120 to 135 MPa typical and 186 at most, and carry the full 120 N.m with 36 MPa. 3 N.m of tipping still reach the motor. **Sideways push isn't kept from it:** 1.1 to 4.7 kN, depending on how stiff the motor's own bearing is. Nobody has stated that.
 
-![Hip metal, first drawing](look/hip.jpg)
-Left hip, first study, not for making. The two forward/back motors sit in one 2.5 mm tube with a bearing plate at each end, 2 mm apart. Their heat goes into tube and plates, not calculated yet.
+![Hip metal](look/hip.jpg)
+Left hip, drawn in [`frame/hip.loon`](frame/hip.loon). **Draft, not for making.**
+
+| Part | Per robot | Made from | Weight each | Margin, goal 1.5 |
+|---|---:|---|---:|---:|
+| Pelvis tube, both forward/back motors inside | 1 | stock tube 5 x 1/8 inch, 6061 | 410 g | 2.9 with its rings |
+| Bearing ring | 4 | 6061, turned and drilled | 100 g | see tube and bracket |
+| Hip arm | 2 | 7075, milled | 390 g | 2.3 |
+| Bracket: a piece of the same tube with a turned hub | 2 | 6061 | 280 g, 380 with its ring | 2.6 |
+| Drive sheets, 5 per joint | 30 | spring steel 0.2, laser cut | 8 g | see above |
+
+Margins are from the exported parts, at the simulation's hardest moments, calculated as if everything that touches were joined solidly.
+
+**Open:** the screws between tube, rings and hub, the holder up to the waist motor, end stops, cables, and the tube's real inside (the motor has 0.3 mm of air).
+
+**Heat decides how long it walks.** By hand, easily 50 % off: both forward/back motors together make about 210 W on a quick walk and 90 W on a slow one. From 25 to 75 degrees at the housing that takes about 9 and 25 minutes. The closed cover lets only 10 to 20 W out.
 
 ## Knee: two RS04 on one axis
 **Decided: (b).** 
