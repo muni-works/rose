@@ -57,9 +57,8 @@
 [let ramp [ext-z #[#[4.0 62.5] #[4.0 62.0] #[13.5 60.0] #[13.5 62.5]] -83.0 -61.0]]
 [let upper [union [union plate ramp] [intersection room [fold-u #[shelf foot-round wall]]]]]
 ; ---- the roll motor's room, everything behind x 19: round with 50, the front corner rounded with 11 but free of the motor's lugs ----
-[let motor-way [translate 0.0 YR ZR [rotate 0.0 90.0 0.0 [union [translate 0.0 0.0 -45.0 [cylinder-n 50.0 [- X_F -34.0] 128]]
-  [loft [map [fn [k] [let a [* D2R [* 9.0 k]]] [let r [+ 39.0 [* 11.0 [cos a]]]]
-    [sketch 0.0 0.0 [+ [- X_F 11.0] [* 11.0 [sin a]]] 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten [map [fn [j] [let b [* D2R [* 3.0 j]]] #[[* r [cos b]] [* r [sin b]]]] [range 0 120]]]]]]] [range 0 11]]]]]]]
+[let motor-way [translate 0.0 YR ZR [rotate 0.0 90.0 0.0 [revolve 0.0 0.0 0.0 0.0 0.0 1.0 360.0 [sketch 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+  #[[polygon [flatten [flatten #[#[#[0.0 -45.0] #[50.0 -45.0]] [arc 39.0 [- X_F 11.0] 11.0 0.0 90.0 10] #[#[0.0 X_F]]]]]]]]]]]]
 [let lug-room [on-roll [translate 0.0 0.0 -40.0 [union [cylinder-n 41.8 40.0 128] [holes RS06_FRONT_PTS 4.3 0.0 40.0]]]]]
 
 ; ---- the ring, front edge bevelled ----
