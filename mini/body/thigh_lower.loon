@@ -72,7 +72,7 @@
 ; the hip-turn motor's room, with its eight lugs
 [let u-pts [fn [r w] [flatten #[[arc 0.0 YC r 180.0 360.0 48] #[#[w [+ YC 0.01]] #[w 130.0] #[[neg w] 130.0] #[[neg w] [+ YC 0.01]]]]]]]
 [let lug-room [fold-u [map [fn [k] [let a [* D2R [+ 22.5 [* 45.0 k]]]] [cz [* 41.0 [cos a]] [+ YC [* 41.0 [sin a]]] 3.8 -228.5 -192.9]] [range 0 8]]]]
-[let clear-turn [fn [o] [pipe o [difference [ext-z [u-pts 41.8 41.81] -228.5 -193.0]] [difference [ext-z [u-pts 36.5 41.75] -244.5 -228.0]]
+[let clear-turn [fn [o] [pipe o [difference [ext-z [u-pts 41.8 41.81] -228.5 -192.4]] [difference [ext-z [u-pts 36.5 41.75] -244.5 -228.0]]
   [difference [cz 0.0 YC 36.4 -260.0 -240.0]] [difference lug-room]]]]
 ; the motor goes in from the outside of the leg, 2 lower than its place, then up: its centring ring stands 1.5 high. So rim and slope leave 2.5 free under it
 [let way-in [ext-z [u-pts 36.0 36.0] -244.5 -238.0]]
