@@ -9,6 +9,8 @@ pub const KNEE_Z: f64 = 422.7;
 pub const TILT: f64 = 10.0; // first shoulder axis leans up toward the neck
 pub const OUT: f64 = 5.0; // arms hang this far outward
 pub const GAP: f64 = 3.0;
+pub static HIGH_TURN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false); // the study
+pub fn high() -> bool { HIGH_TURN.load(std::sync::atomic::Ordering::Relaxed) }
 pub const BEND: f64 = 14.0; // elbow a little bent, as in the pictures
 
 /// one cross-section: position along the body, then edge at -a, +a, -b, +b, and how square it is (2 = ellipse)
@@ -55,8 +57,12 @@ const WAIST: &[S] = &[[930., -66., 64., -100., 100., 2.3], [957., -62.5, 61., -7
 // along y: hip axis
 const HIPBAR: &[S] = &[[60., -66., 66., -66., 66., 2.], [90., -66., 66., -66., 66., 2.], [118., -61., 61., -64., 57., 2.], [140., -54., 54., -60., 46., 2.]];
 const LINK: &[S] = &[[728., -61., 61., 60., 196., 2.8], [776., -61., 61., 76., 183.5, 2.7], [820., -61., 61., 88., 168., 2.5], [862., -61., 61., 86., 152., 2.4], [905., -56., 56., 84., 135., 2.2], [938., -40., 40., 86., 117., 2.]];
-const THIGH: &[S] = &[[380., -48., 66.8, -63., 63., 6.], [450., -48., 66.8, -62.8, 62.8, 5.], [488., -49.5, 66., -62., 62., 3.6], [525., -54.5, 65., -60.3, 60.3, 2.7], [565., -61., 66., -62.6, 62.8, 2.35], [598., -65.9, 67.8, -66.2, 66.4, 2.3], [640., -67., 69., -66.5, 67., 2.3], [690., -65., 66.5, -66., 66., 3.], [735., -61.5, 62., -66.3, 66.3, 5.6], [820., -57.5, 57.5, -66.3, 66.3, 5.6]];
-const SHIN: &[S] = &[[88., -52.5, 39.5, -42.5, 42.5, 3.], [113., -53., 41., -42.8, 42.8, 3.], [155., -54.5, 46., -44.5, 44.5, 2.8], [199., -56.5, 51., -48.3, 48.3, 2.8], [245., -58., 51.5, -49.2, 49.2, 2.7], [290., -58.5, 52.5, -51.8, 51.8, 2.8], [325., -57.5, 56., -55.5, 55.5, 3.4], [355., -58., 60.5, -59.5, 59.5, 5.], [388., -63.5, 65.5, -62.8, 62.8, 8.], [423., -66.8, 66.8, -63.3, 63.3, 9.5], [500., -66.8, 66.8, -63.3, 63.3, 9.5]];
+const THIGH: &[S] = &[[380., -46., 66.8, -62.5, 62.5, 5.], [440., -46., 66.5, -62.3, 62.3, 4.], [482., -46.5, 64., -61., 61., 3.1], [525., -50.5, 63., -60., 60., 2.5], [565., -58.5, 65., -62.4, 62.6, 2.3], [596., -65.8, 67.8, -66.2, 66.4, 2.3], [640., -67., 69., -66.5, 67., 2.3], [690., -65., 66.5, -66., 66., 3.], [735., -61.5, 62., -66.3, 66.3, 5.6], [820., -57.5, 57.5, -66.3, 66.3, 5.6]];
+// study: hip turn above the sideways joint. Pitch motors 25 further in, turn motor over the leg
+const THIGH3: &[S] = &[[380., -46., 66.8, -62.5, 62.5, 5.], [440., -46., 66.5, -62.3, 62.3, 4.], [482., -46., 63., -60., 60., 3.], [530., -47.5, 58.5, -56., 56., 2.4], [590., -50.5, 57.5, -55., 55., 2.3], [640., -55., 59., -58., 58., 2.4], [690., -59.5, 61., -63.5, 63.5, 3.], [735., -62.5, 62.5, -66.6, 66.6, 5.4], [820., -62.5, 62.5, -66.6, 66.6, 5.4]];
+const LINK3: &[S] = &[[760., -65., 65., 64., 196., 2.2], [812., -66.4, 66.4, 63.6, 196.5, 2.12], [866., -66.4, 66.4, 63.6, 196.5, 2.12], [882., -63., 63., 63., 188., 2.1], [904., -57., 57., 62., 164., 2.1], [928., -46., 46., 61., 131., 2.], [949., -27., 27., 61., 98., 2.]];
+const HIPBAR3: &[S] = &[[40., -66., 66., -66., 66., 2.], [64., -66., 66., -66., 66., 2.], [90., -61., 61., -64., 57., 2.], [114., -52., 52., -58., 44., 2.]];
+const SHIN: &[S] = &[[88., -55., 39., -40.5, 40.5, 2.7], [113., -55.8, 40., -41., 41., 2.7], [150., -56.5, 44., -43.6, 43.6, 2.6], [185., -57.5, 49.5, -46., 46., 2.5], [222., -58.5, 52.5, -48.6, 48.6, 2.4], [265., -59.5, 53., -50., 50., 2.35], [312., -60., 55., -52.5, 52.5, 2.35], [348., -60.5, 59.5, -56.5, 56.5, 2.7], [384., -63.5, 64.5, -61.2, 61.2, 4.4], [423., -66.8, 66.8, -63.6, 63.6, 11.], [466., -66.8, 66.8, -62.5, 62.5, 4.2], [500., -66.8, 66.8, -62., 62., 4.]];
 const SOCK: &[S] = &[[38., -60., 64., -54., 54., 2.4], [60., -56., 64., -50., 50., 2.3], [90., -47., 46., -38., 38., 2.2], [140., -46., 37., -36., 36., 2.3]];
 
 // placeholder hand, palm toward the thigh
@@ -77,27 +83,36 @@ fn upper0(q: &Q) -> f64 { if q.d < 0.0 { ball(q) } else { loft(UPPER, q.d, q.x, 
 fn fore0(q: &Q) -> f64 { smax(loft(FORE, q.fd, q.fx, q.u, 5.0), end(q.fx, 291.0 - q.fd, 49.8), 2.5) }
 fn hand(q: &Q) -> f64 { let (a, b, c) = (q.fx - 36.0, q.u + 6.0, q.fd - 575.0); let t = ((a * 16.0 + c * 62.0) / 4100.0).clamp(0.0, 1.0); smin(loft(HAND, q.fd, q.fx, q.u, 10.0), (hyp(a - 16.0 * t, c - 62.0 * t).powi(2) + b * b).sqrt() - 11.0, 14.0) }
 fn pelvis0(q: &Q) -> f64 { loft(PELVIS, q.z, q.x, q.y, 10.0) }
-fn link0(q: &Q) -> f64 { smin(loft(LINK, q.z, q.x, q.y, 22.0), loft(HIPBAR, q.y, q.x, q.z - PITCH_Z, 24.0), 14.0) }
-fn thigh0(q: &Q) -> f64 { smax(loft(THIGH, q.z, q.x, q.y - HIP[1], 3.0), end(q.y - HIP[1], q.z - HIP[2], 66.4), 4.0) }
+fn link0(q: &Q) -> f64 { if high() { smax(smin(loft(LINK3, q.z, q.x, q.y, 14.0), loft(HIPBAR3, q.y, q.x, q.z - PITCH_Z, 24.0), 20.0), if q.z > PITCH_Z { hyp(q.x, q.z - PITCH_Z) - 68.0 } else { q.x.abs() - 68.0 }, 3.0) } else { smin(loft(LINK, q.z, q.x, q.y, 22.0), loft(HIPBAR, q.y, q.x, q.z - PITCH_Z, 24.0), 14.0) } }
+fn thigh0(q: &Q) -> f64 {
+    let y = q.y - HIP[1];
+    // study: a ball around the point where the turn and sideways axes cross, so one gap serves both
+    if high() { let e = if q.z > HIP[2] { hyp(q.x, hyp(y, q.z - HIP[2])) - 73.0 } else { hyp(q.x, y) - 73.0 - 0.22 * (HIP[2] - q.z) }; smax(loft(THIGH3, q.z, q.x, y, 3.0), e, 6.0) }
+    else { smax(loft(THIGH, q.z, q.x, y, 3.0), end(y, q.z - HIP[2], 66.4), 4.0) }
+}
 fn shin0(q: &Q) -> f64 { smax(loft(SHIN, q.z, q.x, q.y - HIP[1], 4.0), if q.z > KNEE_Z { end(q.x, q.z - KNEE_Z, 68.0) } else { q.x.abs() - 68.0 - 0.3 * (KNEE_Z - q.z) }, 2.0) }
 /// all the bodies without their cuts: what the motors have to fit into
 pub fn skin(p: V) -> f64 { let q = &q(p); [torso0(q), upper0(q), fore0(q), pelvis0(q), link0(q), loft(WAIST, q.z, q.x, q.y, 2.0), thigh0(q), shin0(q)].into_iter().fold(1e9, f64::min) }
 
 pub const PARTS: [&str; 11] = ["chest", "shoulder", "upper arm", "forearm", "waist", "pelvis", "hip", "thigh", "shin", "sock", "hand"];
+/// closes a seam from inside, so no light falls through
+fn core(r: f64, along: f64) -> f64 { r.max(along.abs() - 5.0) }
 /// the visible pieces
 pub fn part(i: usize, p: V) -> f64 {
     let q = &q(p); const E: f64 = 3.0;
     match i {
         0 => smax(smax(torso0(q), q.s + 58.0 + GAP, E), smax(1064.0 + GAP - q.z, q.z - 1525.0, 1.0), E),
-        1 => smax(smax(torso0(q), -(q.s + 58.0), E), smax(GAP - ball(q), q.s + 14.0, E), E),
+        1 => (smax(smax(torso0(q), -(q.s + 58.0), E), smax(GAP - ball(q), q.s + 14.0, E), E)).min(core(hyp(q.x, q.sa) - 42.0, q.s + 59.5)),
         2 => smax(smax(upper0(q), 49.0 + GAP - hyp(q.x, q.d - 291.0), E), q.d - 291.0 + 16.0 - 0.18 * q.x, E),
         3 => fore0(q),
         // one waist from chest to hips, soft where it leans
-        4 => smax(smax(loft(WAIST, q.z, q.x, q.y, 2.0), 957.0 + GAP - q.z, E), q.z - 1064.0, E),
+        4 => (smax(smax(loft(WAIST, q.z, q.x, q.y, 2.0), 957.0 + GAP - q.z, E), q.z - 1064.0, E)).min((loft(WAIST, q.z, q.x, q.y, 2.0) + 8.0).max((q.z - 1011.0).abs() - 58.0)),
+        5 if high() => smax(smax(pelvis0(q), q.y - 58.0 - 4.0 * if q.z > PITCH_Z + 40.0 { (hyp(q.x, q.z - PITCH_Z) - 71.0).max(0.0) } else { 0.0 }, E), q.z - 957.0, E),
         5 => smax(smax(pelvis0(q), q.y - 89.0, E), q.z - 957.0, E),
-        6 => smax(smax(link0(q), 89.0 + GAP - q.y, E), 66.4 + GAP - hyp(q.y - HIP[1], q.z - HIP[2]), E).max(HIP[2] + 30.0 - q.z),
+        6 if high() => smax(smax(link0(q), 58.0 + GAP - q.y, E), 73.0 + GAP - hyp(q.x, hyp(q.y - HIP[1], q.z - HIP[2])), E).max(HIP[2] + 36.0 - q.z).min(core(hyp(q.x, q.z - PITCH_Z) - 56.0, q.y - 59.5)),
+        6 => (smax(smax(link0(q), 89.0 + GAP - q.y, E), 66.4 + GAP - hyp(q.y - HIP[1], q.z - HIP[2]), E).max(HIP[2] + 30.0 - q.z)).min(core(hyp(q.x, q.z - PITCH_Z) - 56.0, q.y - 90.5)),
         // the knee may bend 110 degrees: the thigh's rear edge ends higher than its front edge
-        7 => smax(smax(thigh0(q), 67.2 + GAP - hyp(q.x, q.z - KNEE_Z), E), KNEE_Z + 62.0 - 0.53 * q.x + 0.006 * (q.y - HIP[1]).powi(2) - q.z, 14.0),
+        7 => { let t = smax(smax(thigh0(q), 67.2 + GAP - hyp(q.x, q.z - KNEE_Z), E), KNEE_Z + 62.0 - 0.53 * q.x + 0.006 * (q.y - HIP[1]).powi(2) - q.z, 14.0); if high() { t } else { smax(t, (GAP / 2.0 - (q.z - 597.0).abs()).min(hyp(q.x, q.y - HIP[1]) - 54.0), 1.0) } } // here the leg turns
         8 => smax(shin0(q), 108.0 + 0.30 * q.x - q.z, E),
         9 => loft(SOCK, q.z, q.x, q.y - HIP[1], 3.0),
         _ => hand(q),
@@ -109,7 +124,7 @@ pub fn bounds(i: usize) -> (V, V) {
         0 => ([-125., -2., 1055.], [110., 215., 1530.]), 1 => ([-75., 150., 1300.], [75., 270., 1470.]),
         2 => ([-65., 180., 1070.], [65., 330., 1450.]), 3 => ([-65., 200., 805.], [120., 350., 1160.]),
         4 => ([-75., -2., 950.], [75., 85., 1075.]), 5 => ([-80., -2., 775.], [80., 100., 965.]),
-        6 => ([-75., 80., 735.], [75., 210., 955.]), 7 => ([-80., 50., 380.], [85., 210., 810.]),
+        6 => ([-75., 50., 735.], [75., 210., 960.]), 7 => ([-80., 50., 380.], [85., 210., 810.]),
         8 => ([-80., 55., 95.], [80., 205., 500.]), 9 => ([-65., 70., 35.], [70., 190., 145.]), _ => ([20., 230., 630.], [190., 370., 880.]),
     }
 }
