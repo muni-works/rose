@@ -1,4 +1,4 @@
-; mini.loon -- mass budget of rose mini, one line per part. NOTHING HERE HAS BEEN WEIGHED.
+; mini.loon -- mass budget of rook mini, one line per part. NOTHING HERE HAS BEEN WEIGHED.
 ; Run: VCAD_LOON_PATH=shared/mass vcad export mini/mass/mini.loon /tmp/m.stl --no-cache     (prints grams; the shape is a dummy)
 [use sum [report]]
 [let lines #[

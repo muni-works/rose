@@ -44,7 +44,7 @@ Each powered step needs its own written procedure and a yes from audit and Cam.
 | | Why not |
 |---|---|
 | No brake | 60 V in about 1 ms at 180 W |
-| The brake board, 327 parts | retired. Its papers stay readable in [#222](https://github.com/muni-works/rose/pull/222) |
+| The brake board, 327 parts | retired. Its papers stay readable in [#222](https://github.com/muni-works/rook/pull/222) |
 | Small board of its own | the same circuit plus a board and a plug |
 | ODrive Regen Clamp | sold out in the shop, stands 58 V, only for 0 to 40 C |
 | maxon DSR 70/30 | doesn't fit inside. Outside it hangs on a cable that can come off, and nerv needs a proof that it works |

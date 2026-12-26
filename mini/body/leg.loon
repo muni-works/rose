@@ -2,8 +2,8 @@
 ; Lower-thigh and shin covers also fall back to vcad's mesh boolean on export, which can leave a face about 0.23 mm out of place.
 ; Lift this when they are hollowed, re-exported, and checked for volume, open edges and a section view.
 
-; leg.loon -- sculpted Option C legs for rose mini v2 (K1-class ~1.03 m humanoid).
-; Ports every rose full leg advance to real RS06 / RS02 / RS00 envelopes:
+; leg.loon -- sculpted Option C legs for rook mini v2 (K1-class ~1.03 m humanoid).
+; Ports every rook full leg advance to real RS06 / RS02 / RS00 envelopes:
 ;   - Smooth C2 trochanter dome (zero diagonal V-creases)
 ;   - Circular Ø98 mm hip-yaw reveal seam (Z = -196.0)
 ;   - Smooth hamstring-to-popliteal forward curve (+X) + coaxial r = 46.0 mm knee barrel
@@ -18,9 +18,9 @@
 ]]
 
 ; ---- Leg layout constants (mm, pelvis world frame) ----
-; Proportioned to athletic humanoid / Booster K1 / rose full ratios:
+; Proportioned to athletic humanoid / Booster K1 / rook full ratios:
 ;   thigh = 190 mm (-126 -> -316), shin = 218 mm (-316 -> -534) -> thigh/shin = 0.87
-;   sole = -572 mm -> ~1015 mm total height to skul mini crown (59.2% of rose full)
+;   sole = -572 mm -> ~1015 mm total height to skul mini crown (59.2% of rook full)
 [let LEG_HIP_YAW_Z   -196.0]   ; circular Ø83 mm hip-yaw roll seam (RS02)
 [let LEG_KNEE_Z      -316.0]   ; knee pitch axis (RS06, 256 mm off ground; thigh=190, shin=218)
 [let LEG_ANKLE_COL_Z -496.0]   ; circular Ø58 mm lower-shin / ankle collar

@@ -1,4 +1,4 @@
-# Rose mini: putting the whole robot together
+# Rook mini: putting the whole robot together
 
 **DO NOT MAKE YET.** Worked out from the drawings, never built. Everything to buy or make: [PARTS-MINI.md](../PARTS.md). Arms: [their own guide](../arm/build/MINI-ASSEMBLY.md). Head and neck: [theirs](../head/ASSEMBLY.md). Hands: [gryp mini](../hand/ASSEMBLY.md).
 "Front" is the robot's front, "outside" is away from the middle. Left leg described, the right one mirrored.

@@ -1,6 +1,6 @@
 ; !! DO NOT MAKE: draft. Real motors to be measured, exact STEP file missing !!
 ;
-; thigh_lower.loon -- rose mini, new lower thigh: ring under the upper thigh, two posts past the hip-turn motor, plate for the knee motor.
+; thigh_lower.loon -- rook mini, new lower thigh: ring under the upper thigh, two posts past the hip-turn motor, plate for the knee motor.
 ; Replaces cnc-thigh-lower in leg_mech.loon. Run with VCAD_LOON_PATH=<repo root>. mm. x forward, y left, z up from the waist's zero, standing.
 ;
 ; PARTS  thigh-l, thigh-r   one each, mirrored. Milled 7075-T651: posts, ring and plate are one closed shape between motor and cover

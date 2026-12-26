@@ -56,12 +56,12 @@ Read the [hold list](electronics/BEFORE_FIRST_SESSION.md) before making or order
 <summary>Older designs</summary>
 <br>
 
-Earlier arms, heads, boards, frog and kywy are under the tag [`mini-look-locked-2026-12-25`](https://github.com/muni-works/rose/tree/mini-look-locked-2026-12-25). Anything before November 2026 is under [`pre-restructure`](https://github.com/muni-works/rose/tree/pre-restructure). To restore a folder:
+Earlier arms, heads, boards, frog and kywy are under the tag [`mini-look-locked-2026-12-25`](https://github.com/muni-works/rook/tree/mini-look-locked-2026-12-25). Anything before November 2026 is under [`pre-restructure`](https://github.com/muni-works/rook/tree/pre-restructure). To restore a folder:
 
 ```bash
 git checkout mini-look-locked-2026-12-25 -- frog
 ```
 
-The benchmark part from the [vcad paper](https://muni.works/research/vcad) and [irys](https://github.com/muni-works/irys) is [`shoA.loon` at `832192f`](https://github.com/muni-works/rose/blob/832192f32a1634ea856e0a8ded40eacd84e9d9e7/full/cad/links/shoA.loon).
+The benchmark part from the [vcad paper](https://muni.works/research/vcad) and [irys](https://github.com/muni-works/irys) is [`shoA.loon` at `832192f`](https://github.com/muni-works/rook/blob/832192f32a1634ea856e0a8ded40eacd84e9d9e7/full/cad/links/shoA.loon).
 
 </details>

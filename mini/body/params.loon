@@ -2,7 +2,7 @@
 ; output 6x M4 on D24 (6 mm deep) + 3x D4 dowel holes, mount 8x M3 on D82 (8.5 mm deep) on the front, no documented back mount.
 ; RS02 has no 4x M4 back mount either (p.7). Don't use these for new parts; the shared motor data file will replace them.
 
-; params.loon -- shared rose mini v2 parameters, materials, and geometry helpers.
+; params.loon -- shared rook mini v2 parameters, materials, and geometry helpers.
 ; Frame: pelvis world frame, x fore, y left, z up, mm, degrees.
 ; Pure parametric Loon source for vcad (no Python / STL intermediaries).
 ;
@@ -36,7 +36,7 @@
   [let t [clamp u 0.0 1.0]]
   [* t t t [+ 10.0 [* t [- [* 6.0 t] 15.0]]]]]]
 
-; ---- Sheet-metal stock (single gauge across entire rose mini folded skeleton) ----
+; ---- Sheet-metal stock (single gauge across entire rook mini folded skeleton) ----
 [let PLATE_T 3.175]                     ; 1/8" 5052-H32
 [let GAP 1.0]
 

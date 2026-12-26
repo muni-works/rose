@@ -1,6 +1,6 @@
 # gryp look pass: direction D "wrist"
 
-**Files named here under `arm/tool/` aren't in main any more.** They're under the tag [`mini-look-locked-2026-12-25`](https://github.com/muni-works/rose/tree/mini-look-locked-2026-12-25/arm/tool).
+**Files named here under `arm/tool/` aren't in main any more.** They're under the tag [`mini-look-locked-2026-12-25`](https://github.com/muni-works/rook/tree/mini-look-locked-2026-12-25/arm/tool).
 
 Status: design only. Nothing built, bought, quoted or cut. Every figure here is modelled or estimated.
 Cam picked the direction on 2026-12-16 ("stop A, D is the play") and LOCKED the details on 2026-12-18 ("lock gryp D details"), on the chuk v3 tool plate. Figures stay est / geometry until a build is measured.

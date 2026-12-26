@@ -88,7 +88,7 @@ On paper only. Full-body leg work is on hold while the mini learns to walk.
 **One more mismatch:** the full torso draws an RS03 at the shoulder. lymb's arm needs about 19 N.m just to hold straight out, and the RS03 holds 13 on a small plate. This budget counts an RS04.
 
 ## Why the README said 18 and 55.5 kg
-Both came from [`sizing/family.py`](https://github.com/muni-works/rose/blob/mini-look-locked-2026-12-25/sizing/family.py), for older designs with other motors. That sum counts motors, sheet metal, battery and the computer. It leaves out shells, screws, wiring, power boards and the frames of the arms and head.
+Both came from [`sizing/family.py`](https://github.com/muni-works/rook/blob/mini-look-locked-2026-12-25/sizing/family.py), for older designs with other motors. That sum counts motors, sheet metal, battery and the computer. It leaves out shells, screws, wiring, power boards and the frames of the arms and head.
 - **Mini, 18 kg:** too low, mainly for those missing parts.
 - **Full, 55.5 kg:** near the new total by chance. It counted 37.8 kg of motors, mostly a 3.6 kg leg motor we no longer use.
 - **The 45 kg used for planning** was an assumption that nobody had added up. It was too low.

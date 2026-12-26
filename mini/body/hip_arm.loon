@@ -1,6 +1,6 @@
 ; !! DO NOT MAKE: draft. Real motors to be measured, exact STEP file missing !!
 ;
-; hip_arm.loon -- rose mini, new hip arm: from the hip-pitch motor's output round the corner to the front of the hip-roll motor.
+; hip_arm.loon -- rook mini, new hip arm: from the hip-pitch motor's output round the corner to the front of the hip-roll motor.
 ; Replaces cnc-hip-arm-l/r in pelvis_mech.loon. Run with VCAD_LOON_PATH=<repo root>. mm. x forward, y left, z up from the waist's zero, standing.
 ;
 ; PARTS  hip-arm-l, hip-arm-r   one each, mirrored. Milled 7075-T651
