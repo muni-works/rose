@@ -77,7 +77,7 @@ Same loads as for the head's plate. 7075-T6 gives way at roughly 480 to 500, so 
 
 ## Checked on the exported files
 
-- Both follow their drawings, the holder exactly, the three halves within 0.023 as before. One edge at the crown is shared by four triangles instead of two, the same as in the older files.
+- Both follow their drawings, the holder exactly, the three halves within 0.023. In the RS00 half one edge at the crown is shared by four triangles instead of two, the same as in the older files.
 - `pin-fit.mjs`: in all places only the ribs touch the pocket's wall, the pins touch no metal.
 - The halves differ from the older ones only at the contact places.
 - Head's plate with its ring turned in, and the arm tool's plate in the arm's halves, holders in place, also with 0.4 of side play and 1.5 degrees of twist: goes in one way, same order of contacts, no wrong pairs. The lock stops where it did.
