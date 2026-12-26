@@ -4,7 +4,7 @@
 ; FRAME     arm frame, see lib.loon, elbow and wrist straight. J4's axis z -291, J5 z -341 to -393, J6's axis z -426.5 along y, J7's axis z -484.5 along x, the lock sits at z -518.5
 ; METAL     7075-T651, milled from bar, two set-ups each. WHY MILLED: every angle carries its load on one side only and starts 1 mm beside a round motor, no room for a fold's radius or a screwed corner; folded 5083 fails there.
 ; DO NOT MAKE, NOT RELEASED: calculated only.
-; SCREWS    a1: 6x M4x14 countersunk + 3 pins 4 mm through 5 mm of spacer into J4, 4 go in (4.7 is all there is, LONGER ONES BLOCK THE MOTOR). 4x M3x8 countersunk into J5's back, 3.5 go in (4 there)
+; SCREWS    a1: 6x M4x14 countersunk + 3 pins 4 mm through 6 mm of spacer into J4, 4 go in (4.7 is all there is, LONGER ONES BLOCK THE MOTOR). 4x M3x8 countersunk into J5's back, 3.5 go in (4 there)
 ;           a2: 6x M3x8 countersunk + 3 pins 3 mm into J5, 4 go in (5 there). 4x M3x8 countersunk into J6's back, 3.5 go in      a3: 6x M3x8 countersunk + 3 pins 3 mm into J6, 3.5 go in. 4x M3x8 countersunk into J7's back, 3.5 go in
 ;           a4: 6x M3x8 countersunk + 3 pins 3 mm into J7. Lock: 6x M3 from the hand's side into threads here, 4.5 deep
 [use shared.robstride [RS06_OUT_PTS RS06_PIN_PTS RS00_OUT_PTS RS00_PIN_PTS RS00_BACK_PTS]]
@@ -12,10 +12,10 @@
 [let at [fn [z o] [translate 0.0 0.0 z o]]]
 [let E -291.0] [let W6 -426.5] [let W7 -484.5]
 
-; ---- a1: hub y 26 to 31, floor z -336.5 to -341, inside corner radius 2.5
-[let a1-side [slab [flatten #[[arc 0.0 E 20.0 -20.0 200.0 48] #[#[-22.0 -326.0] #[-22.0 -341.0] #[22.0 -341.0] #[22.0 -326.0]]]] 26.0 31.0]]
+; ---- a1: hub y 27 to 31, floor z -336.5 to -341, inside corner radius 2.5
+[let a1-side [slab [flatten #[[arc 0.0 E 20.0 -20.0 200.0 48] #[#[-22.0 -326.0] #[-22.0 -341.0] #[22.0 -341.0] #[22.0 -326.0]]]] 27.0 31.0]]
 [let a1-floor [flat [flatten #[[arc 0.0 0.0 24.5 206.0 334.0 32] #[#[22.0 31.0] #[-22.0 31.0]]]] -341.0 -336.5]]
-[let a1-fil [bar [flatten #[[arc 23.5 -334.0 2.5 0.0 -90.0 10] #[#[23.5 -337.0] #[26.5 -337.0] #[26.5 -334.0]]]] -22.0 22.0]]
+[let a1-fil [bar [flatten #[[arc 24.5 -334.0 2.5 0.0 -90.0 10] #[#[24.5 -337.0] #[27.5 -337.0] #[27.5 -334.0]]]] -22.0 22.0]]
 [let a1-cuts [union [union [at E [union [hy RS06_OUT_PTS 4.5 20.0 40.0] [hy RS06_PIN_PTS 4.0 20.0 40.0]]] [at E [hy RS06_OUT_PTS 8.4 28.8 40.0]]]
   [union [hz RS00_BACK_PTS 3.4 -350.0 -330.0] [hz RS00_BACK_PTS 6.4 -338.1 -330.0]]]]
 [pub let a1 [difference a1-cuts [union a1-side [union a1-floor a1-fil]]]]
@@ -34,8 +34,8 @@
 ; bevel in the sharp inner corner, only below z -453 so a2 swings past
 [let a3-bev [flat #[#[-27.0 15.5] #[-26.25 15.5] #[-22.75 19.0] #[-22.75 19.5] #[-27.0 19.5]] -472.0 -453.0]]
 [let a3-fill [difference [union [at W6 [cyy 29.5 -10.0 25.75]] [at W7 [cyx 28.9 -26.25 0.0]]] [union [bar #[#[19.0 -430.0] #[29.0 -430.0] #[29.0 -472.0] #[19.0 -472.0]] -30.0 -12.0] a3-bev]]]
-; outer corner 3 off, for the cover; the side reaches below J7's top only beside its back face
-[let a3-off [union [flat #[#[-27.75 30.25] #[-27.75 32.0] #[-32.0 32.0] #[-32.0 26.0]] -500.0 -400.0] [at W7 [cyx 28.9 -26.25 0.0]]]]
+; outer corner 3 off, for the cover, 4.7 off below z -446: the hand's cover passes there at the full palm bend; the side reaches below J7's top only beside its back face
+[let a3-off [union [union [flat #[#[-27.75 30.25] #[-27.75 32.0] #[-32.0 32.0] #[-32.0 26.0]] -500.0 -400.0] [flat #[#[-26.05 30.25] #[-26.05 32.0] #[-32.0 32.0] #[-32.0 24.3]] -500.0 -446.0]] [at W7 [cyx 28.9 -26.25 0.0]]]]
 [pub let a3 [difference a3-off [difference a3-cuts [union a3-fill [union a3-side [difference [at W6 [cyy 29.5 -40.0 25.75]] a3-back]]]]]]
 
 ; ---- a4: side x 25.75 to 29.75 on J7, floor z -514 to -518.5 for the lock

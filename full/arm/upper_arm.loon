@@ -1,7 +1,7 @@
 ; rook full arm: shoulder and upper arm put together, left arm hanging straight, motors as plain shapes. FOR LOOKING AND CHECKING, not a part.
 [use shared.robstride [rs03-body rs06-body]]
 [use full.arm.shoulder_bracket [bracket]] [use full.arm.side_plate [side]] [use full.arm.elbow_leg [leg back]]
-[use full.arm.small_parts [s5 s6 t5 t3 ring pin block]]
+[use full.arm.small_parts [s5 s6 t5 t3 ring pin block tie]]
 ; the bracket's frame: its y leans, outward end down 10 degrees; the arm hangs 5 out
 [pub let on-x [fn [x o] [translate x 0.0 0.0 [rotate 0.0 90.0 0.0 o]]]]
 [pub let shoulder [fn [o] [rotate -15.0 0.0 0.0 o]]]
@@ -12,7 +12,7 @@
 [pub let spacers [union [union [on-x 30.5 s5] [on-x 35.5 s6]] [union [translate 0.0 0.0 -112.5 t5] [translate 0.0 0.0 -115.5 t3]]]]
 [pub let ring-asm [translate 0.0 0.0 -106.0 [rotate 180.0 0.0 0.0 ring]]]
 [pub let pin-asm [on-x -41.5 pin]]
-[pub let blocks [union [translate 0.0 0.0 -123.5 block] [translate -24.0 0.0 -242.0 block]]]
+[pub let blocks [union [translate 0.0 0.0 -123.5 block] [translate 0.0 0.0 -242.0 tie]]]
 [pub let j1m [shoulder [y-out -77.3 rs03-body]]]
 [pub let j2m [on-x 28.0 [rotate 0.0 0.0 0.0 rs03-body]]]
 [pub let j3m [translate 0.0 0.0 -106.0 [rotate 180.0 0.0 0.0 rs06-body]]]
