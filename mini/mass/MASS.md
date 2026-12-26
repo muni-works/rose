@@ -1,5 +1,7 @@
 # Mass budget: mini and full
 
+**The full size below is the older 1.70 m robot.** The new one is in [`../../full/SIZE.md`](../../full/SIZE.md).
+
 **Bow and lugs are dropped (Cam, 2026-12-23). A handle for a hoist replaces them. The 27.6 kg still counts the lugs with their pins, 1.1 kg.** Without them about 26.5 kg, before the handle and the changes to the arms. The bow was never counted.
 
 **Mini 27.6 kg. Full 60 kg.** Nothing has been weighed. The part-by-part lists are `mini.loon` and `../../full/mass/full.loon`; run either one to print its totals. The walking simulation uses 26.8 kg.

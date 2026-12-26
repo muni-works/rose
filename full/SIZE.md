@@ -1,0 +1,92 @@
+# rook full: size, motors, weight
+
+**First layout. No part is drawn yet and nothing is measured.** The mini's look, enlarged 1.664 times. Sums: [`size.ts`](size.ts). Motor positions: [`size_motors.loon`](size_motors.loon).
+
+| | |
+|---|---|
+| Height | 1.82 m |
+| Weight with battery | goal 70 kg, the list adds up to 68, likely 63 to 74 |
+| Joints | 31: 6 per leg, 7 per arm, 3 waist, 2 neck |
+| Width | open: A 64 cm or B 50 cm at the shoulders |
+
+![Front and side, two widths, beside a person of 1.75 m](size.jpg)
+
+## Lengths, mm
+| Above the floor | | From joint to joint | |
+|---|---:|---|---:|
+| Top of the head | 1,820 | Upper arm | 291 |
+| Chest's top edge | 1,526 | Forearm, elbow to the lock for the hand | 239 |
+| Shoulder | 1,378 | Thigh, hip to knee | 457 |
+| Hip, forward/back axis | 880 | Shin, knee to ankle | 363 |
+| Hip, sideways axis | 732 | Between the legs' middles, A / B | 260 / 190 |
+| Knee | 423 | Hips, outside, A / B | 421 / 351 |
+| Ankle | 60 | Arms hanging, outside, A / B | 691 / 555 |
+
+## Knee: two RS04 on one axis
+Standing on one leg with the knee at 90 degrees needs **182 N.m**, hip straight over the ankle. It's more than the 167 scaled from older legs, because the mini's thigh is longer than its shin.
+
+| | Peak at 90 degrees | All the time, walking | Fastest, no load | Weight | Width | Moving parts besides motors |
+|---|---:|---:|---:|---:|---:|---|
+| One RS04, direct | 120, **too weak** | 29 to 40 | 20.9 rad/s | 1.4 kg | 52 mm | none |
+| (a) RS04 with rods | 240 | **29 to 40** | 19.8 | 2.2 kg | about 85 | crank, rod, 2 rod ends, knee bearings |
+| **(b) two RS04** | **240** | **57 to 80** | **20.9** | **3.0 kg** | 104 | **none** |
+| (c) RS04 with 2:1 belt | 228 | 54 to 76 | 10.5 | 2.7 kg | about 100 | 2 pulleys, belt, tensioner, bearings |
+
+- **Rods can't hold 2:1 over a knee.** For 108 degrees of knee the motor would have to turn 216, and a rod locks up before 180. The best rods found give 2.1:1 in a deep squat but only about 1:1 between 20 and 40 degrees, where the robot walks. Kept over the whole range, 1.27:1 is the most.
+- **Walking needs 38 N.m on average at the knee, 53 at a quicker pace.** With one RS04 or with rods that's at or over its limit. With two it isn't.
+- (b) costs 0.8 kg more per knee than (a), 1.6 kg in all, and one more motor per leg. It fits the enlarged cover: 151 mm outside, about 133 needed.
+- Weight and width of (a) and (c) beyond the motor are guesses.
+
+**Hip forward/back: one RS04, direct.** It needs about 109 N.m in the same squat and up to its full 120 when shoved. That's tight. Two motors per side don't fit into the pelvis: 111 mm each side, 100 there. Rods can't: the hip swings 145 degrees. A 2:1 belt would do, for about 1.3 kg more per side. First step if the hip turns out too weak.
+
+**Speed is enough.** In the mini's walking simulation, shoved, the knee reaches what would be 7.8 rad/s here. An RS04 still gives about 95 N.m at 13.6 rad/s. Holding every joint to about 6 rad/s didn't make it fall more often: 16 of 24 shoves ended upright, against 15 without the limit.
+
+## Motors and torque, N.m
+| Joint | Motor | Needed on average, slow / quicker walk | It gives all the time | Needed at most | Peak |
+|---|---|---:|---:|---:|---:|
+| Hip forward/back | RS04 | 25 / **46** | 29 to 40 | **120** | 120 |
+| Hip sideways | RS04 | 31 / 37 | 29 to 40 | 105 | 120 |
+| Hip turn | RS04 | 16 / 25 | 29 to 40 | 73 | 120 |
+| Knee | 2 x RS04 | 38 / 53 | 57 to 80 | 182 | 240 |
+| Ankle, both motors, rods about 1.8:1 | 2 x RS06 | - / 15 | 29 to 40 | 128 | 130 |
+| Waist lean, both motors through rods | 2 x RS04 | 56 at 30 degrees | 57 to 80 | 79 at 45 degrees | 240 |
+| Waist turn | RS03 | small | 13 to 20 | 37 | 60 |
+| Shoulder, 2 per arm | RS03 | 18, arm level | 13 to 20 | 36 with 3 kg | 60 |
+| Upper arm turn, elbow | RS06 | 5 | 8 to 11 | 15 with 3 kg | 36 |
+| Forearm turn, 2 wrist joints | RS00 | 1 | 3.6 to 5 | 3.6 with 3 kg | 14 |
+
+- "All the time" is the maker's figure, standing still to turning, on a large metal plate. A real mount gives less. **An RS04 holds its full 120 only for 1 to 3 seconds.**
+- Leg figures are the mini's simulation, scaled by weight and height, +-30 %. The rest is by hand. The simulated knee and hip were cut off at 120.
+- **Hip sideways is the one to watch.** Recordings of another small robot, scaled the same way, gave up to 60 there on average instead of 31. In B it gets easier: standing on one leg takes 56 instead of 77.
+
+## Do the motors fit?
+![Motors inside the enlarged covers](size-motors.jpg)
+
+Seen from the front and the side, no motor sticks out of the covers, in either width. Not checked: other directions, bent joints, brackets, cables.
+
+- **B is tight in the chest and pelvis.** The battery only fits lying flat under the shoulder motors, and the two hip motors nearly touch in the middle.
+- **Waist lean** works like the mini's ankle: a cross joint in the waist, two RS04 low in the chest, two rods. It should need no extra height, but takes the lowest 12 cm of the chest. It weighs about 3.7 kg, the two motors included (metal guessed).
+- The waist cover has to give way when the chest leans. Not drawn.
+
+## Weight, kg
+| | | Range | From |
+|---|---:|---:|---|
+| 12 RS04: hips 6, knees 4, waist 2 | 17.0 | | maker |
+| 5 RS03, 8 RS06, 6 RS00 | 11.2 | | maker |
+| Metal frame, legs and body | 12.0 | 7.5 to 17 | estimate |
+| Metal frame, both arms | 3.6 | 2 to 5.5 | estimate |
+| Screws, rod ends, bearings | 1.5 | 1 to 2.2 | guess |
+| Battery with case | 7.8 | 7.3 to 8.6 | estimate |
+| Head with 2 neck motors, neck | 2.6 | 1.9 to 3.4 | estimate |
+| 2 hands at 0.7, with their locks | 1.7 | 1.2 to 2.5 | given, guess |
+| Covers and soles | 7.6 | 5.6 to 9.3 | scaled from the mini, 2.5 mm walls |
+| Power board, converters, sensors | 1.5 | 0.9 to 2.2 | guess |
+| Wiring | 1.6 | 1 to 2.5 | guess |
+| **Total** | **68.1** | **63 to 74 likely** | |
+
+**The frame decides.** For 70 kg it may weigh 17.5 kg, arms included. The mini's frame enlarged with metal of the same thickness would be about 22.6, and the robot about 75.
+
+## Battery
+Slow walking takes about **690 W**: 410 heat in the leg motors, 80 motion, 100 computer and idle motors, 100 arms and waist. The last two are guesses.
+
+**96 cells of 21 x 70 mm, 5 Ah, 12 in series: 1.73 kWh, about 2 hours.** 1.6 hours if it draws 30 % more. Only about 1 hour if the legs need as much torque as in those recordings.
