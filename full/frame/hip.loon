@@ -73,7 +73,7 @@
 ; ---- bracket: tube round the sideways motor, ring in front, hub on top
 [let bracket-tube [pipe [at-side [cz T_O -40.1 11.0]]
   [difference [at-side [cz T_I -42.0 12.0]]]
-  [difference [intersection [bx 20.0 50.0 700.0 40.0 210.0 [+ Z_S 40.0]] [at-side [difference [translate 0.0 0.0 2.0 [cone T_O 61.7 9.0]] [cz 80.0 2.0 11.0]]]]]
+  [difference [intersection [bx 20.0 50.0 700.0 40.0 210.0 [+ Z_S 80.0]] [at-side [difference [translate 0.0 0.0 2.0 [cone T_O 61.2 9.0]] [cz 80.0 2.0 11.0]]]]]
   [difference [intersection [bx -40.0 100.0 [+ Z_S 40.0] 23.0 160.0 870.0] [turn-cz 24.5 [+ Z_S 40.0] 870.0]]]]]  ; reaching the 9x M5
 [let bracket-hub [pipe [at-turn [union [cz 40.0 3.0 50.0] [cz 43.0 10.2 50.0]]]
   [difference [at-turn [hub-cuts 14.0]]]

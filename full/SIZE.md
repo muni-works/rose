@@ -21,7 +21,7 @@ The outer shape is in [`look/`](look/): shapes, the check that every motor fits,
 | Shoulder | 1,427 | Thigh, hip to knee | 482 |
 | Hip, forward/back axis | 928 | Shin, knee to ankle | 387 |
 | Hip, turn and sideways axes cross | 780 | Between the legs' middles | 260 |
-| Knee | 447 | Hips, outside | 396 |
+| Knee | 447 | Hips, outside | 408 |
 | Ankle | 60 | Arms hanging, outside | 608 |
 
 ## Hip: the turn motor sits above the sideways motor
@@ -63,12 +63,14 @@ Left hip, drawn in [`frame/hip.loon`](frame/hip.loon). **Draft, not for making.*
 | Pelvis tube, both forward/back motors inside | 1 | stock tube 5 x 1/8 inch, 6061 | 410 g | 2.9 with its rings |
 | Bearing ring | 4 | 6061, turned and drilled | 100 g | see tube and bracket |
 | Hip arm | 2 | 7075, milled | 390 g | 2.3 |
-| Bracket: a piece of the same tube with a turned hub | 2 | 6061 | 280 g, 380 with its ring | 2.6 |
+| Bracket: a piece of the same tube with a turned hub | 2 | 6061 | 270 g, 370 with its ring | 1.6 |
 | Drive sheets, 5 per joint | 30 | spring steel 0.2, laser cut | 8 g | see above |
 
 Margins are from the exported parts, at the simulation's hardest moments, calculated as if everything that touches were joined solidly.
 
 **Open:** the screws between tube, rings and hub, the holder up to the waist motor, end stops, cables, and the tube's real inside (the motor has 0.3 mm of air).
+
+**The leg goes 38 degrees out** without an opening to be seen while standing. For that the ball between hip and thigh has a radius of 71.5, the hips are 6 mm wider per side right above the seam, and the seam runs lower on the outside. Turned out by more than about 25 degrees, the opening's edge shows. The thigh's cover may be only 1.8 mm thick beside the bracket.
 
 **Heat decides how long it walks.** By hand, easily 50 % off: both forward/back motors together make about 210 W on a quick walk and 90 W on a slow one. From 25 to 75 degrees at the housing that takes about 9 and 25 minutes. The closed cover lets only 10 to 20 W out.
 
