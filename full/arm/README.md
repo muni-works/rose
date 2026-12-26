@@ -25,7 +25,7 @@ Loon is the source. Run with `VCAD_LOON_PATH` set to the repo root. `arm.loon` s
 
 ## Strength
 
-Peak stress in the exported part against yield: 125 MPa for 5083, 480 for 7075. Goal 1.5. Blocks touching a clamped face are left out, they show the clamp and not the part. Grid in brackets.
+Peak stress in the exported part against yield: 125 MPa for 5083, 480 for 7075. Goal 1.5, not reached yet at one spot of the elbow box. Blocks touching a clamped face are left out, they show the clamp and not the part. Grid in brackets.
 
 | Part | Load | Safety |
 | --- | --- | --- |
@@ -35,11 +35,11 @@ Peak stress in the exported part against yield: 125 MPa for 5083, 480 for 7075. 
 | Side plate (1 mm) | sideways, 51 N·m at the motor ring | 1.5 |
 | | twist, 36 N·m | 3.6 |
 | | forward, 51 N·m | 8.8 |
-| Elbow box (1.25 mm) | arm level to the side, 3 kg | 1.5 (1) |
+| Elbow box (1.25 mm) | arm level to the side, 3 kg | **1.0, too weak** (1) |
 | | the same with the push reversed | 2.3 |
 | | elbow motor's full 36 N·m | 4.7 |
-| | 3 kg sideways at the hand, forearm turned 90 degrees | 2.5 (1) |
-| | upper-arm motor's full 36 N·m, twisting | 1.6 (1) |
+| | 3 kg sideways at the hand, forearm turned 90 degrees | **1.2 at best, too weak** (1) |
+| | upper-arm motor's full 36 N·m, twisting | **0.8, too weak** (1) |
 | a1, elbow to forearm motor (0.9 mm) | lowest of 5: full motor torques and 3 kg from every side | 4.2 |
 | a2, forearm motor to wrist (0.75 mm) | lowest of 3, 14 N·m each | 2.9 |
 | a3, between the wrist motors (0.75 mm) | bending, twisting | 1.6, 1.5 |
@@ -48,7 +48,7 @@ Peak stress in the exported part against yield: 125 MPa for 5083, 480 for 7075. 
 
 The elbow motor hangs on one plate only, so a sideways load at the hand with the forearm turned 90 degrees twists that plate. It is in the table.
 
-**(1) The corner between block and plate.** The calculation glues the plates to their blocks. At the lower block's front corner that glue line gives a few blocks far above the rest: 1.3 sideways, 1.2 with the forearm turned, 0.8 at full twist. Really the plate is screwed there and can slip a little, so the table leaves those blocks out. The screws are calculated by hand below.
+**(1) Known weak spot: the front corner of the lower end block.** An earlier version of this page left it out, because the calculation glues the plates to their blocks. That was wrong. With the plates held only at their screws the spot stays weak: 1.0 and 0.8. The thread sits too close to the edge of the 8 mm block. The value with the forearm turned is still from the glued calculation. Fix: a taller lower block with four screws per side, being drawn. The rest of the box is at 1.4 or more with the plates held at the screws, 1.5 or more glued.
 
 ## Screws and threads
 
