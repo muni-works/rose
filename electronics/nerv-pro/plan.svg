@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1385" width="1600" height="1385" font-family="Helvetica, Arial, sans-serif" fill="#1b1b1b"><rect width="1600" height="1385" fill="#fff"/>
+<text x="40" y="48" font-size="28" font-weight="700">nerv pro: the power board of rook full, first plan</text>
+<rect x="820" y="32" width="20" height="20" rx="4" fill="#dbe7f5" stroke="#4a78ad" stroke-width="2"/>
+<text x="848" y="48" font-size="16" >nerv’s block as it is</text>
+<rect x="1030" y="32" width="20" height="20" rx="4" fill="#fde3c4" stroke="#d0801f" stroke-width="2"/>
+<text x="1058" y="48" font-size="16" >nerv’s block, other parts or values</text>
+<rect x="1345" y="32" width="20" height="20" rx="4" fill="#d5efd8" stroke="#3a9148" stroke-width="2"/>
+<text x="1373" y="48" font-size="16" >new circuit for an old job</text>
+<polyline points="180,155 960,155" fill="none" stroke="#b3372c" stroke-width="9" />
+<polyline points="960,155 960,660" fill="none" stroke="#b3372c" stroke-width="9" />
+<polyline points="640,155 640,228 380,228 380,250" fill="none" stroke="#b3372c" stroke-width="4" />
+<polyline points="960,300 730,300" fill="none" stroke="#b3372c" stroke-width="4" />
+<polyline points="960,440 730,440" fill="none" stroke="#b3372c" stroke-width="4" />
+<polyline points="960,152 1060,152" fill="none" stroke="#b3372c" stroke-width="8" />
+<polyline points="960,270 1060,270" fill="none" stroke="#b3372c" stroke-width="8" />
+<polyline points="960,388 1060,388" fill="none" stroke="#b3372c" stroke-width="5" />
+<polyline points="960,506 1060,506" fill="none" stroke="#b3372c" stroke-width="5" />
+<polyline points="960,624 1060,624" fill="none" stroke="#b3372c" stroke-width="5" />
+<polyline points="590,590 590,640 1010,640 1010,165" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="7 5"/>
+<rect x="40" y="105" width="150" height="100" rx="8" fill="#fde3c4" stroke="#d0801f" stroke-width="2"/>
+<text x="115" y="130" font-size="18" text-anchor="middle" font-weight="700">Battery</text>
+<text x="115" y="152" font-size="15" text-anchor="middle">XT90, 12 cells</text>
+<text x="115" y="172" font-size="15" text-anchor="middle">36 to 50.4 V</text>
+<rect x="225" y="105" width="150" height="100" rx="8" fill="#fde3c4" stroke="#d0801f" stroke-width="2"/>
+<text x="300" y="130" font-size="18" text-anchor="middle" font-weight="700">Fuse</text>
+<text x="300" y="152" font-size="15" text-anchor="middle">80 A, 70 V DC</text>
+<text x="300" y="172" font-size="15" text-anchor="middle">bolted (MIDI)</text>
+<rect x="410" y="105" width="170" height="100" rx="8" fill="#fde3c4" stroke="#d0801f" stroke-width="2"/>
+<text x="495" y="130" font-size="18" text-anchor="middle" font-weight="700">Polarity guard</text>
+<text x="495" y="152" font-size="15" text-anchor="middle">2 transistors</text>
+<text x="495" y="172" font-size="15" text-anchor="middle">instead of 1</text>
+<rect x="700" y="105" width="210" height="100" rx="8" fill="#fde3c4" stroke="#d0801f" stroke-width="2"/>
+<text x="805" y="130" font-size="18" text-anchor="middle" font-weight="700">Main breaker</text>
+<text x="805" y="152" font-size="15" text-anchor="middle">50 A after 0.65 s</text>
+<text x="805" y="172" font-size="15" text-anchor="middle">160 A at once</text>
+<rect x="270" y="250" width="220" height="100" rx="8" fill="#d5efd8" stroke="#3a9148" stroke-width="2"/>
+<text x="380" y="275" font-size="18" text-anchor="middle" font-weight="700">Head supply</text>
+<text x="380" y="297" font-size="15" text-anchor="middle">16.8 V, 2 A, stays on</text>
+<text x="380" y="317" font-size="15" text-anchor="middle">when the motors stop</text>
+<rect x="530" y="385" width="200" height="100" rx="8" fill="#fde3c4" stroke="#d0801f" stroke-width="2"/>
+<text x="630" y="410" font-size="18" text-anchor="middle" font-weight="700">Brake, twice</text>
+<text x="630" y="432" font-size="15" text-anchor="middle">2 x nerv’s channel</text>
+<text x="630" y="452" font-size="15" text-anchor="middle">about 2.5 kW</text>
+<rect x="490" y="520" width="240" height="100" rx="8" fill="#dbe7f5" stroke="#4a78ad" stroke-width="2"/>
+<text x="610" y="545" font-size="18" text-anchor="middle" font-weight="700">Controller</text>
+<text x="610" y="567" font-size="15" text-anchor="middle">STM32H7, motion chip,</text>
+<text x="610" y="587" font-size="15" text-anchor="middle">memory, USB, 5 V and 3.3 V</text>
+<rect x="40" y="385" width="200" height="100" rx="8" fill="#dbe7f5" stroke="#4a78ad" stroke-width="2"/>
+<text x="140" y="410" font-size="18" text-anchor="middle" font-weight="700">Stop button</text>
+<text x="140" y="432" font-size="15" text-anchor="middle">and its latch, cuts</text>
+<text x="140" y="452" font-size="15" text-anchor="middle">breaker and branches</text>
+<rect x="270" y="385" width="220" height="100" rx="8" fill="#dbe7f5" stroke="#4a78ad" stroke-width="2"/>
+<text x="380" y="410" font-size="18" text-anchor="middle" font-weight="700">CAN, four buses</text>
+<text x="380" y="432" font-size="15" text-anchor="middle">right leg, left leg, right</text>
+<text x="380" y="452" font-size="15" text-anchor="middle">arm, left arm + waist</text>
+<rect x="530" y="250" width="200" height="100" rx="8" fill="#d5efd8" stroke="#3a9148" stroke-width="2"/>
+<text x="630" y="275" font-size="18" text-anchor="middle" font-weight="700">Start charger</text>
+<text x="630" y="297" font-size="15" text-anchor="middle">one 2.5 A source, fills</text>
+<text x="630" y="317" font-size="15" text-anchor="middle">one branch at a time</text>
+<rect x="40" y="520" width="410" height="100" rx="8" fill="#dbe7f5" stroke="#4a78ad" stroke-width="2"/>
+<text x="245" y="545" font-size="18" text-anchor="middle" font-weight="700">What stays the same in the program</text>
+<text x="245" y="567" font-size="15" text-anchor="middle">trips, latches, checks before start, start order,</text>
+<text x="245" y="587" font-size="15" text-anchor="middle">limits are new numbers</text>
+<rect x="1060" y="110" width="500" height="84" rx="8" fill="#fde3c4" stroke="#d0801f" stroke-width="2"/>
+<text x="1310" y="135" font-size="18" text-anchor="middle" font-weight="700">Right leg</text>
+<text x="1310" y="157" font-size="15" text-anchor="middle">20 A lasting. Off: 45 A / 0.6 s, 140 A</text>
+<text x="1310" y="177" font-size="15" text-anchor="middle">XT90 with CAN pins</text>
+<rect x="1060" y="228" width="500" height="84" rx="8" fill="#fde3c4" stroke="#d0801f" stroke-width="2"/>
+<text x="1310" y="253" font-size="18" text-anchor="middle" font-weight="700">Left leg</text>
+<text x="1310" y="275" font-size="15" text-anchor="middle">20 A lasting. Off: 45 A / 0.6 s, 140 A</text>
+<text x="1310" y="295" font-size="15" text-anchor="middle">XT90 with CAN pins</text>
+<rect x="1060" y="346" width="500" height="84" rx="8" fill="#fde3c4" stroke="#d0801f" stroke-width="2"/>
+<text x="1310" y="371" font-size="18" text-anchor="middle" font-weight="700">Right arm, neck</text>
+<text x="1310" y="393" font-size="15" text-anchor="middle">nerv’s leg branch. Off: 17.9 A / 0.35 s, 52 A</text>
+<text x="1310" y="413" font-size="15" text-anchor="middle">XT30 with CAN pins, as on nerv</text>
+<rect x="1060" y="464" width="500" height="84" rx="8" fill="#fde3c4" stroke="#d0801f" stroke-width="2"/>
+<text x="1310" y="489" font-size="18" text-anchor="middle" font-weight="700">Left arm</text>
+<text x="1310" y="511" font-size="15" text-anchor="middle">as the right arm</text>
+<text x="1310" y="531" font-size="15" text-anchor="middle">XT30 with CAN pins, as on nerv</text>
+<rect x="1060" y="582" width="500" height="84" rx="8" fill="#fde3c4" stroke="#d0801f" stroke-width="2"/>
+<text x="1310" y="607" font-size="18" text-anchor="middle" font-weight="700">Waist</text>
+<text x="1310" y="629" font-size="15" text-anchor="middle">as the arms</text>
+<text x="1310" y="649" font-size="15" text-anchor="middle">XT30 with CAN pins, as on nerv</text>
+<rect x="340" y="745" width="728" height="560" rx="11.2" fill="#f4f4f0" stroke="#333" stroke-width="3"/>
+<rect x="643.0" y="1170.0" width="122.1" height="163.5" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="704" y="1256.8" font-size="14" text-anchor="middle">battery</text>
+<rect x="586.4" y="1089.4" width="235.2" height="72.8" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="704" y="1130.8" font-size="14" text-anchor="middle">fuse</text>
+<rect x="827.8" y="1096.1" width="77.3" height="59.4" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="866.4" y="1130.8" font-size="12" text-anchor="middle">Q1</text>
+<rect x="827.8" y="1034.5" width="77.3" height="59.4" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="866.4" y="1069.2" font-size="12" text-anchor="middle">Q72</text>
+<rect x="763.5" y="1053.6" width="49.1" height="21.3" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="788" y="1069.2" font-size="12" text-anchor="middle"></text>
+<rect x="763.5" y="1030.0" width="49.1" height="21.3" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="788" y="1045.7" font-size="12" text-anchor="middle"></text>
+<rect x="671.0" y="1023.3" width="77.3" height="59.4" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="709.6" y="1058" font-size="12" text-anchor="middle">Q2</text>
+<rect x="589.8" y="1023.3" width="77.3" height="59.4" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="628.4" y="1058" font-size="12" text-anchor="middle">Q3</text>
+<rect x="671.0" y="961.7" width="77.3" height="59.4" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="709.6" y="996.4" font-size="12" text-anchor="middle">Q71</text>
+<rect x="338.6" y="768.8" width="73.0" height="89.6" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="375.1" y="818.6" font-size="14" text-anchor="middle">right arm</text>
+<rect x="419.0" y="782.5" width="77.3" height="59.4" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="457.6" y="817.2" font-size="12" text-anchor="middle">Q23</text>
+<rect x="500.2" y="782.5" width="77.3" height="59.4" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="538.8" y="817.2" font-size="12" text-anchor="middle">Q13</text>
+<rect x="581.5" y="801.6" width="49.1" height="21.3" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="606" y="817.2" font-size="12" text-anchor="middle"></text>
+<rect x="996.4" y="766.0" width="73.0" height="89.6" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="1032.9" y="815.8" font-size="14" text-anchor="middle">left arm</text>
+<rect x="911.8" y="782.5" width="77.3" height="59.4" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="950.4" y="817.2" font-size="12" text-anchor="middle">Q24</text>
+<rect x="830.6" y="782.5" width="77.3" height="59.4" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="869.2" y="817.2" font-size="12" text-anchor="middle">Q14</text>
+<rect x="777.5" y="801.6" width="49.1" height="21.3" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="802" y="817.2" font-size="12" text-anchor="middle"></text>
+<rect x="312.8" y="887.0" width="157.4" height="119.3" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="391.5" y="951.6" font-size="14" text-anchor="middle">right leg</text>
+<rect x="475.0" y="888.9" width="77.3" height="59.4" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="513.6" y="923.6" font-size="12" text-anchor="middle">Q21</text>
+<rect x="475.0" y="950.5" width="77.3" height="59.4" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="513.6" y="985.2" font-size="12" text-anchor="middle">Q61</text>
+<rect x="556.2" y="888.9" width="77.3" height="59.4" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="594.8" y="923.6" font-size="12" text-anchor="middle">Q11</text>
+<rect x="556.2" y="950.5" width="77.3" height="59.4" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="594.8" y="985.2" font-size="12" text-anchor="middle">Q51</text>
+<rect x="637.4" y="924.9" width="21.3" height="49.1" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="648" y="954.4" font-size="12" text-anchor="middle"></text>
+<rect x="937.8" y="887.0" width="157.4" height="119.3" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="1016.5" y="951.6" font-size="14" text-anchor="middle">left leg</text>
+<rect x="855.8" y="888.9" width="77.3" height="59.4" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="894.4" y="923.6" font-size="12" text-anchor="middle">Q22</text>
+<rect x="855.8" y="950.5" width="77.3" height="59.4" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="894.4" y="985.2" font-size="12" text-anchor="middle">Q62</text>
+<rect x="774.6" y="888.9" width="77.3" height="59.4" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="813.2" y="923.6" font-size="12" text-anchor="middle">Q12</text>
+<rect x="774.6" y="950.5" width="77.3" height="59.4" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="813.2" y="985.2" font-size="12" text-anchor="middle">Q52</text>
+<rect x="749.4" y="924.9" width="21.3" height="49.1" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="760" y="954.4" font-size="12" text-anchor="middle"></text>
+<rect x="338.6" y="1048.8" width="73.0" height="89.6" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="375.1" y="1098.6" font-size="14" text-anchor="middle">waist</text>
+<rect x="419.0" y="1062.5" width="77.3" height="59.4" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="457.6" y="1097.2" font-size="12" text-anchor="middle">Q25</text>
+<rect x="500.2" y="1051.3" width="77.3" height="59.4" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="538.8" y="1086" font-size="12" text-anchor="middle">Q15</text>
+<rect x="514.3" y="1020.0" width="49.1" height="21.3" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="538.8" y="1035.6" font-size="12" text-anchor="middle"></text>
+<rect x="514.6" y="1240.7" width="59.7" height="61.1" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="544.4" y="1276.2" font-size="14" text-anchor="middle">brake 1</text>
+<rect x="839.4" y="1240.7" width="59.7" height="61.1" fill="#fde3c4" stroke="#d0801f" stroke-width="1.5"/>
+<text x="869.2" y="1276.2" font-size="14" text-anchor="middle">brake 2</text>
+<rect x="986.2" y="1068.6" width="69.9" height="38.9" fill="#d5efd8" stroke="#3a9148" stroke-width="1.5"/>
+<text x="1021.2" y="1093" font-size="14" text-anchor="middle">head</text>
+<text x="40" y="775" font-size="20" font-weight="700">Board: 130 x 100 mm</text>
+<text x="40" y="805" font-size="16" >Front, true to scale.</text>
+<text x="40" y="829" font-size="16" >Lies flat on top of</text>
+<text x="40" y="853" font-size="16" >the battery, under</text>
+<text x="40" y="877" font-size="16" >the neck.</text>
+<text x="40" y="901" font-size="16" ></text>
+<text x="40" y="925" font-size="16" >Shown: plugs, fuse,</text>
+<text x="40" y="949" font-size="16" >big transistors (Q) and</text>
+<text x="40" y="973" font-size="16" >current sensors. The</text>
+<text x="40" y="997" font-size="16" >rest goes between them</text>
+<text x="40" y="1021" font-size="16" >and on the back.</text>
+<text x="40" y="1362" font-size="16" >Plan only: nothing routed, measured or ordered. Trip values calculated from the simulated walk at 70 kg.</text>
+</svg>
