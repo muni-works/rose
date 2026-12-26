@@ -12,7 +12,7 @@
 [let holes [fn [y0 y1 s0 s1] [union [union [hy edge 4.5 y0 y1] [hy low 5.5 y0 y1]] [union [hy edge 8.4 [nth s0 0] [nth s0 1]] [hy low 10.4 [nth s1 0] [nth s1 1]]]]]]
 [let win [rrect -15.0 15.0 -190.0 -133.0 8.0]]
 [let leg-o [flatten #[#[#[-28.0 -115.5] #[-28.0 -200.0] #[-41.0 -226.0] #[-41.0 -262.0]] [arc 0.0 ZE 44.0 160.0 440.0 80] #[#[3.0 -246.4] #[-2.5 -245.2] #[-5.5 -243.4] #[-7.0 -241.0] #[-7.0 -239.0] #[25.0 -192.0] #[28.0 -186.0] #[28.0 -115.5]]]]]
-[let back-o #[#[-28.0 -115.5] #[-28.0 -200.0] #[-41.0 -226.0] #[-41.0 -242.0] #[-8.0 -242.0] #[28.0 -196.0] #[28.0 -115.5]]]
+[let back-o #[#[-28.0 -115.5] #[-28.0 -200.0] #[-41.0 -226.0] #[-41.0 -242.0] #[-14.5 -242.0] #[-8.0 -240.6] #[28.0 -196.0] #[28.0 -115.5]]]
 [let ring-cuts [translate 0.0 0.0 ZE [union [cyy 26.1 0.0 40.0] [union [hy RS06_FRONT_PTS 3.4 0.0 40.0] [hy RS06_FRONT_PTS 6.4 [- YLO 1.6] 40.0]]]]]
 [pub let leg [difference [union [union [slab win 0.0 40.0] ring-cuts] [holes 0.0 40.0 #[[- YLO 2.2] 40.0] #[[- YLO 2.6] 40.0]]] [slab leg-o YL YLO]]]
 [pub let back [difference [union [slab win -40.0 0.0] [holes -40.0 0.0 #[-40.0 [+ YBO 2.2]] #[-40.0 [+ YBO 2.6]]]] [slab back-o YBO YB]]]
