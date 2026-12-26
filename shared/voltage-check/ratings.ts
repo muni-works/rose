@@ -75,6 +75,9 @@ export const RATINGS: Rating[] = [
   chip(/TPS25947/, "TI SLVSFC9C, May 2026", [/^IN$/, 23, 28], [/^OUT$/, 23, 28], [/^EN\/UVLO$/, 5, 6.5], [/^OVLO$/, 1.5, 6.5], [/^(PG|PGTH)$/, undefined, 6.5]),
   chip(/TPS22810/, "TI SLVSDH0C, January 2018", [/^(VIN|EN\/UVLO)$/, 18, 20], [/^VOUT$/, undefined, 20]),
   chip(/TPS22918/, "TI SLVSD76C, July 2017", [/^(VIN|ON)$/, 5.5, 6], [/^VOUT$/, undefined, 6]),
+  chip(/TPS255[23]/, "TI SLVS841G, October 2026", [/^(IN|EN|~\{EN\})$/, 6.5, 7], [/^(OUT|ILIM|~\{FAULT\}|FAULT)$/, undefined, 7]),
+  // All of it counts from RTN, the chip's own reference. A cut or reversed RTN has to be read by hand.
+  chip(/TPS2660[012]/, "TI SLVSDG2G, December 2019", [/^(IN|OUT|UVLO|~\{FLT\}|FLT)$/, 60, 62, /^RTN$/], [/^(SHDN|~\{SHDN\})$/, 4, 62, /^RTN$/], [/^(OVP|dVdT|ILIM|IMON)$/, 4, 5, /^RTN$/], [/^MODE$/, undefined, 5, /^RTN$/]),
   chip(/TPS2116/, "TI SLVSFG1A, May 2021", [/^(VIN[12]|VOUT|PR1|MODE)$/, 5.5, 6]),
   chip(/TPS25751D/, "TI SLVSH93A, March 2024", [/^(VBUS|VBUS_IN|PPHV)$/, undefined, 28], [/^VIN_3V3$/, undefined, 4], [/^CC[12]$/, undefined, 26],
     [/^PP5V$/, undefined, 6], [/^(ADCIN[12]|LDO_3V3)$/, undefined, 4], [/^LDO_1V5$/, undefined, 2], [/^(~\{)?I2C[ct]_(SCL|SDA|IRQ)\}?$/i, undefined, 4]),
@@ -91,6 +94,8 @@ export const RATINGS: Rating[] = [
   chip(/TPS709/, "TI SBVS186H, July 2021", [/^IN$/, 30, 32], [/^(EN|OUT)$/, 6.5, 7]),
   chip(/TLV757/, "TI SBVS322C, March 2024", [/^(IN|EN)$/, 5.5, 6]),
   chip(/TLV758/, "TI SBVS351D, October 2023", [/^(IN|EN)$/, 6, 6.5], [/^FB$/, undefined, 2], [/^OUT$/, 5.5, 6.5]),
+  // OUT and SS_CTRL may be IN + 0.3 V at most. 7.3 is that with IN at its limit: an output above a lower input has to be read by hand.
+  chip(/TPS7A91/, "TI SBVS282A, September 2026", [/^(IN|EN)$/, 6.5, 7], [/^PG$/, undefined, 7], [/^(FB|NR\/SS)$/, undefined, 3.6], [/^OUT$/, 5.2, 7.3], [/^SS_CTRL$/, undefined, 7.3]),
   chip(/MCP1703A/, "Microchip DS20005122B", [/^VI$/, 16, 18]),
   chip(/AP2112/, "Diodes DS39724 Rev. 2", [/^VIN$/, undefined, 6.5]),
   chip(/REF33/, "TI SBOS392I, April 2026", [/^IN$/, 5.5, 7.5]),
