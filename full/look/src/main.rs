@@ -1,11 +1,11 @@
-// rook-look MESHES OUT [samples]   checks that motors and battery fit, then draws the pictures. MESHES holds head, neck, foot, hands, old (.stl), full size
+// rook-look MESHES OUT [samples]   checks that motors and battery fit, then draws the pictures. MESHES holds head, head-dark, neck, foot (.stl), full size
 mod mesh; mod motors; mod render; mod shape;
 use mesh::*;
 fn main() {
-    let a: Vec<String> = std::env::args().collect(); let (dir, out) = (&a[1], &a[2]); let sm: usize = a.get(3).map_or(6, |s| s.parse().unwrap()); let th = 8; let high = std::env::var_os("HIGH").is_some(); shape::HIGH_TURN.store(high, std::sync::atomic::Ordering::Relaxed); let white = [0.93, 0.93, 0.925];
+    let a: Vec<String> = std::env::args().collect(); let (dir, out) = (&a[1], &a[2]); let sm: usize = a.get(3).map_or(6, |s| s.parse().unwrap()); let th = 8; let white = [0.93, 0.93, 0.925];
     let one = |i: usize, h: f64| { let (lo, hi) = shape::bounds(i); surf(&|p| shape::part(i, p), lo, hi, h, if i == 10 { [0.66, 0.72, 0.82] } else { white }) };
-    let h = if sm > 4 { 1.4 } else { 2.0 };
-    let parts: Vec<Vec<T>> = std::thread::scope(|s| { let v: Vec<_> = (0..shape::PARTS.len()).map(|i| s.spawn(move || one(i, h))).collect(); v.into_iter().map(|x| x.join().unwrap()).collect() });
+    let h = |i: usize| if sm > 4 { if i == 6 || i == 7 { 1.0 } else { 1.4 } } else { 2.0 };
+    let parts: Vec<Vec<T>> = std::thread::scope(|s| { let v: Vec<_> = (0..shape::PARTS.len()).map(|i| s.spawn(move || one(i, h(i)))).collect(); v.into_iter().map(|x| x.join().unwrap()).collect() });
     // fit: smallest distance from each motor to the uncut skin
     let ms = motors::list(); println!("room between motor and outside, mm");
     for m in &ms { let (lo, hi) = motors::bounds(m); let (lo, hi) = (lo.map(|x| x - 20.0), hi.map(|x| x + 20.0)); let s = surf(&shape::skin, lo, hi, 3.0, white);
@@ -24,15 +24,15 @@ fn main() {
     let (pc, rc, leg) = ([0.0, 0.0, shape::PITCH_Z], shape::HIP, vec![6, 7]);
     println!("  hip range from covers alone: forward {:.0}, back {:.0}", sweep(&leg, &[5, 4, 0], false, pc, 1, -1.0), sweep(&leg, &[5, 4, 0], false, pc, 1, 1.0));
     let fix = [5, 6]; println!("  outward {:.0}, inward {:.0} (to the middle)", sweep(&[7, 8, 9], &fix, false, rc, 0, 1.0), sweep(&[7, 8, 9], &fix, true, rc, 0, -1.0));
-    if high { println!("  turn {:.0} / {:.0}", sweep(&[7, 8], &[5, 6], true, rc, 2, 1.0), sweep(&[7, 8], &[5, 6], true, rc, 2, -1.0)); } else { println!("  turn: round seam, cables limit"); }
+    println!("  turn {:.0} / {:.0}", sweep(&[7, 8], &[5, 6], true, rc, 2, 1.0), sweep(&[7, 8], &[5, 6], true, rc, 2, -1.0));
     // knee bent: does the shin run into the thigh?
     for deg in [60.0f64, 90.0, 100.0, 108.0] { let (c, s) = (deg.to_radians().cos(), deg.to_radians().sin()); let w = parts[8].iter().flat_map(|t| t.p).map(|p| { let z = p[2] - shape::KNEE_Z; shape::part(7, [p[0] * c + z * s, p[1], shape::KNEE_Z - p[0] * s + z * c]) }).fold(1e9, f64::min); println!("  knee at {deg}: thigh to shin {w:.1}"); }
     if let Some(d) = std::env::var_os("STL") { let d = d.to_string_lossy().into_owned(); for (p, n) in parts.iter().zip(shape::PARTS) { let both: Vec<T> = p.iter().cloned().chain(mirror(p)).collect(); write(&format!("{d}/{}.stl", n.replace(' ', "-")), &both); } }
     if sm == 0 { return; }
-    let mut new: Vec<T> = parts.iter().flat_map(|p| p.iter().cloned().chain(mirror(p))).collect(); let head = if std::path::Path::new(&format!("{dir}/head-new.stl")).exists() { "head-new" } else { "head" };
-    for f in [head, "neck", "foot"] { new.extend(read(&format!("{dir}/{f}.stl"), white)); }
+    let mut new: Vec<T> = parts.iter().flat_map(|p| p.iter().cloned().chain(mirror(p))).collect(); 
+    for (f, c) in [("head", white), ("head-dark", [0.04; 3]), ("neck", white), ("foot", white)] { new.extend(read(&format!("{dir}/{f}.stl"), c)); }
     let ghost: Vec<T> = ms.iter().flat_map(|m| { let (lo, hi) = motors::bounds(m); let s = surf(&|p| motors::dist(m, p) - 0.0, lo, hi, 2.0, m.col); if m.c[1] < 1.0 { s } else { let r = mirror(&s); s.into_iter().chain(r).collect() } }).collect();
     let s = 0.72; let hh = 1400;
-    for (n, sc) in [(if high { "op3" } else { "new" }, render::Scene::new(new)), (if high { "mo3" } else { "mot" }, render::Scene::new(ghost))] { for (v, az, el, w) in [("front", 0.0, 0.0, 560), ("side", 90.0, 0.0, 330), ("quarter", 38.0, 8.0, 560)] {
+    for (n, sc) in [("new", render::Scene::new(new)), ("mot", render::Scene::new(ghost))] { for (v, az, el, w) in [("front", 0.0, 0.0, 560), ("side", 90.0, 0.0, 330), ("quarter", 38.0, 8.0, 560)] {
         let im = sc.shot(az, el, w, hh, s, 925.0, sm, th); let mut b = format!("P6 {w} {hh} 255\n").into_bytes(); b.extend(im); std::fs::write(format!("{out}/{n}-{v}.ppm"), b).unwrap(); } }
 }

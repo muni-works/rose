@@ -1,15 +1,17 @@
 # rook full: size, motors, weight
 
-**First layout. No part is drawn yet and nothing is measured.** The mini's look, enlarged 1.664 times. Sums: [`size.ts`](size.ts). Motor positions: [`size_motors.loon`](size_motors.loon).
+**Layout. No part is drawn yet and nothing is measured.** The mini's joints, enlarged 1.664 times, in a sleeker shape. Sums: [`size.ts`](size.ts). Motor positions: [`size_motors.loon`](size_motors.loon).
 
 | | |
 |---|---|
 | Height | 1.82 m |
 | Weight with battery | goal 70 kg, the list adds up to 68, likely 63 to 74 |
 | Joints | 31: 6 per leg, 7 per arm, 3 waist, 2 neck |
-| Width | open: A 64 cm or B 50 cm at the shoulders |
+| Width | 61.5 cm at the shoulders, 65 with the arms hanging, 40 at the hips (width A) |
 
-![Front and side, two widths, beside a person of 1.75 m](size.jpg)
+![Front, three-quarter and side](look/look.jpg)
+
+The outer shape is in [`look/`](look/): shapes, the check that every motor fits, and the pictures. It's a look, not a part. The neck's length is still open. The two widths once compared: [`size.jpg`](size.jpg).
 
 ## Lengths, mm
 | Above the floor | | From joint to joint | |
@@ -18,11 +20,31 @@
 | Chest's top edge | 1,526 | Forearm, elbow to the lock for the hand | 239 |
 | Shoulder | 1,378 | Thigh, hip to knee | 457 |
 | Hip, forward/back axis | 880 | Shin, knee to ankle | 363 |
-| Hip, sideways axis | 732 | Between the legs' middles, A / B | 260 / 190 |
-| Knee | 423 | Hips, outside, A / B | 421 / 351 |
-| Ankle | 60 | Arms hanging, outside, A / B | 691 / 555 |
+| Hip, turn and sideways axes cross | 732 | Between the legs' middles | 260 |
+| Knee | 423 | Hips, outside | 396 |
+| Ankle | 60 | Arms hanging, outside | 652 |
+
+## Hip: the turn motor sits above the sideways motor
+Order from the pelvis down: forward/back, turn, sideways. The mini has forward/back, sideways, turn. That takes the turn motor out of the thigh, which gets 110 x 107 mm in the middle instead of 128 x 128.
+
+**In the walking simulation it costs nothing.** Mini scaled to 70 kg, straight walk of about 0.8 m/s, same 24 shoves for both ([`hip-order.ts`](../mini/walk/new-legs/hip-order.ts)). N.m, mini's order / this one, runs that stayed up:
+
+| | Average (rms) | 99 % of the time under | Highest, motors held to 120 |
+|---|---:|---:|---:|
+| Forward/back | 41 / 40 | 101 / 99 | 120 / 120 |
+| Sideways | 35 / 35 | 87 / 86 | 120 / 120 |
+| Turn | 24 / 23 | 64 / 62 | 120 / 120 |
+| Tipping on the forward/back motor | 35 / 29 | 89 / 75 | 126 / 146 |
+| Still up | 16 of 24 / 16 of 24 | | |
+
+With 24 other shoves 14 / 20 stayed up, and tipping reached 134 / 195 once. Not simulated: toes turned out. By hand that puts up to 55 on average on the sideways motor.
+
+**The forward/back motor runs at its rating (35 to 40 with good cooling).** Its heat has to go into the frame.
+
+**A bearing of our own carries the tipping,** because RobStride gives no limit. One per side, in the pelvis wall in front of the motor: slim crossed roller, 80 x 96 x 8 mm, full of rollers (IKO CRBS 808 V, 15.5 kN static). It takes 4.0 kN at the 146 spike and 8.3 kN at the 195 one, so 3.9 and 1.9 times margin. The motor drives through a thin disc that gives in tipping. Guess: 0.3 kg more per side. The two motors move 4 mm inward each, 3.6 mm stay between them.
 
 ## Knee: two RS04 on one axis
+**Decided: (b).** 
 Standing on one leg with the knee at 90 degrees needs **182 N.m**, hip straight over the ankle. It's more than the 167 scaled from older legs, because the mini's thigh is longer than its shin.
 
 | | Peak at 90 degrees | All the time, walking | Fastest, no load | Weight | Width | Moving parts besides motors |
@@ -57,14 +79,16 @@ Standing on one leg with the knee at 90 degrees needs **182 N.m**, hip straight 
 
 - "All the time" is the maker's figure, standing still to turning, on a large metal plate. A real mount gives less. **An RS04 holds its full 120 only for 1 to 3 seconds.**
 - Leg figures are the mini's simulation, scaled by weight and height, +-30 %. The rest is by hand. The simulated knee and hip were cut off at 120.
-- **Hip sideways is the one to watch.** Recordings of another small robot, scaled the same way, gave up to 60 there on average instead of 31. In B it gets easier: standing on one leg takes 56 instead of 77.
+- **Hip sideways is the one to watch.** Recordings of another small robot, scaled the same way, gave up to 60 there on average instead of 31. Standing on one leg takes 77.
 
 ## Do the motors fit?
-![Motors inside the enlarged covers](size-motors.jpg)
+![Motors inside the outer shape](look/look-motors.jpg)
 
-Seen from the front and the side, no motor sticks out of the covers, in either width. Not checked: other directions, bent joints, brackets, cables.
+Every motor and the battery keep at least 5 mm to the outside, 3 in the arms, room for a 2.5 mm cover included. Not checked: brackets, cables, the computer, raised arms.
 
-- **B is tight in the chest and pelvis.** The battery only fits lying flat under the shoulder motors, and the two hip motors nearly touch in the middle.
+- **Moved from the enlarged positions, no joint moved except the hip turn:** waist lean motors 17 mm forward, ankle motors 10 and 23 mm back, upper arm motor 85 instead of 132 mm from the shoulder.
+- **The battery is a new block,** 140 x 124 x 227 mm, 3 layers of 32 cells, between the shoulder motors. The old block ran into them, that was a mistake in the first layout.
+- One ankle rod passes the lower ankle motor with 0.2 mm. To be solved with the metal.
 - **Waist lean** works like the mini's ankle: a cross joint in the waist, two RS04 low in the chest, two rods. It should need no extra height, but takes the lowest 12 cm of the chest. It weighs about 3.7 kg, the two motors included (metal guessed).
 - The waist cover has to give way when the chest leans. Not drawn.
 
