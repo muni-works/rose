@@ -37,7 +37,7 @@ By hand from the joint torques of rook full, trunk level, +-30 %. The leg's slow
 ## What changes against nerv
 | Block | nerv | nerv pro |
 |---|---|---|
-| Battery plug, fuse | XT60, 40 A soldered | XT90, 80 A bolted, 70 V DC, breaks 2,500 A |
+| Battery plug, fuse | XT60, 40 A soldered | XT90, 80 A bolted, 58 V DC, breaks 2,500 A |
 | Polarity guard | 1 transistor | 2 |
 | Breaker | 2 transistors, 1 mOhm | 3 transistors, 0.5 mOhm |
 | Capacitors against the peak | 3 before the breaker | 4 before it, 2 behind it |
@@ -51,18 +51,19 @@ By hand from the joint torques of rook full, trunk level, +-30 %. The leg's slow
 
 **All big transistors are one type, Infineon IPT015N10N5,** nerv's breaker type. Brakes and charging use one type too, TI CSD19532Q5B, nerv's brake type.
 
-## Short cut: the peak stays under 85 V
-nerv's simulation with this board's parts: dead short right at a leg's plug, trips at the late end of their range (181 and 157 A), aged capacitors, battery with 0.2 to 1 uH, one branch's or the breaker's trip slow, fast or missing.
+## Short cut: the peak stays under 80 V
+nerv's simulation with this board's parts: dead short right at a leg's plug, trips at the late end of their range (181 and 157 A), aged capacitors (30 of 47 uF, 53 mOhm), battery with 0.2 to 1 uH, one branch's or the breaker's trip slow, fast or missing.
 
 | Highest voltage | Without the change | Two capacitors behind the breaker | One of those two loose |
 |---|---:|---:|---:|
-| Input of the head supply | 92 V | **70 V** | 79 V |
-| Motor bus, input of the charger | 96 V | **71 V** | 80 V |
-| Across a leg's transistors (100 V type) | 108 V | 91 V | **102 V** |
+| Input of the head supply | 92 V | **67 V** | 77 V |
+| Motor bus, input of the charger | 96 V | **69 V** | 79 V |
+| Across a leg's transistors (100 V type) | 108 V | 91 V | **101 V** |
 
-- **The breaker stays at 160 A.** The fix is two more 27 uF capacitors on the motor bus. Both converters take 100 V.
-- Cut while braking at 55 V: 75 V at the head supply, 77 V on the bus, 100 V across the leg's transistors.
-- 102 V on a 100 V transistor lasts well under a microsecond and only with a loose capacitor and a dead short at the plug.
+- **The breaker stays at 160 A.** The fix is two more polymer capacitors on the motor bus. Both converters take 100 V.
+- Cut while braking at 55 V: 73 V at the head supply, 75 V on the bus, 100 V across the leg's transistors.
+- 101 V on a 100 V transistor lasts well under a microsecond and only with a loose capacitor and a dead short at the plug.
+- With Panasonic's 27 uF instead: 71 V on the bus, 80 with one loose.
 - Approximate models, nothing measured.
 
 ## CAN: a fifth bus
@@ -95,7 +96,7 @@ A converter (TI LM5013, 100 V) works as a current source behind the closed break
 
 ## The head's supply on the board
 A second LM5013: 16.8 V, 2 A, ahead of the breaker behind a 2 A fuse, so it stays on through a motor stop. About 6 dollars of parts, about 3 W of heat.
-- **48 V stays off contact 270:** if the chip shorts, a clamp (`D48`) holds the output at 29 V at most until the fuse opens. Open: how long the fuse takes, its melting value is still missing.
+- **48 V stays off contact 270:** if the chip shorts, a clamp (`D48`) holds the output at 29 V at most until the fuse opens. By hand about 130 A for 0.4 ms (fuse 6 A2s, coil and wiring about 0.16 ohm). The clamp takes 171 A for 1 ms.
 - **It doesn't limit at 2 A exactly.** In a fault up to about 3 to 5 A flow, over both contacts at 270.
 - It's a supply, not a charger. Fine here, this head has no battery.
 
@@ -131,21 +132,38 @@ Stock and prices from JLC's public parts list on 2026-12-26, small quantities.
 | MCP2518FD / TCAN1044AV, CAN | 2 / 2 | 1,747 / 44,225 | $2.6 / 0.6 |
 | XT90PW-M / XT90PW(2+2)-M | 1 / 2 | 6,813 / 3,162 | $0.9 / 2.3 |
 | XT30PW(2+2)-M | 3 | 23,921 | $0.6 |
-| Fuse 0998080, 80 A | 1 | 0 at JLC, [377 at DigiKey](https://azcus.digikey.com/en/products/detail/littelfuse-inc/0998080-UX-2M8/15297491) (search result, page not opened) | $12.3 |
+| Fuse MIDI 80 A 58 V, JDT 0498080.J | 1 | 985 | |
 | Brake fuse 0680L7000 | 2 | **46** | $1.1 |
-| Capacitor 100SXV27M | 6 | **0 at JLC**, as on nerv | $1.7 |
-| Fuse 3403.0277.23, head | 1 | **3** | $2.1 |
-| Clamp 8.0SMDJ18A, head | 1 | **0 at JLC** | $0.6 |
+| Capacitor APAQ 101AVHA470M1012, 47 uF 100 V | 6 | 180 | $1.2 |
+| Fuse 0680L2000, head | 1 | **20** | $1.1 |
+| Clamp 5.0SMDJ18A, head | 1 | 2,155 and more, several makers | $0.4 |
+
+- **Fuse:** 0998080 in the first version was wrong, that's the larger MEGA size with 51 mm between the holes. JDT's figures (58 V, breaks 2,500 A, 41 x 12 x 8 mm) are from the shop's listing, no sheet found. Same size with a sheet: OptiFuse MIDA-80A, but it only breaks 1,000 A at 58 V. The pack is 50.4 V.
+- **Capacitor:** any 100 V polymer type of 10 mm, up to 13 mm high, at least 27 uF and at most 35 mOhm fits. Panasonic 100SXV27M goes on the same land. **Not AISHI SPZ1KM470G12:** the shop lists it as 100 V, by the maker's table that size is the 80 V type.
 
 **About 550 to 950 dollars per board when two are built,** 1,100 to 1,900 together, five bare boards included. nerv's own estimate is 1,100 to 1,750 for two. Parts are about 190 of it per board, the rest is board, assembly, shipping and duty. Estimate from the first plan, no quote.
 
 **Kept cheap:** 6 layers, 1 oz copper, plain vias where they fit, one type for all big transistors and one for all small ones, nerv's part types elsewhere. 14 pulse resistors fell away. Parts on both sides are needed, one side is too small.
 
+## Lands against the makers' drawings
+Compared on 2026-12-26 by the drawer. Second look by the coordinator before anything is ordered.
+
+| Land | Drawing | Result |
+|---|---|---|
+| Leg plug `AMASS_XT90PW22_M` | [Amass XT90PW(2+2)-M](https://datasheet.lcsc.com/datasheet/pdf/a11713f8aff3715867398e4b36c74373.pdf?productCode=C3040694), page 3 | **Was wrong, corrected: + and - were swapped.** Seen from above with the opening away from you, + is on the right. One signal pin moved from 4.65 to 4.55 mm. Slots for the feet 0.85 x 1.95 as on the battery plug: the 1.50 on this sheet is shorter than its own 1.70 foot |
+| Battery plug `AMASS_XT90PW_M_2026` | [Amass XT90PW-M](https://www.china-amass.net/uploads/XT90PW-M-SPEC.pdf) | KiCad's land has the right positions and signs, but holes of 3.8 where Amass asks for 3.9 (+0.1), and slots of 0.6 x 1.4 instead of 0.8 x 1.9. Own land with 3.95 and 0.85 x 1.95 |
+| Fuse `Fuse_MIDI_30mm_M5` | [OptiFuse MIDA](https://www.optifuse.com/optifuse_ecommerce_tools/datasheets/MIDA.pdf), [Littelfuse 0498](https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2312190945_Littelfuse-0498080-MXT-HD_C19283190.pdf) page 2 | 30.0 mm between the holes in both, fits. Fuse 41 to 42 x 12 mm |
+| Coil `L_Bourns_SRP1245A` | [Bourns SRP1265A](https://www.bourns.com/docs/Product-Datasheets/SRP1265A.pdf) | Same land, fits |
+| Capacitor `CP_Elec_10x12.6` | [APAQ AVHA](https://datasheet.lcsc.com/datasheet/pdf/1ad2fe44c89a95713fa5fd1fe213717a.pdf?productCode=C20415677) | 10 x 12.3 mm, KiCad's standard land |
+
+## Voltages
+Checked with [`voltage-check`](../../shared/voltage-check). 66 parts have a row over their rating, all of a kind known from nerv ([STATUS.md](../nerv/STATUS.md)): 48 V or 5 V on small pins after a chip or transistor has already failed, and clamps or Zeners that conduct on purpose. The reasons don't depend on the current, so they hold at 160 A too.
+- **One that does:** 101 V across a leg's 100 V transistors, see above.
+- **Not in the check, 9 parts:** the Molex plugs of brake and head and the programming contacts (no sheet), the inputs of the comparators `U22`, `U42`, `U30`, `U38` (their limit counts from their own supply, all behind 20k or more) and three pins of `U7` at 3.3 V or less.
+
 ## Open
-- [ ] Program: 40 A per leg, averaged over 0.3 s
+- [ ] Routing on 6 layers
+- [ ] Program: 40 A per leg, averaged over 0.3 s, and the board reports that average
 - [ ] The battery has to give 80 A for 0.3 s and up to 118 A for some ms. Its own protection isn't chosen
-- [ ] Lands of XT90PW(2+2), the MIDI fuse and the coil compared with the makers' drawings by somebody else
-- [ ] Which pad of the XT90 is minus, checked on the part
-- [ ] Shop with stock for the 27 uF capacitor, the head's fuse and its clamp
-- [ ] Melting value of the head's fuse against what `D48` takes
-- [ ] Ratings of the new parts in the voltage check, 126 parts have something not checked. Rows over their rating are the same kinds as on nerv
+- [ ] Second look at the lands above
+- [ ] Plus and minus of both XT90 types checked on the real part

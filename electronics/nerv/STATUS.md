@@ -752,17 +752,19 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   - **The limit that opens at once stays at 30 A.** By resistor it could go to about 18.5 A (15.7 to 21.8), but that changes nothing for a fault of 2 to 14 A, and short current peaks of the motors aren't measured.
 - **Proposed, not decided, waits for Cam:** one 4 A fuse per arm in line before the thin wire (Littelfuse 0251004), beside joint 4's plug, sleeved, held on both sides, within reach. It fits (lymb: room for 22 mm of length, 5.2 mm thick). Behind it are only joint 7 and the hand: about 0.4 A lasting, 1 A in slow work, 3.5 to 5 A for 1 s with the hand stalled (lymb, calculated). The wire after it becomes 20 AWG, that fits too. Before any order its sheet has to be read from an official copy.
 
-**Voltages still over the rating (107 rows, `nerv.volts.over`), all only after a part has already failed, except the last two.** 45 were accepted by the coordinator. New since then: the rows of pins that now count as hit by a dead chip, and the 9.2 V rows. **With the capacitors' real values and motors on the other ports, input and bus stay at 91 V or less and the breaker's gate nets reach 105 V, see [Voltage peaks](#voltage-peaks-when-a-short-is-cut). `nerv.volts.json` has these figures since 2026-12-24. Since the pre-charge path there are 107 instead of 76 rows, the new ones are of the same two kinds: a dead chip, and `U6` shorted.**
+**Voltages still over the rating (115 rows, `nerv.volts.over`), all only after a part has already failed, except the last six.** 8 of them only show since 2026-12-26, when the shared list got the ratings of `U7`, `U25` and the clamps. The board is the same. 45 were accepted by the coordinator. New since then: the rows of pins that now count as hit by a dead chip, and the 9.2 V rows. **With the capacitors' real values and motors on the other ports, input and bus stay at 91 V or less and the breaker's gate nets reach 105 V, see [Voltage peaks](#voltage-peaks-when-a-short-is-cut). `nerv.volts.json` has these figures since 2026-12-24. Since the pre-charge path there are 107 instead of 76 rows, the new ones are of the same two kinds: a dead chip, and `U6` shorted.**
 
 | Rows | What | What it means |
 |---|---|---|
 | 62 | A dead TPS48111 (five of them) puts its supply on its own small pins and the parts there. A dead port chip no longer reaches the other ports' fault pins. Five of the rows are the new 1 nF at `DIODE`, 100 V parts used to 91 | The chip is lost anyway. The button opens the breaker. `U7` sits behind 4.7k to 22k |
 | 12 | `U5` shorted: 9.2 V on `+5V` and `+5V_BK` for about 0.1 ms, up to 15 ms at 5 A | The 5 V parts may die. The robot is without power afterwards |
 | 4 | `Q9` shorted: the brake's 12 V supply goes to 57 V (`Q8`, `U22`, `C54`, `C56`) | The brake is lost. The program sees it in `BRK_VS` |
-| 25 | `U6` shorted: `+3V3` goes to 5.1 V, `U4` and `U31` to `U34` take 4.6 V (23 rows, every pin counted), `U26` 4.8 V (two rows) | `U4` is the stop latch and may die. The button still opens the breaker through `D43` |
+| 29 | `U6` shorted: `+3V3` goes to 5.1 V, `U4` and `U31` to `U34` take 4.6 V (23 rows, every pin counted), `U25` 4.6 V, `U26` 4.8 V (two rows), `U7` 4 V (three rows) | `U4` is the stop latch and may die. The button still opens the breaker through `D43` |
 | 1 | `U5`'s `PGOOD` if `U5` is dead | Behind 100k |
 | 2 | `D5` and `D44` | Zeners. `D5` conducts on purpose, `D44` leaks 0.8 mA at most at 5.0 V, the converter makes 5.0 to 5.1 V |
 | 1 | `U24` on USB: 5.5 V, made for 5.25 V | Highest USB voltage allowed |
+| 3 | `D1`, `D3`, `D79`, the 48 V clamps: in normal use up to 57 V, their leakage is given at 51 and 54 V | They only conduct from 57 (`D1`) and 60 V on, below that under 1 mA. Behind `Q1`, `D1` only sees the pack's 50.4 V |
+| 1 | `D45` | A Zener that conducts on purpose, to hold `Q1`'s gate at 6.2 V |
 
 **Simulation with the makers' models (ngspice, 2026-12-23)**
 

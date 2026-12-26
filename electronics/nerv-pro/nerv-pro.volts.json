@@ -2012,9 +2012,9 @@
    }
   },
   "VIN_F": {
-   "high": 56,
+   "high": 50.4,
    "fault": 91,
-   "why": "12S pack 50.4 V, 56 V while braking; 90 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "why": "12S pack 50.4 V; Q1 and Q72 keep the braking voltage away from it. 90 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -2348,23 +2348,23 @@
   {
    "a": "ID_G",
    "b": "VIN_F",
-   "high": 13,
+   "high": 6.4,
    "fault": 15,
-   "why": "LM74700 gate drive above ANODE"
+   "why": "D45 holds the gate at 6.1 to 6.4 V above the source; without D45 the LM5050 makes up to 15 V"
   },
   {
    "a": "Q1_G",
    "b": "VIN_F",
-   "high": 13,
+   "high": 6.4,
    "fault": 15,
-   "why": "LM74700 gate drive above ANODE"
+   "why": "D45 holds the gate at 6.1 to 6.4 V above the source; without D45 the LM5050 makes up to 15 V"
   },
   {
    "a": "Q72_G",
    "b": "VIN_F",
-   "high": 13,
+   "high": 6.4,
    "fault": 15,
-   "why": "LM74700 gate drive above ANODE"
+   "why": "D45 holds the gate at 6.1 to 6.4 V above the source; without D45 the LM5050 makes up to 15 V"
   },
   {
    "a": "P1_SRC",
@@ -2505,7 +2505,269 @@
    "high": 13,
    "fault": 14,
    "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip and the transistor take 16 V"
+  },
+  {
+   "a": "HS_BST",
+   "b": "VBUS48",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "HS_PU",
+   "b": "VBUS48",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "HS_PD",
+   "b": "VBUS48",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "VBUS48",
+   "b": "HS_BST",
+   "high": 0.3,
+   "fault": 1,
+   "why": "the bootstrap diode in the chip conducts"
+  },
+  {
+   "a": "VBUS48",
+   "b": "HS_PCG",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the chip pulls the gate to its source when off, never below it; one diode drop at most"
+  },
+  {
+   "a": "P1_SRC",
+   "b": "P1_G",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the chip pulls the gate to its source when off, never below it; one diode drop at most"
+  },
+  {
+   "a": "P2_SRC",
+   "b": "P2_G",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the chip pulls the gate to its source when off, never below it; one diode drop at most"
+  },
+  {
+   "a": "P3_SRC",
+   "b": "P3_G",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the chip pulls the gate to its source when off, never below it; one diode drop at most"
+  },
+  {
+   "a": "P4_SRC",
+   "b": "P4_G",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the chip pulls the gate to its source when off, never below it; one diode drop at most"
+  },
+  {
+   "a": "P5_SRC",
+   "b": "P5_G",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the chip pulls the gate to its source when off, never below it; one diode drop at most"
+  },
+  {
+   "a": "CHG_SW",
+   "b": "CHG_BST",
+   "high": 0.3,
+   "fault": 1,
+   "why": "the bootstrap diode in U39 conducts"
+  },
+  {
+   "a": "HD_SW",
+   "b": "HD_BST",
+   "high": 0.3,
+   "fault": 1,
+   "why": "the bootstrap diode in U40 conducts"
+  },
+  {
+   "a": "BRK_12",
+   "b": "BRK_PG",
+   "high": 1,
+   "fault": 57,
+   "why": "source follower: the source stays below the gate. Q9 shorted: 57 V, but then Q9 is already dead"
+  },
+  {
+   "a": "BRK2_12",
+   "b": "BRK2_PG",
+   "high": 1,
+   "fault": 57,
+   "why": "source follower: the source stays below the gate. Q19 shorted: 57 V, but then Q19 is already dead"
+  },
+  {
+   "a": "HS_PCH",
+   "b": "HS_INP_G",
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "pulse from pin 87 of U7; the clamp D41 holds INP_G at ground"
+  },
+  {
+   "a": "HS_INP_G",
+   "b": "HS_PCH",
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead U2 puts its supply on INP_G"
+  },
+  {
+   "a": "Q2_G",
+   "b": "VBUS48",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip and the transistor take 16 V"
+  },
+  {
+   "a": "VBUS48",
+   "b": "Q2_G",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the chip pulls the gate to its source when off, never below it; one diode drop at most"
+  },
+  {
+   "a": "VBUS48",
+   "b": "Q3_G",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the chip pulls the gate to its source when off, never below it; one diode drop at most"
+  },
+  {
+   "a": "Q71_G",
+   "b": "VBUS48",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip and the transistor take 16 V"
+  },
+  {
+   "a": "VBUS48",
+   "b": "Q71_G",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the chip pulls the gate to its source when off, never below it; one diode drop at most"
+  },
+  {
+   "a": "P1_SRC",
+   "b": "P1_GA",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the chip pulls the gate to its source when off, never below it; one diode drop at most"
+  },
+  {
+   "a": "P1_SRC",
+   "b": "P1_GC",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the chip pulls the gate to its source when off, never below it; one diode drop at most"
+  },
+  {
+   "a": "P1_SRC",
+   "b": "P1_GA2",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the chip pulls the gate to its source when off, never below it; one diode drop at most"
+  },
+  {
+   "a": "P1_SRC",
+   "b": "P1_GC2",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the chip pulls the gate to its source when off, never below it; one diode drop at most"
+  },
+  {
+   "a": "P2_SRC",
+   "b": "P2_GA",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the chip pulls the gate to its source when off, never below it; one diode drop at most"
+  },
+  {
+   "a": "P2_SRC",
+   "b": "P2_GC",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the chip pulls the gate to its source when off, never below it; one diode drop at most"
+  },
+  {
+   "a": "P2_SRC",
+   "b": "P2_GA2",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the chip pulls the gate to its source when off, never below it; one diode drop at most"
+  },
+  {
+   "a": "P2_SRC",
+   "b": "P2_GC2",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the chip pulls the gate to its source when off, never below it; one diode drop at most"
+  },
+  {
+   "a": "P3_SRC",
+   "b": "P3_GA",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the chip pulls the gate to its source when off, never below it; one diode drop at most"
+  },
+  {
+   "a": "P3_SRC",
+   "b": "P3_GC",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the chip pulls the gate to its source when off, never below it; one diode drop at most"
+  },
+  {
+   "a": "P4_SRC",
+   "b": "P4_GA",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the chip pulls the gate to its source when off, never below it; one diode drop at most"
+  },
+  {
+   "a": "P4_SRC",
+   "b": "P4_GC",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the chip pulls the gate to its source when off, never below it; one diode drop at most"
+  },
+  {
+   "a": "P5_SRC",
+   "b": "P5_GA",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the chip pulls the gate to its source when off, never below it; one diode drop at most"
+  },
+  {
+   "a": "P5_SRC",
+   "b": "P5_GC",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the chip pulls the gate to its source when off, never below it; one diode drop at most"
+  },
+  {
+   "a": "VIN_F",
+   "b": "Q1_G",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "U1 pulls the gate to its source when off"
+  },
+  {
+   "a": "VIN_F",
+   "b": "Q72_G",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "U1 pulls the gate to its source when off"
   }
  ],
- "floats": {}
+ "floats": {},
+ "leaks": {
+  "D46": "5 mA at most through the 22k in front of it, so it only makes the pulse a little shorter. Same part and place as on nerv"
+ }
 }

@@ -19,7 +19,7 @@ wire([[640, 155], [640, 228], [380, 228], [380, 250]], 4); wire([[960, 300], [73
 for (let i = 0; i < 5; i++) wire([[960, 152 + i * 118], [1060, 152 + i * 118]], i < 2 ? 8 : 5)
 wire([[590, 590], [590, 640], [1010, 640], [1010, 165]], 2, '#555', '7 5')
 box(40, 105, 150, 100, 'changed', 'Battery', 'XT90, 12 cells', '36 to 50.4 V')
-box(225, 105, 150, 100, 'changed', 'Fuse', '80 A, 70 V DC', 'bolted (MIDI)')
+box(225, 105, 150, 100, 'changed', 'Fuse', '80 A, 58 V DC', 'bolted (MIDI)')
 box(410, 105, 170, 100, 'changed', 'Polarity guard', '2 transistors', 'instead of 1')
 box(700, 105, 210, 100, 'changed', 'Main breaker', '50 A after 0.65 s', '160 A at once')
 box(270, 250, 220, 100, 'new', 'Head supply', '16.8 V, 2 A, stays on', 'when the motors stop')
