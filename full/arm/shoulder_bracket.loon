@@ -3,7 +3,7 @@
 ; FRAME     x forward, y along the first shoulder axis, away from the body, z across. Origin = middle of the shoulder. The first motor's mounting face is at y -77.3 (PROVISIONAL, waits for the new chest), the chest plate on it is 6 thick, its opening 56 in radius.
 ; METAL     5083-O or H111 sheet (yield 125 MPa counted). Cut flat, then folded. DO NOT MAKE, NOT RELEASED: calculated only, no flat pattern yet.
 ; SHEET     6 mm, 2 folds, inside radius 8
-; SCREWS    6x M4x16 cap head + 3 pins 4 mm into the first motor through a 5 mm spacer, 5 mm go in (6 is all there is). 8x M4x12 countersunk through the front leg into the second motor, 6 go in (8 there).
+; SCREWS    6x M4x16 cap head on hard washers 9 wide, 0.8 thick (without them the heads press into the soft sheet) + 3 pins 4 mm into the first motor through a 5 mm spacer, 4.2 go in (6 is all there is). 8x M4x12 countersunk through the front leg into the second motor, 6 go in (8 there), tightened less: 3 N.m
 ; BUSH      plastic, 20 inside, 23 outside, 6 long, in the rear leg
 [use shared.robstride #[RS03_OUT_PTS RS03_PIN_PTS RS03_FRONT_PTS]]
 [use full.arm.lib [arc flat bar rrect cyx cyy hx hy]]
