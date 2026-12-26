@@ -14,7 +14,7 @@ fn main() {
     // widths and depths
     let ext = |i: usize, k: usize| parts[i].iter().flat_map(|t| t.p).fold((1e9, -1e9), |a: (f64, f64), p| (a.0.min(p[k]), a.1.max(p[k])));
     for (i, n) in shape::PARTS.iter().enumerate() { println!("  {:<10} x {:.0}..{:.0}  y {:.0}..{:.0}  z {:.0}..{:.0}", n, ext(i, 0).0, ext(i, 0).1, ext(i, 1).0, ext(i, 1).1, ext(i, 2).0, ext(i, 2).1); }
-    for (n, z) in [("mid thigh", 577.5), ("above the knee", 520.0), ("knee", shape::KNEE_Z), ("calf", 290.0), ("ankle", 110.0)] { let (w, d) = shape::leg(z); println!("  leg {n:<15} z {z:.0}  width {w:.0}  depth {d:.0}"); }
+    for (n, z) in [("mid thigh", 613.5), ("above the knee", 550.0), ("knee", shape::KNEE_Z), ("calf", 314.0), ("ankle", 110.0)] { let (w, d) = shape::leg(z); println!("  leg {n:<15} z {z:.0}  width {w:.0}  depth {d:.0}"); }
     { let e = parts[3].iter().flat_map(|t| t.p).map(|p| shape::part(2, p)).fold(1e9, f64::min); println!("  upper arm to forearm {e:.1}"); }
     // hip: how far each joint turns before covers touch, everything else standing. The other leg counts for turning and inward
     let pick = |v: &[usize]| -> Vec<shape::V> { v.iter().flat_map(|&i| parts[i].iter().step_by(23).map(|t| t.p[0])).collect() };
@@ -25,6 +25,9 @@ fn main() {
     println!("  hip range from covers alone: forward {:.0}, back {:.0}", sweep(&leg, &[5, 4, 0], false, pc, 1, -1.0), sweep(&leg, &[5, 4, 0], false, pc, 1, 1.0));
     let fix = [5, 6]; println!("  outward {:.0}, inward {:.0} (to the middle)", sweep(&[7, 8, 9], &fix, false, rc, 0, 1.0), sweep(&[7, 8, 9], &fix, true, rc, 0, -1.0));
     println!("  turn {:.0} / {:.0}", sweep(&[7, 8], &[5, 6], true, rc, 2, 1.0), sweep(&[7, 8], &[5, 6], true, rc, 2, -1.0));
+    // arms swinging around the first shoulder axis, everything else standing
+    { let pts: Vec<_> = [2, 3, 10].iter().flat_map(|&i| parts[i].iter().step_by(17).map(move |t| (i, t.p[0]))).filter(|(_, p)| p[2] < shape::SH[2] - 130.0).collect(); let (c, s) = (shape::TILT.to_radians().cos(), shape::TILT.to_radians().sin()); let ax = [0.0, c, -s];
+      for deg in [-90.0f64, -60.0, -45.0, -30.0, -20.0, -10.0, 0.0, 10.0, 20.0, 30.0, 45.0, 60.0] { let (cs, sn) = (deg.to_radians().cos(), deg.to_radians().sin()); let mut b = (1e9, 0, 0); for (i, p) in &pts { let d = sub(*p, shape::SH); let (x, k) = (cross(ax, d), dot(ax, d)); let r = [0, 1, 2].map(|j| shape::SH[j] + d[j] * cs + x[j] * sn + ax[j] * k * (1.0 - cs)); for st in [0, 4, 5, 6, 7] { let v = shape::part(st, r); if v < b.0 { b = (v, *i, st); } } } println!("  arm swung {deg:4.0}: {:.0} between {} and {}", b.0, shape::PARTS[b.1], shape::PARTS[b.2]); } }
     // knee bent: does the shin run into the thigh?
     for deg in [60.0f64, 90.0, 100.0, 108.0] { let (c, s) = (deg.to_radians().cos(), deg.to_radians().sin()); let w = parts[8].iter().flat_map(|t| t.p).map(|p| { let z = p[2] - shape::KNEE_Z; shape::part(7, [p[0] * c + z * s, p[1], shape::KNEE_Z - p[0] * s + z * c]) }).fold(1e9, f64::min); println!("  knee at {deg}: thigh to shin {w:.1}"); }
     if let Some(d) = std::env::var_os("STL") { let d = d.to_string_lossy().into_owned(); for (p, n) in parts.iter().zip(shape::PARTS) { let both: Vec<T> = p.iter().cloned().chain(mirror(p)).collect(); write(&format!("{d}/{}.stl", n.replace(' ', "-")), &both); } }

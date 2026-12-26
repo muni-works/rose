@@ -16,17 +16,17 @@ const col = (a: M3, j: number): V3 => [a[j], a[3 + j], a[6 + j]]
 
 // ---- the robot. Leg: roll, pitch, yaw, knee, ankle pitch, ankle roll. Offsets from joint to joint, left leg
 export const GEO = { order: 'rpy', zp: -.126, zr: -.03, yr: .048, yy: .079, zy: -.196, zk: -.316, ...JSON.parse(process.env.GEO ?? '{"order":"pry","zp":-0.041,"zr":-0.13,"yr":0.078,"zk":-0.316}') }
-const Y3 = GEO.order === 'pyr', NEW = GEO.order === 'pry' || Y3, ZA = -.534, ZT = -.066
-export const OFF: V3[] = Y3 ? [[0, .068, GEO.zp], [0, GEO.yr - .068, ZT - GEO.zp], [0, 0, GEO.zr - ZT], [0, GEO.yy - GEO.yr, GEO.zk - GEO.zr], [0, 0, ZA - GEO.zk], [0, 0, 0]] : NEW ? [[0, .068, GEO.zp], [0, GEO.yr - .068, GEO.zr - GEO.zp], [0, GEO.yy - GEO.yr, GEO.zy - GEO.zr], [0, 0, GEO.zk - GEO.zy], [0, 0, ZA - GEO.zk], [0, 0, 0]] : [[0, GEO.yr, GEO.zr], [0, GEO.yy - GEO.yr, GEO.zp - GEO.zr], [0, 0, GEO.zy - GEO.zp], [0, 0, GEO.zk - GEO.zy], [0, 0, ZA - GEO.zk], [0, 0, 0]], AX = (Y3 ? [1, 2, 0, 1, 1, 0] : NEW ? [1, 0, 2, 1, 1, 0] : [0, 1, 2, 1, 1, 0]) as (0 | 1 | 2)[]
+const DT = GEO.dt ?? 0, DS = GEO.ds ?? 0, K2 = GEO.knees ?? 1 /* rook full: thigh and shin longer by this, motors per knee */, Y3 = GEO.order === 'pyr', NEW = GEO.order === 'pry' || Y3, ZA = -.534 - DT - DS, ZT = -.066
+export const OFF: V3[] = Y3 ? [[0, .068, GEO.zp], [0, GEO.yr - .068, ZT - GEO.zp], [0, 0, GEO.zr - ZT], [0, GEO.yy - GEO.yr, GEO.zk - DT - GEO.zr], [0, 0, ZA - GEO.zk + DT], [0, 0, 0]] : NEW ? [[0, .068, GEO.zp], [0, GEO.yr - .068, GEO.zr - GEO.zp], [0, GEO.yy - GEO.yr, GEO.zy - GEO.zr], [0, 0, GEO.zk - GEO.zy], [0, 0, ZA - GEO.zk], [0, 0, 0]] : [[0, GEO.yr, GEO.zr], [0, GEO.yy - GEO.yr, GEO.zp - GEO.zr], [0, 0, GEO.zy - GEO.zp], [0, 0, GEO.zk - GEO.zy], [0, 0, ZA - GEO.zk], [0, 0, 0]], AX = (Y3 ? [1, 2, 0, 1, 1, 0] : NEW ? [1, 0, 2, 1, 1, 0] : [0, 1, 2, 1, 1, 0]) as (0 | 1 | 2)[]
 const RI = Y3 ? 2 : NEW ? 1 : 0, PI_ = 1 - RI
 export const SOLE = .038, FOOT = { x0: -.044, x1: .112, y: .029 }
 // link masses and middles: hip arm, upper thigh, yaw motor + lower thigh + knee motor, shin with ankle motors, foot. Drawn metal, motors from the maker's sheets, covers and cables guessed
 const LINK: { m: number, c: V3, I: V3 }[] = [...(NEW ? [{ m: 1.09, c: [-.002, (GEO.yr - .068) * .75, (GEO.zr - GEO.zp) * .8] as V3, I: [.002, .002, .001] as V3 }, { m: .35, c: [.03, 0, -.03] as V3, I: [.0004, .0004, .0002] as V3 }] : [{ m: .95, c: [-.012, .024, -.075] as V3, I: [.002, .002, .001] as V3 }, { m: .29, c: [0, -.02, -.03] as V3, I: [.0004, .0004, .0002] as V3 }]), { m: 1.92, c: [0, 0, -.055], I: [.006, .006, .002] } , { m: 1.38, c: [.004, 0, -.11], I: [.006, .006, .001] }, { m: 0, c: [0, 0, 0], I: [0, 0, 0] }, { m: .42, c: [.03, 0, -.024], I: [.0003, .0009, .0009] }]
-if (Y3) { LINK[0] = { m: 1.09, c: [-.002, .0075, -.034], I: [.002, .002, .001] }; LINK[1] = { m: .87, c: [.01, 0, -.06], I: [.0012, .0012, .0008] }; LINK[2] = { m: 1.40, c: [0, 0, -.139], I: [.004, .004, .0015] } }
+if (Y3) { LINK[0] = { m: 1.09, c: [-.002, .0075, -.034], I: [.002, .002, .001] }; LINK[1] = { m: .87, c: [.01, 0, -.06], I: [.0012, .0012, .0008] }; LINK[3].c = [.004, 0, -.11 - DS * .5]; LINK[3].m += DS * 1.2; LINK[2] = { m: 1.40 + DT * 1.2, c: [0, 0, -.139 - DT * .7], I: [.004, .004, .0015] } }
 const TN06 = [[0, 36], [29.3, 36], [31.4, 33], [36.7, 26], [41.9, 18], [44.8, 10], [45, 0]], TN00 = [[0, 14], [10.5, 14], [15.7, 12], [20.9, 9.5], [26.2, 6.5], [29.5, 4], [31.4, 2], [33, 0]]
 const TN = (T: number[][], w: number) => { for (let i = 1; i < T.length; i++) if (w <= T[i][0]) return T[i - 1][1] + (T[i][1] - T[i - 1][1]) * (w - T[i - 1][0]) / (T[i][0] - T[i - 1][0]); return 0 }
 const MOT = { RS06: { pk: 36, k: .377, w: 50 }, RS02: { pk: 17, k: .721, w: 43 }, RS00: { pk: 14, k: 1.335, w: 33 } }
-export const JN = [...(Y3 ? ['pitch', 'yaw', 'roll'] : NEW ? ['pitch', 'roll', 'yaw'] : ['roll', 'pitch', 'yaw']), 'knee', 'apitch', 'aroll'], LIM = [36, 36, 36, 36, 26, 29], ETA = .85
+export const JN = [...(Y3 ? ['pitch', 'yaw', 'roll'] : NEW ? ['pitch', 'roll', 'yaw'] : ['roll', 'pitch', 'yaw']), 'knee', 'apitch', 'aroll'], LIM = [36, 36, 36, 36 * K2, 26, 29], ETA = .85
 export const GAIN = { kz: 1.4, kt: 140, dt: 16, mid: .03, dbl: .06, lift: .05, end: .82, kh: 220, dh: 5, ks: 1.5, up: 1, sm: .5, fx: 0, by: 1 } as { [k: string]: number }
 export type Opt = { mu?: number, slope?: number, bumps?: number, seed?: number, extra?: number, T?: number, step?: number, h?: number, vx?: number, vy?: number, wz?: number, push?: { t: number, J: V3 }[], mode?: 'walk' | 'stand' | 'squat' | 'one', maxs?: number, drop?: number, roll?: number, hipgeo?: boolean, limA?: number, vlim?: number /* rad/s, enforced */, depth?: number, noise?: number, delay?: number, ctrl?: number, width?: number, log?: boolean, low?: number, lean?: number, per?: number, hold?: number, one?: boolean, limit?: number, waistMax?: number, g?: { [k: string]: number }, trace?: boolean, cap?: number, vary?: boolean, film?: boolean,
   lim?: number /* hip and knee motors held to this torque */, legs?: boolean /* legs can hit each other */, play?: number /* gear play, degrees */, est?: number /* position, speed and tilt from joint angles and a motion sensor instead of the simulator; 1 = the errors in EST */,
@@ -50,9 +50,9 @@ export const xml = (o: Opt) => {
   const bumps = o.bumps ? Array.from({ length: 160 }, (_, i) => { const h = R() * o.bumps!; return `<geom type="box" pos="${.25 + Math.floor(i / 4) * .12 + .03 * R()} ${((i % 4) - 1.5) * .13} ${h / 2}" size=".05 .055 ${Math.max(h / 2, .0005)}" contype="2" conaffinity="1" friction="${mu} .01 .001"/>` }).join('') : ''
   return `<mujoco><option timestep=".001" integrator="implicitfast" gravity="${G * Math.sin((o.slope ?? 0) * D)} 0 ${-G * Math.cos((o.slope ?? 0) * D)}"/><compiler angle="radian" autolimits="true"/><default><geom solref=".006 1" condim="4"/></default>
  <worldbody><geom name="floor" type="plane" size="50 50 .1" contype="2" conaffinity="1" friction="${mu} .01 .001"/>${bumps}
- <body name="pelvis" pos="0 0 .572"><freejoint name="root"/><inertial pos="-.008 0 0" mass="${NEW ? 2.6 : 2.65}" diaginertia=".012 .006 .012"/>${g(`name="pel" type="box" pos="0 0 ${NEW ? -.03 : -.02}" size=".045 ${NEW ? .06 : .09} .06"`)}
+ <body name="pelvis" pos="0 0 ${.572 + DT + DS}"><freejoint name="root"/><inertial pos="-.008 0 0" mass="${NEW ? 2.6 : 2.65}" diaginertia=".012 .006 .012"/>${g(`name="pel" type="box" pos="0 0 ${NEW ? -.03 : -.02}" size=".045 ${NEW ? .06 : .09} .06"`)}
  <body name="torso"><joint name="waist" axis="0 0 1" armature=".01" damping=".1" frictionloss=".3"/><inertial pos="${-.004 + sh(.012)} ${sh(.008)} ${.19 + sh(.02)}" mass="${5.35 * v(.12) + (o.extra ?? 0)}" diaginertia=".045 .04 .025"/>${g('name="chest" type="box" pos="0 0 .21" size=".06 .09 .12"')}
- <body><geom type="box" pos="0 0 .43" size=".07 .07 .09" mass="1.9" contype="0" conaffinity="0"/>
+ <body><geom type="box" pos="0 0 ${.43 - DT - DS}" size=".07 .07 .09" mass="1.9" contype="0" conaffinity="0"/>
  ${[1, -1].map(s => `<geom type="sphere" pos="0 ${s * .06} .271" size=".035" mass=".38" contype="0" conaffinity="0"/><geom type="capsule" fromto="0 ${s * .15} .25 .0 ${s * .16} -.05" size=".03" mass="${3.1 * v(.1)}" contype="0" conaffinity="0"/>`).join('')}</body></body>
  ${leg(1, 'l')}${leg(-1, 'r')}</body></worldbody></mujoco>`
 }
@@ -102,7 +102,7 @@ export const run = (o: Opt) => {
   let st = 0, t0 = mode === 'walk' || mode === 'one' ? 1.2 : 1e9, phase: 'stand' | 'step' = 'stand', lift: V3 = [0, 0, 0], goal: V3 = [0, 0, 0], anchor: V3[] = [], steps = 0, yawRef = 0, swq = [...q0[1]], lateDrop = 0, prevGoal: V3 | null = null, lastTd = 0
   const rec: { P: number, leg: number[], tq: number[], waist: number, regen: number }[] = [], peak = Array(6).fill(0), sq = Array(6).fill(0), maxW = Array(6).fill(0); const tqAll: Float32Array[] = Array.from({ length: 6 }, () => new Float32Array(2 * Math.ceil(T / dt) + 4)), wAll = Array.from({ length: 6 }, () => new Float32Array(2 * Math.ceil(T / dt) + 4)); let qmax = 0; let waistPk = 0, waistSq = 0, fall: number | null = null, n = 0, tiltMax = 0, stumble = 0, satT = 0, minStep = 9, tr2: string[] = [], capHit = 0, scale = 1; const old: { q: number[][], w: number[][] }[] = []; const film: number[][] = []
   const watts = (u: number[], ws: number[]) => u.reduce((sum, t, j) => { const w = ws[j], pm = t * w; let heat = j < 4 ? MOT.RS06.k * t ** 2 : 0; if (j > 3) { const a = t / LIM[j] * 14; heat = 2 * MOT.RS00.k * a * a } return sum + (pm > 0 ? pm / ETA : pm * ETA) + heat }, 0)
-  const LM = LIM.map((l, j) => Math.min(l * (o.vary ? .9 : 1), j < 4 ? o.lim ?? 99 : 99)), flip = [0, 1].map(() => Array(6).fill(0))
+  const LM = LIM.map((l, j) => Math.min(l * (o.vary ? .9 : 1), j < 4 ? (o.lim ?? 99) * (j === 3 ? K2 : 1) : 99)), flip = [0, 1].map(() => Array(6).fill(0))
   const pushes = (o.push ?? []).map(p => ({ ...p })), cmd = { x: 0, y: 0, w: 0 }
   for (let k = 0; k * dt < T; k++) { const t = k * dt
     const cn: V3 = [d.subtree_com[0], d.subtree_com[1], d.subtree_com[2]]; if (lastc) { const a = .08; cvf = cvf.map((v, i) => v + a * ((cn[i] - lastc![i]) / dt - v)) as V3 } lastc = cn
@@ -159,7 +159,7 @@ export const run = (o: Opt) => {
       for (let j = 0; j < 6; j++) { const w = d.qvel[va[i][j]], w0 = j < 4 ? MOT.RS06.w : MOT.RS00.w
         if (!o.vlim) { if (u[j] * w > 0) u[j] = clip(u[j], LM[j] * clip(2.5 * (1 - Math.abs(w) / w0), 0, 1)); continue }
         // RobStride's T-N curves (48 V) moved to 42 V, and the program's speed limit: no push above it, brake back to it
-        const a = Math.abs(w), top = TN(j < 4 ? TN06 : TN00, a * 48 / 42) * (j < 4 ? 1 : LIM[j] / 14)
+        const a = Math.abs(w), top = TN(j < 4 ? TN06 : TN00, a * 48 / 42) * (j < 3 ? 1 : j === 3 ? K2 : LIM[j] / 14)
         if (u[j] * w > 0) u[j] = clip(u[j], Math.min(LM[j], top) * clip((o.vlim - a) / (.1 * o.vlim), 0, 1))
         if (a > o.vlim) u[j] = clip(u[j] - Math.sign(w) * 8 * (a - o.vlim), LM[j]) }
       const over = Math.abs(u[4]) / LIM[4] + Math.abs(u[5]) / LIM[5]; if (over > 1) { u[4] /= over; u[5] /= over } return u })
