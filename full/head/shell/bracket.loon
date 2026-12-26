@@ -1,0 +1,8 @@
+; full head, rear bracket, left and right are mirrored: from the mini's rear arm hole back to the shell's rear screw. DRAWING, do not make.
+; Up into the arm: M3 x 16, low head, nut in the arm. Up from the shell: M3 x 8 into the 2.5 hole, cuts its own thread.
+[use shape [up cut union-all]]
+; a straight bar from the arm's hole towards the shell's screw: half width, from, to along it, z from, to. The rear half cuts its room with the same one
+[pub let bar [fn [s w a b z0 z1] [extrude 0.0 0.0 [- z1 z0] [sketch -43.0 [* s 26.5] z0 -0.805700 [* s 0.592300] 0.0 [* -1.0 [* s 0.592300]] -0.805700 0.0 #[[polygon #[a [- 0.0 w] b [- 0.0 w] b w a w]]]]]]]
+[pub let bracket [fn [s] 
+  [cut #[[up 1.7 -43.0 [* s 26.5] 30.0 60.0] [up 1.25 -60.0 [* s 39.0] 30.0 57.0]]
+    [union-all #[[up 3.4 -43.0 [* s 26.5] 42.0 47.4] [up 4.9 -43.0 [* s 26.5] 44.0 47.4] [bar s 3.4 0.0 12.0 44.6 47.4] [bar s 3.4 7.5 15.0 44.7 51.0] [bar s 3.8 11.0 15.0 44.9 55.8] [bar s 4.1 11.2 20.2 50.4 56.0] [up 4.0 -60.0 [* s 39.0] 50.4 56.0]]]]]]

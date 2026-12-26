@@ -1,0 +1,4 @@
+; full head, eye mount, right, black. DRAWING, do not make.
+[use eye-mount [eye-mount]]
+[material "black" 0.05 0.05 0.05 0.0 0.6]
+[root [eye-mount -1.0] "black"]
