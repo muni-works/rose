@@ -1,0 +1,82 @@
+{
+  "J3": {
+    "ends": "without a net: A8 (SBU1), B8 (SBU2)",
+    "by": "nerv",
+    "why": "side channels of USB-C, not used by USB 2.0"
+  },
+  "J6": {
+    "ends": "without a net: 6 (SWO)",
+    "by": "nerv",
+    "why": "trace output of the debug plug, not used"
+  },
+  "U18": {
+    "ends": "without a net: 3 (CLKO/SOF), 8 (~{INT1}/GPIO1), 9 (~{INT0}/GPIO0/XSTBY)",
+    "by": "nerv",
+    "why": "CLKO is an output. Pins 8 and 9 are inputs after power-on (DS20006027B, IOCON), so the program sets them to outputs first (rule in STATUS.md). Until then they only cost a little current"
+  },
+  "U26": {
+    "ends": "without a net: 9 (INT2), 10 (OCS_AUX), 11 (SDO_AUX)",
+    "by": "nerv",
+    "why": "INT2 is the second interrupt, not used. ST DS13012 pin table: leave OCS_Aux and SDO_Aux unconnected when the second SPI isn't used"
+  },
+  "U27": {
+    "ends": "without a net: 5 (NC)",
+    "by": "nerv",
+    "why": "called NC by KiCad's symbol. Microchip's own sheet not opened, compare before the order"
+  },
+  "U28": {
+    "ends": "without a net: 8 (ST)",
+    "by": "nerv",
+    "why": "status, open-drain output, not used (TI TPS2116 pin table)"
+  },
+  "U31": {
+    "ends": "without a net: 5 (Q)",
+    "by": "nerv",
+    "why": "output, the inverted one (pin 3) is used"
+  },
+  "U32": {
+    "ends": "without a net: 5 (Q)",
+    "by": "nerv",
+    "why": "same as U31"
+  },
+  "U33": {
+    "ends": "without a net: 5 (Q)",
+    "by": "nerv",
+    "why": "same as U31"
+  },
+  "U34": {
+    "ends": "without a net: 5 (Q)",
+    "by": "nerv",
+    "why": "same as U31"
+  },
+  "U35": {
+    "ends": "without a net: 5 (Q)",
+    "by": "nerv",
+    "why": "same as U31"
+  },
+  "U43": {
+    "ends": "without a net: 3 (CLKO/SOF), 8 (~{INT1}/GPIO1), 9 (~{INT0}/GPIO0/XSTBY)",
+    "by": "nerv",
+    "why": "same as U18"
+  },
+  "J1": {
+    "ends": "without a net: MP",
+    "by": "nerv pro",
+    "why": "the two metal feet of the plug, soldered for strength only, on nothing"
+  },
+  "J11": {
+    "ends": "without a net: MP",
+    "by": "nerv pro",
+    "why": "the two metal feet of the plug, soldered for strength only, on nothing"
+  },
+  "J12": {
+    "ends": "without a net: MP",
+    "by": "nerv pro",
+    "why": "the two metal feet of the plug, soldered for strength only, on nothing"
+  },
+  "U7": {
+    "ends": "without a net: 8 (PC14), 9 (PC15), 52 (PB13), 56 (PD9), 58 (PD11), 61 (PD14), 63 (PC6), 64 (PC7), 67 (PA8), 68 (PA9), 78 (PC10), 79 (PC11), 84 (PD3), 89 (PB3(JTDO), 90 (PB4(NJTRST)), 93 (PB7), 97 (PE0), 98 (PE1)",
+    "by": "nerv pro",
+    "why": "spare pins"
+  }
+}
