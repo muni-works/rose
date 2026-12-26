@@ -5,6 +5,7 @@
 | board | what it is |
 |---|---|
 | [`nerv/`](nerv) | **DO NOT ORDER yet** ([`STATUS.md`](nerv/STATUS.md)). One per robot: power, stop and the motor buses. |
+| [`nerv-pro/`](nerv-pro) | **First plan, nothing routed.** The bigger power board for rook full. The mini keeps `nerv`. |
 | [`stop-cable/`](stop-cable) | **Plan only, nothing drawn.** Stop button on a 5 m cable for the person at the overhead support ([`PLAN.md`](stop-cable/PLAN.md)). |
 | [`panel/`](panel) | **Plan only, nothing drawn.** Power button, light, sounder and chest fan on the robot's back ([`PLAN.md`](panel/PLAN.md)). |
 | [`brake/`](brake) | **On paper, nothing built.** Small brake channel for nerv, the load box and the 60 V test for the motors. |

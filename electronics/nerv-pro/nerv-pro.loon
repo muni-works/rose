@@ -1,0 +1,102 @@
+;; nerv pro, the power board of rook full. FIRST STEP: PLAN, NOT A CIRCUIT. Nothing routed, nothing to order.
+;; Only the parts the big currents flow through, at true size, on the board that fits rook full's chest (130 x 100).
+;; The control parts come from ../nerv/nerv.loon in the next step. What is reused and what changes: README.md. The mini keeps nerv unchanged.
+;; Net names as on nerv: VIN_RAW -> VIN_F (fuse) -> VIN (ideal diode) -> VIN_S (shunts) -> VBUS48 (breaker) -> P1..P5_OUT.
+;; P1, P2 legs. P3 right arm and neck. P4 left arm. P5 waist, its CAN on the left arm's bus.
+
+[let TOLL "Package_TO_SOT_SMD:Infineon_PG-HSOF-8-1"]
+[let SHUNT "nerv:R_Shunt_Vishay_WSK2512_T2.21mm_S1.70"]
+[let XT30 "nerv:AMASS_XT30PW22_M"]
+[let XT90 "Connector_AMASS:AMASS_XT90PW-M_1x02_P10.90mm_Horizontal"]
+[let XT9022 "nerv:AMASS_XT90PW22_M"]   ;; land from the first nerv, still to be compared with Amass' drawing by somebody else
+[let MICROFIT "Connector_Molex:Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal"]
+[let NANOFIT "Connector_Molex:Molex_Nano-Fit_105313-xx02_1x02_P2.50mm_Horizontal"]
+
+[let part [fn [ref lib val fp pins]
+  #[[EcadSymbol ref lib val fp 0.0 0.0 0.0]
+    [map [fn [pn] [EcadConn [nth pn 1] [str ref "." [nth pn 0]]]] [chunk 2 pins]]]]]
+;; every big transistor is the same type
+[let fet [fn [ref what g s d] [part ref "Transistor_FET:IPT015N10N5" [str "IPT015N10N5 100V 1.5mR (" what ")"] TOLL #["1" g "2" s "3" d]]]]
+[let shunt [fn [ref a b sa sb] [part ref "Device:R_Shunt" "1m 4-term (WSK25121L000FEA)" SHUNT #["1" a "4" b "2" sa "3" sb]]]]
+
+;; ==== pack in ====
+[part "J1" "Connector_Generic:Conn_01x02" "XT90PW-M pack in" XT90 #["1" "GND" "2" "VIN_RAW"]]   ;; which pad is minus: to be checked on the part
+[part "F1" "Device:Fuse" "80 A MIDI 70 V (Littelfuse 0998080)" "nerv-pro:Fuse_MIDI_M5_DRAFT" #["1" "VIN_RAW" "2" "VIN_F"]]
+[fet "Q1" "ideal diode" "ID_G" "VIN_F" "VIN"]
+[fet "Q72" "ideal diode" "ID_G" "VIN_F" "VIN"]
+;; ==== breaker, 0.5 mOhm out of two ====
+[shunt "RS1" "VIN" "VIN_S" "HS_SNSP" "HS_SNSN"]
+[shunt "RS2" "VIN" "VIN_S" "HS_SNSP" "HS_SNSN"]
+[fet "Q2" "breaker" "HS_G" "VBUS48" "VIN_S"]
+[fet "Q3" "breaker" "HS_G" "VBUS48" "VIN_S"]
+[fet "Q71" "breaker" "HS_G" "VBUS48" "VIN_S"]
+
+;; ==== the head's supply, ahead of the breaker: LM5013, 16.8 V, 2 A ====
+[part "J2" "Connector_Generic:Conn_01x02" "16.8 V to the head, Nano-Fit" NANOFIT #["1" "HEAD_16V8" "2" "GND"]]
+
+;; ==== motor branches ====
+;; both transistors: A cuts, B keeps a turning motor from feeding back
+[let arm [fn [n p]
+  #[[shunt [str "RS" [+ 10 n]] "VBUS48" [str p "_SH"] [str p "_SNP"] [str p "_SNN"]]
+    [fet [str "Q" [+ 10 n]] "A" [str p "_GB"] [str p "_SRC"] [str p "_SH"]]
+    [fet [str "Q" [+ 20 n]] "B" [str p "_GB"] [str p "_SRC"] [str p "_OUT"]]]]]
+[let leg [fn [n p] #[[arm n p]
+    [fet [str "Q" [+ 50 n]] "A, second" [str p "_GB"] [str p "_SRC"] [str p "_SH"]]
+    [fet [str "Q" [+ 60 n]] "B, second" [str p "_GB"] [str p "_SRC"] [str p "_OUT"]]]]]
+[leg 1 "P1"]
+[leg 2 "P2"]
+[arm 3 "P3"]
+[arm 4 "P4"]
+[arm 5 "P5"]
+[let plug [fn [n p can fp name] [part [str "J" [+ 10 n]] "Connector_Generic:Conn_01x04" name fp #["1" [str p "_OUT"] "2" "GND" "3" [str can "_CANL"] "4" [str can "_CANH"]]]]]
+[plug 1 "P1" "P1" XT9022 "XT90PW(2+2)-M right leg"]
+[plug 2 "P2" "P2" XT9022 "XT90PW(2+2)-M left leg"]
+[plug 3 "P3" "P3" XT30 "XT30PW(2+2)-M right arm, neck"]
+[plug 4 "P4" "P4" XT30 "XT30PW(2+2)-M left arm"]
+[plug 5 "P5" "P4" XT30 "XT30PW(2+2)-M waist"]
+
+;; ==== brake: nerv's channel twice, one resistor each ====
+[part "J5" "Connector_Generic:Conn_01x02" "brake resistor 1, 2.2 to 2.4 ohm" MICROFIT #["1" "BRK_F" "2" "BRK_D"]]
+[part "J7" "Connector_Generic:Conn_01x02" "brake resistor 2, 2.2 to 2.4 ohm" MICROFIT #["1" "BRK2_F" "2" "BRK2_D"]]
+
+;; left, bottom, width, height, corner radius, thickness, layers: as on nerv. Room from rose (2026-12-26): 130 x 100 x 27 for board,
+;; parts and plugs, lying flat on top of the battery. Flat back up against an aluminium plate, tall parts and plugs down, 18 mm.
+;; Seen from below, so on the front face. Legs, arms and waist leave left and right, the battery at one long edge, the head at a side.
+[EcadBoard 0.0 0.0 130.0 100.0 2.0 1.6 8.0]
+;; ---- placement, a first try for the room only
+[EcadPlace "J1" 70.45 80.00 180.0]
+[EcadPlace "F1" 65.00 68.00 0.0]
+[EcadPlace "Q1" 94.00 68.00 0.0]
+[EcadPlace "Q72" 94.00 57.00 0.0]
+[EcadPlace "RS1" 80.00 57.00 0.0]
+[EcadPlace "RS2" 80.00 52.80 0.0]
+[EcadPlace "Q2" 66.00 55.00 0.0]
+[EcadPlace "Q3" 51.50 55.00 0.0]
+[EcadPlace "Q71" 66.00 44.00 0.0]
+[EcadPlace "J13" 11.73 8.00 0.0]
+[EcadPlace "Q23" 21.00 12.00 0.0]
+[EcadPlace "Q13" 35.50 12.00 0.0]
+[EcadPlace "RS13" 47.50 12.00 0.0]
+[EcadPlace "J14" 118.27 16.00 180.0]
+[EcadPlace "Q24" 109.00 12.00 0.0]
+[EcadPlace "Q14" 94.50 12.00 0.0]
+[EcadPlace "RS14" 82.50 12.00 0.0]
+[EcadPlace "J11" 20.00 36.00 270.0]
+[EcadPlace "Q21" 31.00 31.00 0.0]
+[EcadPlace "Q61" 31.00 42.00 0.0]
+[EcadPlace "Q11" 45.50 31.00 0.0]
+[EcadPlace "Q51" 45.50 42.00 0.0]
+[EcadPlace "RS11" 55.00 36.50 90.0]
+[EcadPlace "J12" 110.00 36.00 90.0]
+[EcadPlace "Q22" 99.00 31.00 0.0]
+[EcadPlace "Q62" 99.00 42.00 0.0]
+[EcadPlace "Q12" 84.50 31.00 0.0]
+[EcadPlace "Q52" 84.50 42.00 0.0]
+[EcadPlace "RS12" 75.00 36.50 90.0]
+[EcadPlace "J15" 11.73 58.00 0.0]
+[EcadPlace "Q25" 21.00 62.00 0.0]
+[EcadPlace "Q15" 35.50 60.00 0.0]
+[EcadPlace "RS15" 35.50 51.00 0.0]
+[EcadPlace "J5" 38.00 90.00 180.0]
+[EcadPlace "J7" 96.00 90.00 180.0]
+[EcadPlace "J2" 117.00 60.00 0.0]
