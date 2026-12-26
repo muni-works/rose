@@ -1,6 +1,6 @@
 ; !! DO NOT MAKE: redraw waiting for review, one real motor of each type to measure, and the exports checked !!
 ;
-; leg_mech.loon -- rose mini leg metal, from the hip-pitch motor to the foot plate. Left leg drawn, right leg is its mirror image.
+; leg_mech.loon -- rook mini leg metal, from the hip-pitch motor to the foot plate. Left leg drawn, right leg is its mirror image.
 ; Motor holes, sizes and depths come from shared/robstride.loon: run with VCAD_LOON_PATH=<repo root>:<repo root>/mini/body
 ;
 ; HOW IT WORKS   RS06 at hip pitch, hip yaw and knee, two RS00 at the ankle. The RS06 only mounts by the face its output is on.

@@ -1,6 +1,6 @@
 # chuk (tool changer) + knub (ball end) + gryp + gryp mini: design for review
 
-**Files named here under `arm/tool/` aren't in main any more.** They're under the tag [`mini-look-locked-2026-12-25`](https://github.com/muni-works/rose/tree/mini-look-locked-2026-12-25/arm/tool).
+**Files named here under `arm/tool/` aren't in main any more.** They're under the tag [`mini-look-locked-2026-12-25`](https://github.com/muni-works/rook/tree/mini-look-locked-2026-12-25/arm/tool).
 
 **Everything on hold, in one list:** [`BEFORE_FIRST_SESSION.md`](../../electronics/BEFORE_FIRST_SESSION.md).
 

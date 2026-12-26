@@ -1,4 +1,4 @@
-# rose mini: what stands between the drawings and a walking robot
+# rook mini: what stands between the drawings and a walking robot
 
 **Everything on hold, in one list:** [`BEFORE_FIRST_SESSION.md`](../electronics/BEFORE_FIRST_SESSION.md).
 
@@ -20,7 +20,7 @@
 | done | Motor that turns the leg at the hip | | **RS06** (Cam) |
 | done | Chest shape: **Cam picked E** on 2026-12-22. The depth can still grow by up to 20 mm for the battery | torso frame, battery and board mounts, chest cover | settled. A to D are closed |
 | Cam | Shoulder motor | torso side rails, arms | **decided: RS02.** The chest has to carry its heat away with both arms loaded, otherwise arms down after about a minute |
-| Cam | Battery on a tray that is also the hatch in the chest's side? | two screw holes in the uprights | see [`chest_hatch.loon`](https://github.com/muni-works/rose/blob/mini-look-locked-2026-12-25/body/loon/mini/chest_hatch.loon) |
+| Cam | Battery on a tray that is also the hatch in the chest's side? | two screw holes in the uprights | see [`chest_hatch.loon`](https://github.com/muni-works/rook/blob/mini-look-locked-2026-12-25/body/loon/mini/chest_hatch.loon) |
 | Coordinator | First steps without covers, head and arms, with weights in their place? | the order below | **decided: yes.** The weights go where the real parts sit. The computer rides on the torso or beside the robot |
 | Cam | Buy one RS06, one RS02 and one RS05 to measure with a calliper first? Two RS00 are here | cutting any metal | yes: nobody has measured a real motor |
 

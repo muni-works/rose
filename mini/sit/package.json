@@ -1,1 +1,1 @@
-{ "name": "rose-mini-sit", "private": true, "type": "module", "dependencies": { "@mujoco/mujoco": "4.2.0" } }
+{ "name": "rook-mini-sit", "private": true, "type": "module", "dependencies": { "@mujoco/mujoco": "4.2.0" } }

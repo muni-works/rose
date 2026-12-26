@@ -1,4 +1,4 @@
-# rose mini
+# rook mini
 
 1.09 m, about 27 kg, RobStride motors. **Do not make anything yet:** each file says at its top what it waits for.
 

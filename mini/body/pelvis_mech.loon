@@ -1,6 +1,6 @@
 ; !! DO NOT MAKE: redraw waiting for review, one real motor of each type to measure, and the exports cleared !!
 ;
-; pelvis_mech.loon -- rose mini pelvis metal: a flat rear plate, a milled bracket for the waist motor, two milled hip arms.
+; pelvis_mech.loon -- rook mini pelvis metal: a flat rear plate, a milled bracket for the waist motor, two milled hip arms.
 ; Motor holes, sizes and depths come from shared/robstride.loon: run with VCAD_LOON_PATH=<repo root>:<repo root>/mini/body
 ;
 ; HOW IT WORKS   The RS06 and RS02 only mount by the face their output is on.

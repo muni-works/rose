@@ -1,4 +1,4 @@
-; full_render.loon -- static rest-pose render scene for the full-size rose outer shell
+; full_render.loon -- static rest-pose render scene for the full-size rook outer shell
 ; (trunk + Option C legs, no arms/head: the Loon full has neither yet).
 ; Every part is authored in the pelvis world frame, so at rest no joint transforms are needed;
 ; one [root] per part keeps it boolean-free (a single union of all shells takes > 5 min).

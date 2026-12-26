@@ -234,7 +234,7 @@ The face decides, the forehead takes about 1.4 times the speed.
 - **A power failure:** the falling arm is far faster, whatever the speed was.
 - Edges, corners and hard or sharp things in the hand. Eyes. A head that moves toward the arm.
 
-**Second requirement: stop at the first touch** (coordinator, 2026-12-22). The speed covers the hit, the stop covers the press, one without the other isn't enough. **Calculated, not built, not tested.** **nerv's written answer (2026-12-22): partly, not with J1 and J2 as planned today.** [FIRMWARE.md on #50](https://github.com/muni-works/rose/blob/68950c20/electronics/nerv/FIRMWARE.md), "Stop at the first touch". The numbers below stay as they are until friction is measured, [test and pass mark](MINI-BUILD.md#torque-reading-and-speed-limit-for-the-touch-stop).
+**Second requirement: stop at the first touch** (coordinator, 2026-12-22). The speed covers the hit, the stop covers the press, one without the other isn't enough. **Calculated, not built, not tested.** **nerv's written answer (2026-12-22): partly, not with J1 and J2 as planned today.** [FIRMWARE.md on #50](https://github.com/muni-works/rook/blob/68950c20/electronics/nerv/FIRMWARE.md), "Stop at the first touch". The numbers below stay as they are until friction is measured, [test and pass mark](MINI-BUILD.md#torque-reading-and-speed-limit-for-the-touch-stop).
 
 **It may not be the only protection.** It rests on the torque the motors report and on nerv's program, so a hung program or a wrong reading defeats it. **Until it's shown on a bench, the 1.5 m rule is what protects people** (2.5 m with something in the hand), and nothing about reach changes because this is written here.
 

@@ -1,4 +1,4 @@
-// Head-off damped sink of rose mini: all joints only damp. MuJoCo 4.2.0 (official WASM). Units m, kg, s. Lengths from mini/body, masses budget at 24.5 kg.
+// Head-off damped sink of rook mini: all joints only damp. MuJoCo 4.2.0 (official WASM). Units m, kg, s. Lengths from mini/body, masses budget at 24.5 kg.
 import load from '@mujoco/mujoco'
 export const mj=await load();const D=Math.PI/180
 const HR=[.048,-.03],HP=[.079,-.126],YAW=-.196,KN=-.316,AN=-.534,FL=-.572

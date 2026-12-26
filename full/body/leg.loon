@@ -1,4 +1,4 @@
-; leg.loon -- parametric full-size rose legs in lymb v11 sculpted industrial design language.
+; leg.loon -- parametric full-size rook legs in lymb v11 sculpted industrial design language.
 ; Frame: pelvis world frame, x fore, y left, z up, mm, degrees.
 ; Pure parametric Loon source for vcad (no Python / STL intermediaries).
 ;

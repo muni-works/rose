@@ -1,4 +1,4 @@
-; full_trunk.loon -- jointed assembly of rose full's native-Loon pelvis, H2 waist, and torso.
+; full_trunk.loon -- jointed assembly of rook full's native-Loon pelvis, H2 waist, and torso.
 ; Validates clearances and joint limits via `vcad eval-json`, `vcad check-joint-range`,
 ; and `vcad render --photoreal`.
 ;

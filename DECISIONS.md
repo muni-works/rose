@@ -10,6 +10,7 @@
 
 | Date | Decision | Who | Why |
 |---|---|---|---|
+| 2026-12-26 | **The robot is named rook** (rook mini, rook full). Was rose. The repo is now `muni-works/rook`, old links forward. "rose" in these files now means only the agent of that name | Cam | the name should sound more like a robot |
 | 2026-12-25 | **The mini's look is locked:** 1.09 m, tag `mini-look-locked-2026-12-25` | Cam | next comes the full size |
 | 2026-12-25 | **Two sizes, mini and full, both on RobStride motors.** mega, frog, kywy, our own battery, the old size studies, the older arms, bodies and heads, and every board but nerv leave main and stay under that tag. The hold list drops their lines | Cam | less to look after |
 | 2026-12-25 | **The repo is sorted by robot:** `mini/`, `full/`, `shared/`, `electronics/`. What's in `full/` is old and only a starting point | Cam | the full size can start clean |
@@ -34,7 +35,7 @@
 | 2026-12-23 | **The goal is a full humanoid that walks freely, with its full arm range.** Running it in the support is a step on the way | Cam | |
 | 2026-12-23 | **The battery is a bought 48 V pack with its own BMS.** hart, our own pack and board, stops. nerv charges the pack when the robot is plugged in. The pack isn't picked yet | Cam | less to design |
 | 2026-12-23, corrected 2026-12-25 | **The computer is Cam's own Orin Nano Super dev kit, in the head, nothing else.** No Orin NX. nogn stops. nerv is the only board we make | Cam; corrected by the coordinator | less to design, and it's already here |
-| 2026-12-23 | **nerv goes back to rev A3** ([#45](https://github.com/muni-works/rose/pull/45)): its known faults get fixed, a small brake and a charging input are added | Cam | A3 was already routed |
+| 2026-12-23 | **nerv goes back to rev A3** ([#45](https://github.com/muni-works/rook/pull/45)): its known faults get fixed, a small brake and a charging input are added | Cam | A3 was already routed |
 | 2026-12-23 | **Neck: one motor turns, one nods, straight on the joints.** Limits are set in the motors. How hard that can press on a finger is still to be shown | Cam | no clutches |
 | 2026-12-23 | **Shoulder: try a plain hidden end stop first,** instead of the coil spring under a wider sleeve | Cam | simpler |
 | 2026-12-23 | **The hip's turning motor is an RS06** | Cam, proposed by rose | |
@@ -73,7 +74,7 @@ These hold until a line below says otherwise. The safety lead (audit) decides wh
 | 2026-12-22 | **No finger closer than 27 mm to the nod axis,** also when it pushes. A soft cover alone doesn't count there | Coordinator | close to the axis the same torque presses hardest |
 | 2026-12-22 | **That rule counts wherever a gap can close.** A spot is free if nothing that stands still is within 25 mm of the moving part, in any direction, over the whole travel, or if the gap always stays at 4 mm or less | audit, asked by skul | squeezing a finger takes two surfaces. 25 mm lets a finger through, 4 mm keeps it out |
 | 2026-12-22 | **A second chip in the head can lock the nod by itself** | Coordinator | one hung program must not keep it moving |
-| 2026-12-22 | **Powered nodding near adults waits for a measured peak force** of 40 N or less, in every run | audit | [#246](https://github.com/muni-works/rose/pull/246) has the test. Parked until the motor exists |
+| 2026-12-22 | **Powered nodding near adults waits for a measured peak force** of 40 N or less, in every run | audit | [#246](https://github.com/muni-works/rook/pull/246) has the test. Parked until the motor exists |
 | 2026-12-22 | **No powered nod with people within reach, on the desk either, until the design has passed** the conditions below. That's the state now, no longer the goal | audit | the soft cover that was meant to protect it is out, and a motor that presses slowly gives up to about 58 N, below every cut-off |
 | 2026-12-22 | **Goal: the head on the desk turns and nods by motor with people right next to it** | Cam, via skul | "it needs to look around esp while on desk" |
 | 2026-12-22 | **To pass on the desk near adults, the head needs both: gaps and force.** Every gap a finger can reach stays at 25 mm or more, or at 4 mm or less, over the whole travel. Within 40 mm of the nod axis without exception; a single spot further out needs audit's yes. And at most 40 N peak anywhere, nodding and turning, measured, limited in hardware, with a stuck clutch or a hung program too. On paper at most 15 N of steady push, gone within 0.5 s. **At most 40°/s,** turning up to 60 if it pushes with 10 N or less. Without power the head doesn't fall, and a person can push it open with at most 20 N | audit, figures from hart | a hand on the desk or round the neck closes a gap the drawing doesn't show. 15 N at 40°/s comes to about 33 N by hand; inertia and the finger's stiffness are guesses |
@@ -108,7 +109,7 @@ These hold until a line below says otherwise. The safety lead (audit) decides wh
 | 2026-12-22 | **A gap counts from where the finger is, not from a point on the head.** A wedge beside a round joint has to be closed, or open by at least 65 degrees at every finger size from 8 to 20 mm, with a free way out | audit | a flat underside comes closer to a finger that rests on the neck, although the gap looks constant on the head |
 | 2026-12-22 | **Turning on the desk is fine on paper** if neck and foot are round and true to the axis, the turn has end stops, and its torque and speed are limited in hardware. **OPEN: turning has no such limit yet** | audit | nothing on the head itself closes, but a wall or a cup next to it can |
 | 2026-12-22 | **Cameras are extra protection only.** They may slow the head down or stop it, never make it faster or replace a limit | audit, Coordinator | they can't see under the chin or behind the neck |
-| 2026-12-22 | **Order of the desk test:** rods of 4 and 25 mm through every gap without power, then slow pressing on a gauge, then moving hits with the fast sensor from [#246](https://github.com/muni-works/rose/pull/246), then power off, 20 N sideways and loose hair. Nobody within reach | audit | a hand-held gauge can miss the peak |
+| 2026-12-22 | **Order of the desk test:** rods of 4 and 25 mm through every gap without power, then slow pressing on a gauge, then moving hits with the fast sensor from [#246](https://github.com/muni-works/rook/pull/246), then power off, 20 N sideways and loose hair. Nobody within reach | audit | a hand-held gauge can miss the peak |
 | 2026-12-22 | **On the first robot a whole hand doesn't have to fit between head and chest** | audit | nobody is within reach there. It counts again before people may be |
 | 2026-12-22 | **For heads that people may later get close to: 43.3 mm on paper between head and chest at the hard stops,** 40 for a large man's flat hand and 3.3 of tolerance. With a chin 12 mm longer that means 17 degrees down and 16 back. 20 and 19 only once a 40 mm block slides through freely on the real parts, with 50 N against the stop. **The first robot doesn't need it,** but its hard stops are separate parts that can be swapped | audit, figures from rose | the 37 mm in the source may be rounded by 3. Thumb and fist need more, so the gap alone doesn't make the spot safe |
 | 2026-12-22 | **Parked on paper: nod force, friction ring, balance of the head** | Coordinator | only a measurement moves them now |
@@ -199,7 +200,7 @@ These hold until a line below says otherwise. The safety lead (audit) decides wh
 
 ## Body: how the mini sits and gets up
 
-Simulated only. Details in `mini/sit/SIT.md`, newest state in [#192](https://github.com/muni-works/rose/pull/192).
+Simulated only. Details in `mini/sit/SIT.md`, newest state in [#192](https://github.com/muni-works/rook/pull/192).
 
 | Date | Decision | Who | Why |
 |---|---|---|---|
@@ -215,14 +216,14 @@ Simulated only. Details in `mini/sit/SIT.md`, newest state in [#192](https://git
 | 2026-12-22 | **Overhead support, standing and walking: at most 50 mm of slack,** measured in the pose the robot is held in. No longer 50 to 100 | rose | at 100 a knee hit the floor in 2 of 168 simulated falls with the taller body. At 50, without any joint friction, the lowest knee stays 119 mm up |
 | 2026-12-22 | **A held squat only with the strap tight, so that the load cell shows a pull, and with the knees bent at most 80 degrees.** Deeper is never held. For a slow sit or squat see 2026-12-23, 10 mm. Only the squat at full speed may have more slack, with its own written procedure and a dummy head | rose, limit of 60 mm from audit | tight, the lowest knee stays 95 mm up in 48 simulated drops without joint friction. With 20 mm of slack only 63, and past 90 degrees less than 60 even when tight |
 | 2026-12-22 | **A stiff, hinged bow over the head instead of a spreader bar.** Direction only, not drawn | rose | a bar 0.45 m wide leaves about 6 mm to the head, the bow 57 on paper. A wider bar pulls the eyes too far sideways |
-| 2026-12-22 | **No walk before the drop test is passed:** motors off from three held poses, with a dummy head. Knees stay 40 mm above the floor, head 30 mm from line, bow and frame, and nothing is much worse than the figures written down before | rose, on audit's request | only simulated so far, steps in `mini/SUPPORT.md` in [#192](https://github.com/muni-works/rose/pull/192) |
+| 2026-12-22 | **No walk before the drop test is passed:** motors off from three held poses, with a dummy head. Knees stay 40 mm above the floor, head 30 mm from line, bow and frame, and nothing is much worse than the figures written down before | rose, on audit's request | only simulated so far, steps in `mini/SUPPORT.md` in [#192](https://github.com/muni-works/rook/pull/192) |
 | 2026-12-22 | **A passed drop test isn't enough for walking.** It also needs simulated falls from real walking, or a written procedure of its own with limits | audit, pointed out by rose | falls from mid-step are simulated, walking isn't |
 | 2026-12-22 | **A person checks the floor before each session,** box 6 in [`PRE_SESSION.md`](PRE_SESSION.md) | rose, nerv, kore | the robot can't measure it well enough |
 | 2026-12-22 | **No more sit simulations until joint friction is measured.** Then they run again with that figure | Coordinator | every result so far rests on a guessed friction |
 
 ## Body: mountings and places in the mini
 
-On paper, nothing drawn for making. Details in `body/chest-plan/NARROW.md` in [#192](https://github.com/muni-works/rose/pull/192).
+On paper, nothing drawn for making. Details in `body/chest-plan/NARROW.md` in [#192](https://github.com/muni-works/rook/pull/192).
 
 | Date | Decision | Who | Why |
 |---|---|---|---|

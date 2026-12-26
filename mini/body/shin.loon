@@ -1,6 +1,6 @@
 ; !! DO NOT MAKE: draft. Real motors to be measured, exact STEP file missing !!
 ;
-; shin.loon -- rose mini, new shin: from the knee motor's disc down to the ankle's cross.
+; shin.loon -- rook mini, new shin: from the knee motor's disc down to the ankle's cross.
 ; Replaces cnc-shin in leg_mech.loon. Run with VCAD_LOON_PATH=<repo root>. mm. x forward, y left, z up from the waist's zero, standing.
 ;
 ; PARTS  shin-l, shin-r   one each, mirrored. Milled 7075-T651: a folded sheet can't carry the sideways force past the knee motor, only 10.5 mm of depth is free there

@@ -28,7 +28,7 @@
 Calculated by lymb. Cam has chosen the RS02. Condition: the chest carries its heat away with both arms loaded, or the arms go down in time.
 
 ## What it reaches in a 35 C room, after a long time
-**Closed chest, or fan dead: about 82 C air just walking.** A closed chest sheds only about 0.6 W per degree, the low end of [`battery/DESIGN.md`](https://github.com/muni-works/rose/blob/mini-look-locked-2026-12-25/battery/DESIGN.md)'s figure for a sealed box. The robot has to notice a dead fan and sit down or be carried off, not carry on.
+**Closed chest, or fan dead: about 82 C air just walking.** A closed chest sheds only about 0.6 W per degree, the low end of [`battery/DESIGN.md`](https://github.com/muni-works/rook/blob/mini-look-locked-2026-12-25/battery/DESIGN.md)'s figure for a sealed box. The robot has to notice a dead fan and sit down or be carried off, not carry on.
 
 **With 5 CFM really flowing through the chest:**
 

@@ -1,6 +1,6 @@
 ; !! DO NOT MAKE: draft. Real motors to be measured, exact STEP file missing !!
 ;
-; thigh_upper.loon -- rose mini, new upper thigh: from the hip-roll motor's output in front down and under that motor to the hip-turn motor's output.
+; thigh_upper.loon -- rook mini, new upper thigh: from the hip-roll motor's output in front down and under that motor to the hip-turn motor's output.
 ; Replaces cnc-thigh-upper in leg_mech.loon. Run with VCAD_LOON_PATH=<repo root>. mm. x forward, y left, z up from the waist's zero, standing.
 ;
 ; PARTS  thigh-upper-l, thigh-upper-r   one each, mirrored. Milled 7075-T651

@@ -1,6 +1,6 @@
 ; !! DO NOT MAKE: draft. One real motor of each type to measure, exact STEP files still missing !!
 ;
-; pelvis_halves.loon -- rose mini, new pelvis: two equal halves round the hip-pitch motors, and a cage round the waist motor.
+; pelvis_halves.loon -- rook mini, new pelvis: two equal halves round the hip-pitch motors, and a cage round the waist motor.
 ; Replaces the rear plate and the waist bracket of pelvis_mech.loon. That file stays until this one is approved.
 ; Run with VCAD_LOON_PATH=<repo root>. mm. x forward, y left, z up from the waist's zero.
 ;

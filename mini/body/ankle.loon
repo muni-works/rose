@@ -1,6 +1,6 @@
 ; !! DO NOT MAKE: draft. Real motors to be measured, exact STEP file missing !!
 ;
-; ankle.loon -- rose mini, new ankle: foot in one piece, cross, two cranks, two rods and the steel pins for the rods' lower ends.
+; ankle.loon -- rook mini, new ankle: foot in one piece, cross, two cranks, two rods and the steel pins for the rods' lower ends.
 ; Replaces cranks, rods, ankle-cross, foot-lug and foot-plate in leg_mech.loon. Run with VCAD_LOON_PATH=<repo root>. mm. x forward, y left, z up from the waist's zero, standing.
 ;
 ; PARTS, one leg   foot-l or foot-r, crank-1-l or -r, crank-2-l or -r, and for both legs alike: cross, rod-1, rod-2, rod-pin (2x)

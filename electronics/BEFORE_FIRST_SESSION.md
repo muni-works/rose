@@ -32,7 +32,7 @@
 | Service functions A and B for "gas latch" | a cell in the head | nerv | programmed. Steps are agreed |
 | How a person clears the lock after real gas | a cell in the head | nerv | decided and written down |
 | Gas text for people. **Draft, not approved, not to be printed on anything** | a cell in the head | hart; only Cam decides whether anyone outside is asked | approved |
-| **Finger protection at the neck.** Its shape is open, a ribbed soft cover is out (Cam). Rule (coordinator, 2026-12-22): until then nobody within reach of the head, in any pose on the robot ([`SIT.md`](../mini/sit/SIT.md)) | anybody near the head | skul: shape. hart: test | its test passed ([#221](https://github.com/muni-works/rose/pull/221), `battery/HEAD_LFP.md` 6b) |
+| **Finger protection at the neck.** Its shape is open, a ribbed soft cover is out (Cam). Rule (coordinator, 2026-12-22): until then nobody within reach of the head, in any pose on the robot ([`SIT.md`](../mini/sit/SIT.md)) | anybody near the head | skul: shape. hart: test | its test passed ([#221](https://github.com/muni-works/rook/pull/221), `battery/HEAD_LFP.md` 6b) |
 | Naming the joint when a drive reports "trips unproven" or "position unknown" | torc drives. Not the mini's first sessions | nogn: head. torc firmware: drive | both exist |
 
 ## 3. Boards: do not order
@@ -40,8 +40,8 @@
 | Board | Why | Owner | Closed when |
 |---|---|---|---|
 | [nerv](nerv/STATUS.md), rev A2 and A3 | 30 A input joined by 0.11 mm tracks | nerv | new power copper, gate passed, Cam |
-| Brake board ([#222](https://github.com/muni-works/rose/pull/222)) | retired (Cam, 2026-12-23), replaced by a [small channel on nerv](brake/CHANNEL.md) | **closed** | never, not to be built |
-| Back [panel](panel/PLAN.md) and its supply ([#231](https://github.com/muni-works/rose/pull/231)) | retired (Cam, 2026-12-23) | **closed** | never, not to be built |
+| Brake board ([#222](https://github.com/muni-works/rook/pull/222)) | retired (Cam, 2026-12-23), replaced by a [small channel on nerv](brake/CHANNEL.md) | **closed** | never, not to be built |
+| Back [panel](panel/PLAN.md) and its supply ([#231](https://github.com/muni-works/rook/pull/231)) | retired (Cam, 2026-12-23) | **closed** | never, not to be built |
 
 ## 4. Body: do not make
 
@@ -49,7 +49,7 @@
 |---|---|---|---|
 | [Mini frame](../mini/TO-WALKING.md): legs, torso, waist, neck flange | wrong motor mounts, no screw holes | rose | redrawn, a real motor measured, each file measured |
 | [Mini pelvis](../mini/body/PELVIS.md), hip arms, waist bracket | redrawn, not reviewed | rose | review, a real motor of each type, exports cleared |
-| Mini: narrow shoulders, frame posts, shoulder plates, neck plate, chest skin (`NARROW.md`, [#192](https://github.com/muni-works/rose/pull/192)) | box sketch and hand sums only | rose; shoulder plates lymb | Cam has decided, drawn, a real motor measured, each file measured |
+| Mini: narrow shoulders, frame posts, shoulder plates, neck plate, chest skin (`NARROW.md`, [#192](https://github.com/muni-works/rook/pull/192)) | box sketch and hand sums only | rose; shoulder plates lymb | Cam has decided, drawn, a real motor measured, each file measured |
 | Mini: rests for sitting without power | nothing drawn | rose | drawn, checked for fingers, tested |
 | Mini covers: chest, pelvis, waist, legs | wrong or solid shapes | rose | hollow, exports checked |
 | [Full body](../full/body/FASTENER_AND_METAL_AUDIT.md): all metal, chest, pelvis and waist covers, **and buying motor screws** | wrong motor mounts, wrong exports | rose | redrawn, exports checked |

@@ -1,4 +1,4 @@
-; full.loon -- mass budget of rose full, one line per part. NOTHING HERE HAS BEEN WEIGHED.
+; full.loon -- mass budget of rook full, one line per part. NOTHING HERE HAS BEEN WEIGHED.
 ; Run: VCAD_LOON_PATH=shared/mass vcad export full/mass/full.loon /tmp/f.stl --no-cache     (prints grams; the shape is a dummy)
 [use sum [report]]
 [let lines #[

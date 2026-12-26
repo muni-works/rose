@@ -1,4 +1,4 @@
-; params.loon -- shared full-size rose trunk parameters, materials, and geometry helpers.
+; params.loon -- shared full-size rook trunk parameters, materials, and geometry helpers.
 ; Frame: pelvis world frame, x fore, y left, z up, mm, degrees.
 ; Pure parametric Loon source for vcad (no Python / STL intermediaries).
 
