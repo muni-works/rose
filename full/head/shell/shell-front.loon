@@ -1,6 +1,6 @@
-; full head, shell, front half: face, seats for speaker, eye plates and amplifier, shelf for the motor adapter, two lugs to the neck. DRAWING, do not make.
+; full head, shell, front half: face, seats for speaker, cameras and amplifier, shelf for the motor adapter, two lugs to the neck. DRAWING, do not make.
 ; PRINT: PETG or ASA, 0.4 nozzle.
-[use shape [shell-front skin-of bx side rod up lo hi cut union-all behind beside neck-column EYE_Y EYE_Z]]
+[use shape [shell-front eye skin-of bx side rod up lo hi cut union-all behind beside neck-column EYE_Y EYE_Z]]
 [use mid [MID]]
 [use lipout [LIPOUT]]
 [use lipin [LIPIN]]
@@ -22,8 +22,14 @@
 [let shelf [fn [s] [intersection mid [union [bx 53.0 [lo s 8.0 18.0] 89.0 100.0 [hi s 8.0 18.0] 91.7] [bx 76.0 [lo s 11.0 14.0] 82.0 100.0 [hi s 11.0 14.0] 90.0]]]]]
 ; ---- flat pad for the amplifier on the left wall, held with double-sided tape
 [let amp-pad [intersection mid [bx 35.0 56.7 61.0 54.0 90.0 78.0]]]
-; ---- two bosses for each eye plate, 1.7 holes for 2.0 x 6 plastic screws
-[let boss [fn [s z] [intersection mid [rod 3.2 [* s EYE_Y] [+ EYE_Z z] 76.2 95.0]]]]
-[let boss-hole [fn [s z] [rod 0.85 [* s EYE_Y] [+ EYE_Z z] 70.0 80.9]]]
-[root [cut #[[boss-hole 1.0 17.0] [boss-hole 1.0 -19.0] [boss-hole -1.0 17.0] [boss-hole -1.0 -19.0]]
-  [union-all #[shell-front lip hook [lug 1.0] [lug -1.0] speaker [shelf 1.0] [shelf -1.0] amp-pad [boss 1.0 17.0] [boss 1.0 -19.0] [boss -1.0 17.0] [boss -1.0 -19.0]]]] "print"]
+; ---- the cameras: CS-mount lens 28 wide in front, 31 long, board 38 x 38. The lens stands right behind the 22 mm eye and fills it. LENS: its front. BOARD: front of the board, to be measured on the real camera
+[let LENS 75.6] [let BOARD 32.9]
+; tube from the eye back to the lens, so nothing shows beside it, and 1.2 of room for the lens' edge in the wall
+[let tube [fn [s] [intersection mid [rod 12.8 [* s EYE_Y] EYE_Z [+ LENS 0.5] 95.0]]]]
+[let lens-room [fn [s] [rod 14.7 [* s EYE_Y] EYE_Z 60.0 [+ LENS 0.5]]]]
+; four posts each, 34 apart, for M2.5 x 8 that cut their own thread
+[let spots [flatten [map [fn [s] [flatten [map [fn [u] [map [fn [v] #[[+ [* s EYE_Y] u] [+ EYE_Z v]]] #[-17.0 17.0]]] #[-17.0 17.0]]]] #[1.0 -1.0]]]]
+[let posts [map [fn [q] [intersection mid [rod 3.6 [nth q 0] [nth q 1] BOARD 95.0]]] spots]]
+[let pilots [map [fn [q] [rod 1.05 [nth q 0] [nth q 1] 20.0 [+ BOARD 9.0]]] spots]]
+[root [cut [flatten #[pilots #[[eye 1.0] [eye -1.0] [lens-room 1.0] [lens-room -1.0]]]]
+  [union-all [flatten #[#[shell-front lip hook [lug 1.0] [lug -1.0] speaker [shelf 1.0] [shelf -1.0] amp-pad [tube 1.0] [tube -1.0]] posts]]]] "print"]
