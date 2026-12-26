@@ -6,7 +6,7 @@
 ;   tie   24 mm, 1 per arm, above the elbow motor, 24 further back. 4x M5 on each side for the elbow plates, 12 deep. It was a second 8 mm block with two screws per side: too weak at its front corner
 ; PIN       7075, turned, hard coated, 1 per arm. WHY TURNED: it's the round journal the arm turns on, sheet can't do that. Flange with 6x M4 on the rear side plate, journal 20 h8 in the bush.
 [use shared.robstride #[RS03_OUT_PTS RS03_PIN_PTS RS06_OUT_PTS RS06_PIN_PTS RS06_FRONT_PTS]]
-[use full.arm.lib [flat cyz hz hx hy]]
+[use full.arm.lib [flat slab cyz hz hx hy]]
 [let sp03 [fn [t] [difference [union [union [hz RS03_OUT_PTS 4.5 -1.0 20.0] [hz RS03_PIN_PTS 4.0 -1.0 20.0]] [cyz 8.0 -1.0 20.0]] [cyz 22.0 0.0 t]]]]
 [let sp06 [fn [t] [difference [union [union [hz RS06_OUT_PTS 4.5 -1.0 20.0] [hz RS06_PIN_PTS 4.0 -1.0 20.0]] [cyz 5.0 -1.0 20.0]] [cyz 18.0 0.0 t]]]]
 [pub let s5 [sp03 5.0]] [pub let s6 [sp03 6.0]] [pub let t5 [sp06 5.0]] [pub let t3 [sp06 3.0]] [pub let t6 [sp06 6.0]]
@@ -21,5 +21,7 @@
 [pub let block [difference [union [union [hz RS06_OUT_PTS 4.5 -1.0 10.0] [hz RS06_PIN_PTS 4.0 -1.0 10.0]] [union [hy tap 3.3 -40.0 -10.0] [hy tap 3.3 9.5 40.0]]] [flat #[#[-14.0 -22.0] #[14.0 -22.0] #[17.0 -19.0] #[17.0 16.5] #[14.0 19.5] #[-14.0 19.5] #[-17.0 16.5] #[-17.0 -19.0]] 0.0 8.0]]]
 ; tie: x, y as in the arm, z 0 = its lower face at -242
 [let tie-tap #[#[-34.5 6.25] #[-14.5 6.25] #[-34.5 17.5] #[-14.5 17.5]]]
-[pub let tie [difference [union [hy tie-tap 4.2 -40.0 -8.0] [hy tie-tap 4.2 5.5 40.0]] [flat #[#[-38.0 -22.0] #[-8.0 -22.0] #[-7.0 -21.0] #[-7.0 18.5] #[-8.0 19.5] #[-38.0 19.5] #[-41.0 16.5] #[-41.0 -19.0]] 0.0 24.0]]]
+; front lower corner beveled 1.6, there the round forearm cover turns past (radius 49.8 round J4). The back plate has the same bevel
+[let tie-bev [slab #[#[-14.5 0.0] #[-14.5 -1.0] #[-5.0 -1.0] #[-5.0 2.03]] -30.0 30.0]]
+[pub let tie [difference [union tie-bev [union [hy tie-tap 4.2 -40.0 -8.0] [hy tie-tap 4.2 5.5 40.0]]] [flat #[#[-38.0 -22.0] #[-8.0 -22.0] #[-7.0 -21.0] #[-7.0 18.5] #[-8.0 19.5] #[-38.0 19.5] #[-41.0 16.5] #[-41.0 -19.0]] 0.0 24.0]]]
 [root s5 "al7075"] [root [translate 50.0 0.0 0.0 s6] "al7075"] [root [translate 100.0 0.0 0.0 t5] "al7075"] [root [translate 140.0 0.0 0.0 t3] "al7075"] [root [translate 0.0 80.0 0.0 ring] "al7075"] [root [translate 80.0 80.0 0.0 pin] "al7075"] [root [translate 160.0 80.0 0.0 block] "al7075"] [root [translate 220.0 80.0 0.0 tie] "al7075"] [root [translate 180.0 0.0 0.0 t6] "al7075"]
