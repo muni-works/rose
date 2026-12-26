@@ -28,7 +28,7 @@
 [let thigh-head [pipe [union [intersection [translate X_H Y_H 0.0 [cz R_H [+ Z_TOP 8.0] 824.0]] [bx X_CUT 60.0 600.0 80.0 200.0 900.0]] [at-thigh [union [cz R_T Z_TOP 712.0] [cz [- R_TI 0.05] 660.0 [+ Z_TOP 1.0]]]]]
   [difference sweep]
   ; the front's top corners, round, inside the thigh's ball
-  [difference [difference [at-side [cz 48.0 0.0 60.0]] [bx 20.0 60.0 Z_S 70.0 200.0 840.0]]]
+  [difference [difference [at-side [union [cz 48.0 0.0 28.0] [translate 0.0 0.0 28.0 [cone 48.0 34.0 12.0]]]] [bx 20.0 60.0 Z_S 70.0 200.0 840.0]]]
   [union [at-side [union [cz 40.0 3.0 14.0] [cz 43.0 10.2 13.1]]]]
   [difference [at-side [cz 31.0 -1.0 13.0]]]
   [difference [at-side [cz 24.5 11.0 60.0]]]        ; reaching the 9x M5
