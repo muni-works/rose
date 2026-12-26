@@ -1,0 +1,91 @@
+; !! DO NOT MAKE: draft. Real motors and tube to be measured, screws, stops and cables not finished !!
+;
+; hip.loon -- rook full, hip metal, left side. Run with VCAD_LOON_PATH=<repo root>. mm. x forward, y left, z up from the floor, standing.
+;
+; PARTS  pelvis-tube   1x  stock tube 5 x 1/8 inch, 6061-T6, 128.6 long. Holds both forward/back motors
+;        ring          4x  6061, turned and drilled. Bearing seat and motor mount: 2 in the pelvis, 2 on the brackets. All the same
+;        hip-arm       1x left, 1x right (mirrored), milled 7075-T651
+;        bracket-tube  2x  the pelvis's tube, 51.1 long, its front turned to a slight cone
+;        bracket-hub   2x  6061, turned, one curved cut
+;        drive-sheet  30x  spring steel 0.2, laser cut, 5 per joint
+; BUY    61816-2RS, 80 x 100 x 10, at least 13.3 kN static: 6x
+; MOTORS RS04. Front against the ring, 10x M4 from the bearing's side, heads sunk
+; FITS   bearing: 100 in ring and arm, 80 on arm and hub, snug. To be set for the bearing that arrives
+[use shared.robstride [RS04_FRONT_PTS RS04_OUT_PTS RS04_PIN_PTS]]
+[let D2R 0.017453292519943295]
+[let Z_P 928.3]                           ; hip forward/back axis
+[let Y_H 130.0] [let Z_S 780.2]           ; turn axis; sideways axis
+[let Y_F 53.2]                            ; face of the forward/back motor
+[let Z_F 860.0]                           ; face of the turn motor, looking down
+[let X_F 20.1]                            ; face of the sideways motor, looking forward
+[let T_O 63.5] [let T_I 60.325]           ; tube
+[let fold-u [fn [v] [fold [nth v 0] [fn [a b] [union a b]] [slice v 1 [len v]]]]]
+[let bx [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let cz [fn [r z0 z1] [translate 0.0 0.0 z0 [cylinder-n r [- z1 z0] 128]]]]
+[let spots [fn [n r a0 step d z0 z1] [fold-u [map [fn [k] [translate [* r [cos [* D2R [+ a0 [* k step]]]]] [* r [sin [* D2R [+ a0 [* k step]]]]] z0 [cylinder-n [/ d 2.0] [- z1 z0] 32]]] [range 0 n]]]]]
+; a joint's own frame: z = 0 at the motor's face, z up = away from the motor. Put to its place:
+[let at-pitch [fn [o] [translate 0.0 Y_F Z_P [rotate -90.0 0.0 0.0 o]]]]       ; z -> +y, y -> -z
+[let at-turn [fn [o] [translate 0.0 Y_H Z_F [rotate 180.0 0.0 0.0 o]]]]        ; z -> -z
+[let at-side [fn [o] [translate X_F Y_H Z_S [rotate 0.0 90.0 0.0 o]]]]         ; z -> +x
+
+; ---- ring, own frame. The bearing goes in from the motor's side, a 1 mm lip holds it, the motor closes it
+[let ring [pipe [cz [- T_I 0.05] 0.0 11.0]
+  [difference [cz 50.0 -1.0 10.0]]
+  [difference [cz 46.0 -1.0 12.0]]
+  [difference [spots 10 53.0 18.0 36.0 4.5 -1.0 12.0]]
+  [difference [spots 10 53.0 18.0 36.0 7.5 5.0 12.0]]
+  [difference [fold-u [map [fn [k] [rotate 0.0 0.0 [* 36.0 k] [translate 52.0 0.0 5.5 [rotate 0.0 90.0 0.0 [cylinder-n 1.65 10.0 24]]]]] [range 0 10]]]]]]
+
+; ---- drive sheet, own frame, 0.2 thick: free between r 23 and 31
+[let drive-sheet [pipe [cz 42.0 2.0 2.2]
+  [difference [cz 7.0 1.0 3.0]]
+  [difference [spots 9 18.0 0.0 40.0 5.4 1.0 3.0]]
+  [difference [spots 12 35.5 15.0 30.0 3.3 1.0 3.0]]]]
+
+; ---- hub that sits in a bearing, own frame: z 3 to top, land of 1.5 against the inner ring
+[let hub-body [fn [top] [union [cz 40.0 3.0 top] [cz 43.0 10.2 top]]]]
+[let hub-cuts [fn [top] [union [cz 31.0 -1.0 [+ top 60.0]] [spots 12 35.5 15.0 30.0 2.5 2.0 11.0]]]]
+
+; ---- hip arm. A solid block between the plate at the pelvis and the wall round the turn motor carries it
+[let R_A 63.4]                           ; 2.9 to the outside at the lower ring
+[let turn-cz [fn [r z0 z1] [translate 0.0 Y_H 0.0 [cz r z0 z1]]]]
+[let turn-lo [fn [r z0 z1] [translate 0.0 Y_H z0 [cylinder-n r [- z1 z0] 72]]]]
+; seen from above: the wall's 75 degrees each way
+[let W_S [* 200.0 [sin [* D2R 75.0]]]] [let W_C [* 200.0 [cos [* D2R 75.0]]]]
+[let wall-angle
+  [extrude 0.0 0.0 90.0 [sketch 0.0 Y_H 840.0 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon #[0.0 0.0 [- 0.0 W_S] [- 0.0 W_C] 0.0 -300.0 W_S [- 0.0 W_C]]]]]]]
+[let wall [intersection wall-angle [turn-lo R_A 849.0 918.6]]]
+; block and plate, seen from the front: r 54 round the pitch axis, cut off at the roof's top; slope 14 x 14 onto the roof
+[let block [intersection [translate 0.0 64.8 Z_P [rotate -90.0 0.0 0.0 [cylinder-n 54.0 21.2 72]]]
+  [extrude 120.0 0.0 0.0 [sketch -60.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon #[64.0 860.0 86.0 860.0 86.0 918.6 84.0 918.6 70.0 932.6 70.0 990.0 64.0 990.0]]]]]]]
+[let arm-solid [fold-u #[wall block [turn-lo R_A 849.0 860.0] [at-pitch [hub-body 14.0]]]]]
+[let hip-arm [pipe arm-solid
+  [difference [turn-cz 61.0 860.0 913.4]]
+  [difference [intersection [bx -70.0 86.0 905.0 70.0 200.0 940.0] [turn-cz 61.0 900.0 945.0]]]
+  [difference [turn-cz 50.0 850.0 861.0]] [difference [turn-cz 46.0 840.0 852.0]]
+  [difference [at-pitch [cz 31.0 -1.0 22.0]]]
+  ; air to the pelvis: outside the bearing's ring nothing comes closer than y 68.6
+  [difference [difference [at-pitch [cz 66.0 -20.0 30.0]] [bx -80.0 40.0 840.0 80.0 68.6 990.0]]]
+  [difference [at-pitch [spots 12 35.5 15.0 30.0 2.5 2.0 11.0]]]
+  [difference [at-turn [spots 10 53.0 18.0 36.0 4.5 -1.0 12.0]]]
+  [difference [at-turn [spots 10 53.0 18.0 36.0 7.5 5.0 12.0]]]]]
+
+; ---- bracket: tube round the sideways motor, ring in front, hub on top
+[let bracket-tube [pipe [at-side [cz T_O -40.1 11.0]]
+  [difference [at-side [cz T_I -42.0 12.0]]]
+  [difference [intersection [bx 20.0 50.0 700.0 40.0 210.0 [+ Z_S 40.0]] [at-side [difference [translate 0.0 0.0 2.0 [cone T_O 61.7 9.0]] [cz 80.0 2.0 11.0]]]]]
+  [difference [intersection [bx -40.0 100.0 [+ Z_S 40.0] 23.0 160.0 870.0] [turn-cz 24.5 [+ Z_S 40.0] 870.0]]]]]  ; reaching the 9x M5
+[let bracket-hub [pipe [at-turn [union [cz 40.0 3.0 50.0] [cz 43.0 10.2 50.0]]]
+  [difference [at-turn [hub-cuts 14.0]]]
+  [difference [at-side [cz T_O -100.0 100.0]]]
+  [difference [bx -80.0 40.0 600.0 80.0 220.0 [+ Z_S 20.0]]]]]
+
+; ---- pelvis tube, open on top for the cables
+[let pelvis-tube [pipe [translate 0.0 -64.3 Z_P [rotate -90.0 0.0 0.0 [cz T_O 0.0 128.6]]]
+  [difference [translate 0.0 -65.3 Z_P [rotate -90.0 0.0 0.0 [cz T_I 0.0 130.6]]]]
+  [difference [bx -20.0 -18.0 Z_P 20.0 18.0 1010.0]]
+  [difference [fold-u [map [fn [y] [fold-u [map [fn [k] [translate 0.0 y Z_P [rotate 0.0 [* 36.0 k] 0.0 [rotate 0.0 90.0 0.0 [translate 0.0 0.0 55.0 [cylinder-n 2.25 12.0 24]]]]]] [range 0 10]]]] #[-58.7 58.7]]]]]]
+[material "al" 0.80 0.82 0.85 0.9 0.4] [material "al7" 0.93 0.52 0.16 0.9 0.4] [material "blue" 0.36 0.62 0.80 0.9 0.4]
+; in their places, for checks and pictures
+[let ring-side [at-side ring]] [let ring-pitch [at-pitch ring]]
+[let ring-pitch-r [mirror 0.0 0.0 0.0 0.0 1.0 0.0 ring-pitch]]
