@@ -7,7 +7,7 @@
 | Height | 1.82 m |
 | Weight with battery | goal 70 kg, the list adds up to 68, likely 63 to 74 |
 | Joints | 31: 6 per leg, 7 per arm, 3 waist, 2 neck |
-| Width | 53.5 cm at the shoulders, 57 with the arms hanging, 40 at the hips |
+| Width | 53.5 cm at the shoulders, 61 with the arms hanging, 40 at the hips |
 
 ![Front, three-quarter and side](look/look.jpg)
 
@@ -22,7 +22,7 @@ The outer shape is in [`look/`](look/): shapes, the check that every motor fits,
 | Hip, forward/back axis | 928 | Shin, knee to ankle | 387 |
 | Hip, turn and sideways axes cross | 780 | Between the legs' middles | 260 |
 | Knee | 447 | Hips, outside | 396 |
-| Ankle | 60 | Arms hanging, outside | 573 |
+| Ankle | 60 | Arms hanging, outside | 608 |
 
 ## Hip: the turn motor sits above the sideways motor
 Order from the pelvis down: forward/back, turn, sideways. The mini has forward/back, sideways, turn. That takes the turn motor out of the thigh, which gets 110 x 107 mm in the middle instead of 128 x 128.
@@ -43,7 +43,20 @@ With 24 other shoves 14 / 20 stayed up, and tipping reached 134 / 195 once. Not 
 
 **The forward/back motor runs at its rating (35 to 40 with good cooling).** Its heat has to go into the frame.
 
-**A bearing of our own carries the tipping,** because RobStride gives no limit. One per side, in the pelvis wall in front of the motor: slim crossed roller, 80 x 96 x 8 mm, full of rollers (IKO CRBS 808 V, 15.5 kN static). It takes 4.0 kN at the 146 spike and 8.3 kN at the 195 one, so 3.9 and 1.9 times margin. The motor drives through a thin disc that gives in tipping. Guess: 0.3 kg more per side. The two motors move 4 mm inward each, 3.6 mm stay between them.
+**A bearing of our own carries the tipping,** because RobStride gives no limit. One at each of the three hip joints: an ordinary ball bearing, 61816-2RS, 80 x 100 x 10 mm, sealed. Force and tipping together, at the simulation's hardest moments:
+
+| Joint | Tipping, N.m | Margin at 11.2 kN | at 13.3 kN | Tips by, degrees |
+|---|---:|---:|---:|---:|
+| Forward/back | 195 | 1.5 | **1.8** | 0.14 to 0.16 |
+| Turn | 170 | 2.2 | **2.6** | 0.14 to 0.16 |
+| Sideways | 203 | 1.8 | **2.1** | 0.15 to 0.16 |
+
+Sellers state 11.2 to 15 kN static for the same size, so buy one that says 13.3 or more. By calculation, with stiff rings and an estimated ball size.
+
+**The motor drives through five spring steel sheets,** 0.2 mm each, held inside at radius 23 and outside at 31. They bend with the tipping, 120 to 135 MPa typical and 186 at most, and carry the full 120 N.m with 36 MPa. 3 N.m of tipping still reach the motor. **Sideways push isn't kept from it:** 1.1 to 4.7 kN, depending on how stiff the motor's own bearing is. Nobody has stated that.
+
+![Hip metal, first drawing](look/hip.jpg)
+Left hip, first study, not for making. The two forward/back motors sit in one 2.5 mm tube with a bearing plate at each end, 2 mm apart. Their heat goes into tube and plates, not calculated yet.
 
 ## Knee: two RS04 on one axis
 **Decided: (b).** 

@@ -15,7 +15,7 @@ pub fn list() -> Vec<M> {
     let c = |n, c, ax, r, l, col| M { n, c, ax, k: K::Cyl(r, l), col };
     let (j1, face) = (28.3, 77.3 + 28.3); // half an RS03; its middle to the shoulder's middle
     vec![
-        c("hip forward/back RS04 (moved)", [0., 27.9, PITCH_Z], y, 60., 52.2, O), c("hip sideways RS04", [-6., 130., HIP[2]], x, 60., 52.2, O), c("hip turn RS04 (moved)", [0., 130., 886.1], z, 60., 52.2, O),
+        c("hip forward/back RS04 (moved)", [0., 27.1, PITCH_Z], y, 60., 52.2, O), c("hip sideways RS04", [-6., 130., HIP[2]], x, 60., 52.2, O), c("hip turn RS04 (moved)", [0., 130., 886.1], z, 60., 52.2, O),
         c("knee RS04 outer", [0., 156.1, KNEE_Z], y, 60., 52.2, O), c("knee RS04 inner", [0., 103.9, KNEE_Z], y, 60., 52.2, O),
         c("ankle RS06 upper (moved)", [-3., 130., 336.], y, 44., 50.5, G), c("ankle RS06 lower (moved)", [-3., 130., 246.], y, 44., 50.5, G),
         c("waist turn RS03", [0., 0., 1021.], z, 53.6, 56.6, Y), c("waist lean RS04 (moved)", [-28., 31., 1196.], y, 60., 52.2, O),

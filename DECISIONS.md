@@ -10,12 +10,16 @@
 
 | Date | Decision | Who | Why |
 |---|---|---|---|
+| 2026-12-26 | **rook full's hip: one ordinary ball bearing at each of the three joints,** 61816-2RS, 80 x 100 x 10 mm, a brand that states at least 13.3 kN static. No crossed rollers, no fork | coordinator, after Cam found crossed rollers too expensive | about $17 to 25 each. [Loads](full/SIZE.md) |
+| 2026-12-26 | **rook full's hip motors drive through five thin spring steel sheets,** 0.2 mm each, the same kit at all three joints | coordinator | the motor turns the leg but doesn't get tipped |
+| 2026-12-26 | **rook full's hip arm is milled from 7075.** The rest of the frame stays sheet where that holds | coordinator | ordinary aluminum is too weak there |
+| 2026-12-26 | **rook full's arms hang 7 degrees outward,** not 5 | coordinator | more room to the hips |
 | 2026-12-26 | **The robot is named rook** (rook mini, rook full). Was rose. The repo is now `muni-works/rook`, old links forward. "rose" in these files now means only the agent of that name | Cam | the name should sound more like a robot |
 | 2026-12-26 | **rook full: 1.82 m and about 70 kg with battery.** The mini's look, enlarged. Replaces the older 1.70 m | Cam | [`full/SIZE.md`](full/SIZE.md) |
 | 2026-12-26 | **rook full: legs 48 mm longer, shoulders 40 mm further in on each side.** 53.5 cm at the shoulders. Height stays 1.82 m | Cam | closer to a person, the neck looked too long. [Picture](full/look/look.jpg) |
 | 2026-12-26 | ~~**rook full: width A, but sleek.** 61.5 cm at the shoulders, 65 with the arms hanging~~ Still sleek, but narrower, see above | Cam | |
 | 2026-12-26 | **rook full's hip: the turn motor moves up, above the sideways motor,** and the hips flow into the thigh | Cam | slimmer thigh, same motor loads in the simulation |
-| 2026-12-26 | **rook full's hip gets a bearing of its own,** one per side at the forward/back motor: crossed roller 80 x 96 x 8 mm | Cam | RobStride gives no limit for tipping |
+| 2026-12-26 | ~~**rook full's hip gets a bearing of its own,** one per side at the forward/back motor: crossed roller 80 x 96 x 8 mm~~ An ordinary ball bearing, see above | Cam | about $400 each |
 | 2026-12-26 | **rook full's knee: two RS04 on one axis,** no rods, no belt | Cam | one is too weak for a one-leg squat |
 | 2026-12-26 | **rook full gets hands with five fingers, each moving by itself.** Drawn as a project of its own, the arm ends at the lock. The larger gripper in `full/hand/` stays as it is | Cam | |
 | 2026-12-26 | **rook full's waist also leans, forward and sideways.** 31 joints: 6 per leg, 7 per arm, 3 waist, 2 neck | Cam | |
