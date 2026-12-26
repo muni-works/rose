@@ -12,6 +12,8 @@ ln -sfn "$KICAD_LIB"/footprints/*.pretty "$nerv/nerv.pretty" "$here/nerv-pro.pre
 ln -sfn "$KICAD_LIB"/symbols/*.kicad_sym "$nerv/lib/nerv.kicad_sym" "$OUT/sym/"
 export VCAD_KICAD_SYMBOLS=$OUT/sym VCAD_KICAD_FOOTPRINTS=$OUT/fp
 for f in nerv-pro.vcad nerv-pro.kicad_pcb sch/nerv-pro.kicad_sch; do "$VCAD" export nerv-pro.loon "$OUT/$f" --no-cache | tail -n 1; done
+# part numbers go from the silk to Fab
+sed -i '/(property "Reference"/,/^\t\t)/s/"\([FB]\)\.SilkS"/"\1.Fab"/' "$OUT/nerv-pro.kicad_pcb"
 
 echo "== diodes and polarised parts"
 node "$shared/polarity-check/polarity.ts" "$OUT/nerv-pro.vcad" > "$OUT/polarity.txt" 2>&1 || true   # it also fails for parts it can't judge
@@ -21,6 +23,8 @@ node "$shared/net-check/nets.ts" "$OUT/nerv-pro.vcad" "$OUT/nerv-pro.kicad_pcb" 
 echo "== every pad is the one of its footprint"
 node "$shared/pad-check/pads.ts" "$OUT/nerv-pro.kicad_pcb" --footprints "$nerv" --footprints "$here" --footprints "$KICAD_LIB/footprints" --loon "$OUT/nerv-pro.vcad" > "$OUT/pads.txt" || true   # two footprints it can't judge
 grep "^Findings: 0 wrong" "$OUT/pads.txt"
+echo "== white print: every plug named, readable, no part numbers"
+node "$nerv/silk.ts" "$OUT/nerv-pro.kicad_pcb" nerv-pro.silk.json
 echo "== voltages (list, not a pass: rows after a dead chip are the same kinds as on nerv)"
 node "$shared/voltage-check/voltage.ts" "$OUT/nerv-pro.vcad" --volts nerv-pro.volts.json > "$OUT/volts.txt" || true
 grep '^[0-9]* parts\. Over:' "$OUT/volts.txt"

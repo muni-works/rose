@@ -1,0 +1,34 @@
+{
+ "by": "paseo agent cf5bc70c",
+ "wide": 1,
+ "nets": ["VIN_RAW","VIN_F","VIN","VIN_S","VBUS48","P1_SH","P1_SRC","P1_OUT","P2_SH","P2_SRC","P2_OUT","P3_SH","P3_SRC","P3_OUT","P4_SH","P4_SRC","P4_OUT","P5_SH","P5_SRC","P5_OUT","BRK_F","BRK_D","BRK2_F","BRK2_D","VIN_BK","PC48","CHG_OUT","CHG_SW","HD_SW","HEAD_16V8"],
+ "partly": [
+  {"net":"GND","parts":["J11","J1","D31","D61","J12","D32","D62","J13","D33","J14","D34","J15","D35","Q8","Q18","C101","C103","C104","C110","C98","C100"],"why":"Plugs, clamps, brake transistors and the capacitors of the power stages. Chips and small parts carry little current to ground."}
+ ],
+ "thin": [
+  {"net":"VIN_F","pads":["D45.2","U1.4"],"why":"Gate clamp and sense pin of the ideal diode"},
+  {"net":"VIN","pads":["R1.2","R91.1","U1.6","R11.1","R106.1"],"why":"Supply and sense pins of U1, voltage dividers, 100 ohm to the breaker chip's sense pin"},
+  {"net":"VIN_S","pads":["R10.1"],"why":"Pre-charge resistor of the bus, 120 ohm, only for a moment"},
+  {"net":"VIN_BK","pads":["R20.1","U5.2"],"why":"The 5 V supply, behind its 0.5 A fuse"},
+  {"net":"VBUS48","pads":["C5.2","U2.13","R311.1","R411.1","R511.1","R611.1","R711.1","R94.1","R95.1","R14.1","R194.1","R195.1"],"why":"Chip supply pins behind 100 ohm, boost capacitor, voltage dividers"},
+  {"net":"VBUS48","pads":["Q4.1","Q4.2","Q4.3"],"why":"Pre-charge transistor of the bus, 0.4 A, only for a moment"},
+  {"net":"P1_SRC","pads":["Q51.2","Q61.2"],"why":"The second pair of transistors: its current goes straight from one to the other on wide copper. This 0.5 mm joint only holds both pairs' middles at the same voltage"},
+  {"net":"P2_SRC","pads":["Q52.2","Q62.2"],"why":"As P1_SRC; 0.4 mm joint"},
+  {"net":"P1_SRC","pads":["C302.2","U11.13"],"why":"Boost capacitor and source pin of the port's chip"},
+  {"net":"P2_SRC","pads":["C402.2","U12.13"],"why":"As P1_SRC"},
+  {"net":"P3_SRC","pads":["C502.2","U13.13"],"why":"As P1_SRC"},
+  {"net":"P4_SRC","pads":["C602.2","U14.13"],"why":"As P1_SRC"},
+  {"net":"P5_SRC","pads":["C702.2","U15.13"],"why":"As P1_SRC"},
+  {"net":"P1_OUT","pads":["R330.1"],"why":"Voltage divider"},
+  {"net":"P2_OUT","pads":["R430.1"],"why":"Voltage divider"},
+  {"net":"P3_OUT","pads":["R530.1"],"why":"Voltage divider"},
+  {"net":"P4_OUT","pads":["R630.1"],"why":"Voltage divider"},
+  {"net":"P5_OUT","pads":["R730.1"],"why":"Voltage divider"},
+  {"net":"BRK_D","pads":["R101.1"],"why":"Voltage divider, 499 kohm"},
+  {"net":"BRK2_D","pads":["R201.1"],"why":"Voltage divider, 499 kohm"},
+  {"net":"PC48","pads":["R205.1"],"why":"Voltage divider that switches the head supply on"},
+  {"net":"CHG_OUT","pads":["R191.1"],"why":"Voltage divider"},
+  {"net":"HD_SW","pads":["C102.2"],"why":"Boost capacitor, 2.2 nF"},
+  {"net":"HEAD_16V8","pads":["C105.2","R208.1"],"why":"Ripple capacitor, 4.7 nF, and voltage divider"}
+ ]
+}

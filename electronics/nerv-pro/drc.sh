@@ -1,6 +1,8 @@
 #!/bin/bash
 # nerv pro: KiCad 10.0.9's DRC of the board with our own rules, areas refilled, on scratch copies. Same as nerv/drc.sh.
 # First it proves the rules count: the high-voltage class is set to 5 mm, and KiCad has to complain about it.
+# Then what KiCad doesn't look at, on the filled board: the parts' own metal against foreign copper, the number of vias side by side
+# on every high-current path, and pads of power nets that only a thin track connects.
 #   drc.sh nerv-pro.kicad_pcb OUT
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -24,3 +26,6 @@ if((proof["error clearance"]??0)<50){console.log("FAILED: the rules do not count
 console.log("real:",count(real.violations),"unconnected:",real.unconnected_items.length)
 const errors=real.violations.filter(v=>v.severity==="error").length+real.unconnected_items.length
 process.exit(errors?1:0)' "$out"
+node ../../shared/metal-check/metal.ts "$out/real/nerv-pro.kicad_pcb" nerv-pro.metal.json --parts nerv-pro.parts.json --volts nerv-pro.volts.json --filled
+node ../../shared/via-check/vias.ts "$out/real/nerv-pro.kicad_pcb" nerv-pro.current.json
+node ../../shared/thin-check/thin.ts "$out/real/nerv-pro.kicad_pcb" nerv-pro.thin.json

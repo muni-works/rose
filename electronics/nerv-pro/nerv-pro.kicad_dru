@@ -16,6 +16,75 @@
   (layer outer)
   (condition "A.Type == 'Zone' && B.Type == 'Pad' && A.NetName != B.NetName && B.Pad_Number == '1' && (B.memberOfFootprint('Q1') || B.memberOfFootprint('Q72') || B.memberOfFootprint('Q2') || B.memberOfFootprint('Q3') || B.memberOfFootprint('Q71') || B.memberOfFootprint('Q11') || B.memberOfFootprint('Q12') || B.memberOfFootprint('Q13') || B.memberOfFootprint('Q14') || B.memberOfFootprint('Q15') || B.memberOfFootprint('Q21') || B.memberOfFootprint('Q22') || B.memberOfFootprint('Q23') || B.memberOfFootprint('Q24') || B.memberOfFootprint('Q25') || B.memberOfFootprint('Q51') || B.memberOfFootprint('Q52') || B.memberOfFootprint('Q61') || B.memberOfFootprint('Q62'))")
   (constraint clearance (min 0.57mm)))
+# Metal that reaches past its own pad: areas stay 0.3 mm from the metal, with the part 0.15 mm out of place
+(rule "areas beside metal, 0.38 mm"
+  (layer outer)
+  (condition "A.Type == 'Zone' && B.Type == 'Pad' && A.NetName != B.NetName && (B.memberOfFootprint('R17') || B.memberOfFootprint('R18') || B.memberOfFootprint('R19') || B.memberOfFootprint('R90') || B.memberOfFootprint('R94') || B.memberOfFootprint('R105') || B.memberOfFootprint('R170') || B.memberOfFootprint('R194') || B.memberOfFootprint('R208'))")
+  (constraint clearance (min 0.38mm)))
+(rule "areas beside metal, 0.40 mm"
+  (layer outer)
+  (condition "A.Type == 'Zone' && B.Type == 'Pad' && A.NetName != B.NetName && (B.memberOfFootprint('C11') || B.memberOfFootprint('C89') || B.memberOfFootprint('C90'))")
+  (constraint clearance (min 0.40mm)))
+(rule "areas beside metal, 0.42 mm"
+  (layer outer)
+  (condition "A.Type == 'Zone' && B.Type == 'Pad' && A.NetName != B.NetName && (B.memberOfFootprint('R84'))")
+  (constraint clearance (min 0.42mm)))
+(rule "areas beside metal, 0.48 mm"
+  (layer outer)
+  (condition "A.Type == 'Zone' && B.Type == 'Pad' && A.NetName != B.NetName && (B.memberOfFootprint('R96') || B.memberOfFootprint('R196'))")
+  (constraint clearance (min 0.48mm)))
+(rule "areas beside metal, 0.50 mm"
+  (layer outer)
+  (condition "A.Type == 'Zone' && B.Type == 'Pad' && A.NetName != B.NetName && (B.memberOfFootprint('C14') || B.memberOfFootprint('C15') || B.memberOfFootprint('C17') || B.memberOfFootprint('C18') || B.memberOfFootprint('C24') || B.memberOfFootprint('C66') || B.memberOfFootprint('L2'))")
+  (constraint clearance (min 0.50mm)))
+(rule "areas beside metal, 0.52 mm"
+  (layer outer)
+  (condition "A.Type == 'Zone' && B.Type == 'Pad' && A.NetName != B.NetName && (B.memberOfFootprint('C39') || B.memberOfFootprint('C57') || B.memberOfFootprint('C105') || B.memberOfFootprint('FB2'))")
+  (constraint clearance (min 0.52mm)))
+(rule "areas beside metal, 0.56 mm"
+  (layer outer)
+  (condition "A.Type == 'Zone' && B.Type == 'Pad' && A.NetName != B.NetName && (B.memberOfFootprint('C3') || B.memberOfFootprint('C300') || B.memberOfFootprint('C700') || B.memberOfFootprint('C400') || B.memberOfFootprint('C500') || B.memberOfFootprint('C600'))")
+  (constraint clearance (min 0.56mm)))
+(rule "areas beside metal, 0.66 mm"
+  (layer outer)
+  (condition "A.Type == 'Zone' && B.Type == 'Pad' && A.NetName != B.NetName && (B.memberOfFootprint('D48'))")
+  (constraint clearance (min 0.66mm)))
+(rule "areas beside metal, 0.70 mm"
+  (layer outer)
+  (condition "A.Type == 'Zone' && B.Type == 'Pad' && A.NetName != B.NetName && (B.memberOfFootprint('R10') || B.memberOfFootprint('R93') || B.memberOfFootprint('R193'))")
+  (constraint clearance (min 0.70mm)))
+(rule "areas beside metal, 0.72 mm"
+  (layer outer)
+  (condition "A.Type == 'Zone' && B.Type == 'Pad' && A.NetName != B.NetName && (B.memberOfFootprint('F2') || B.memberOfFootprint('F3') || B.memberOfFootprint('F4') || B.memberOfFootprint('F5'))")
+  (constraint clearance (min 0.72mm)))
+(rule "areas beside metal, 0.74 mm"
+  (layer outer)
+  (condition "A.Type == 'Zone' && B.Type == 'Pad' && A.NetName != B.NetName && (B.memberOfFootprint('D42'))")
+  (constraint clearance (min 0.74mm)))
+(rule "areas beside metal, 0.76 mm"
+  (layer outer)
+  (condition "A.Type == 'Zone' && B.Type == 'Pad' && A.NetName != B.NetName && (B.memberOfFootprint('L1'))")
+  (constraint clearance (min 0.76mm)))
+(rule "areas beside metal, 0.86 mm"
+  (layer outer)
+  (condition "A.Type == 'Zone' && B.Type == 'Pad' && A.NetName != B.NetName && (B.memberOfFootprint('C1') || B.memberOfFootprint('C8') || B.memberOfFootprint('C9') || B.memberOfFootprint('C12') || B.memberOfFootprint('C50') || B.memberOfFootprint('C51') || B.memberOfFootprint('C52') || B.memberOfFootprint('C53') || B.memberOfFootprint('C58') || B.memberOfFootprint('C59') || B.memberOfFootprint('C60') || B.memberOfFootprint('C61') || B.memberOfFootprint('C62') || B.memberOfFootprint('C63') || B.memberOfFootprint('C95') || B.memberOfFootprint('C96') || B.memberOfFootprint('C98') || B.memberOfFootprint('C100') || B.memberOfFootprint('C101') || B.memberOfFootprint('C303') || B.memberOfFootprint('C403') || B.memberOfFootprint('C503') || B.memberOfFootprint('C603') || B.memberOfFootprint('Q4') || B.memberOfFootprint('Q8') || B.memberOfFootprint('Q18') || B.memberOfFootprint('Q41') || B.memberOfFootprint('Q42') || B.memberOfFootprint('Q43') || B.memberOfFootprint('Q44') || B.memberOfFootprint('Q45'))")
+  (constraint clearance (min 0.86mm)))
+(rule "areas beside metal, 0.90 mm"
+  (layer outer)
+  (condition "A.Type == 'Zone' && B.Type == 'Pad' && A.NetName != B.NetName && (B.memberOfFootprint('Q1') || B.memberOfFootprint('Q2') || B.memberOfFootprint('Q3') || B.memberOfFootprint('Q11') || B.memberOfFootprint('Q12') || B.memberOfFootprint('Q13') || B.memberOfFootprint('Q14') || B.memberOfFootprint('Q15') || B.memberOfFootprint('Q21') || B.memberOfFootprint('Q22') || B.memberOfFootprint('Q23') || B.memberOfFootprint('Q24') || B.memberOfFootprint('Q25') || B.memberOfFootprint('Q51') || B.memberOfFootprint('Q52') || B.memberOfFootprint('Q61') || B.memberOfFootprint('Q62') || B.memberOfFootprint('Q71') || B.memberOfFootprint('Q72'))")
+  (constraint clearance (min 0.90mm)))
+(rule "areas beside metal, 0.96 mm"
+  (layer outer)
+  (condition "A.Type == 'Zone' && B.Type == 'Pad' && A.NetName != B.NetName && (B.memberOfFootprint('C103') || B.memberOfFootprint('C104') || B.memberOfFootprint('C110'))")
+  (constraint clearance (min 0.96mm)))
+(rule "areas beside metal, 1.10 mm"
+  (layer outer)
+  (condition "A.Type == 'Zone' && B.Type == 'Pad' && A.NetName != B.NetName && (B.memberOfFootprint('RS1') || B.memberOfFootprint('RS2') || B.memberOfFootprint('RS11') || B.memberOfFootprint('RS12') || B.memberOfFootprint('RS13') || B.memberOfFootprint('RS14') || B.memberOfFootprint('RS15'))")
+  (constraint clearance (min 1.10mm)))
+(rule "areas beside metal, 1.12 mm"
+  (layer outer)
+  (condition "A.Type == 'Zone' && B.Type == 'Pad' && A.NetName != B.NetName && (B.memberOfFootprint('L3') || B.memberOfFootprint('L4'))")
+  (constraint clearance (min 1.12mm)))
 (rule "HV inner layers"
   (layer inner)
   (condition "(A.NetClass == 'HV' || A.NetClass == 'HVS' || B.NetClass == 'HV' || B.NetClass == 'HVS')")
@@ -83,4 +152,17 @@
   (constraint min_resolved_spokes 1))
 (rule "ground pad C706.2"
   (condition "A.memberOfFootprint('C706') && A.Pad_Number == '2'")
+  (constraint min_resolved_spokes 1))
+# These four ground pads have their own track to a ground via; the sliver of ground area beside each touches with one spoke
+(rule "U34 pad 4 has its own track"
+  (condition "A.memberOfFootprint('U34') && A.Pad_Number == '4'")
+  (constraint min_resolved_spokes 1))
+(rule "U26 pad 3 has its own track"
+  (condition "A.memberOfFootprint('U26') && A.Pad_Number == '3'")
+  (constraint min_resolved_spokes 1))
+(rule "R502 pad 2 has its own track"
+  (condition "A.memberOfFootprint('R502') && A.Pad_Number == '2'")
+  (constraint min_resolved_spokes 1))
+(rule "C700 pad 2 has its own track"
+  (condition "A.memberOfFootprint('C700') && A.Pad_Number == '2'")
   (constraint min_resolved_spokes 1))
