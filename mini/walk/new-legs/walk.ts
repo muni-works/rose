@@ -70,11 +70,12 @@ const ik = (s: number, p: V3, R: M3, q0: number[]) => { let q = [...q0]
   return q }
 const yawOf = (R: M3) => Math.atan2(R[3], R[0])
 export const run = (o: Opt) => {
-  const g_ = { bob: 0, ...GAIN, ...o.g }
+  // B: a second set of settings with quicker steps. The walk changes to it for `keep` seconds when the weight's speed changes in a way the steps don't explain (a shove)
+  let g_: any = { bob: 0, ...GAIN, ...o.g }; const oB = (o as any).B, gA = g_, gB: any = oB && { bob: 0, ...GAIN, ...oB }
   const m = mj.MjModel.from_xml_string(o.body ? o.body(xml(o)) : xml(o)), d = new mj.MjData(m), id = (t: any, n: string) => mj.mj_name2id(m, t.value ?? t, n), Jt = mj.mjtObj.mjOBJ_JOINT, Bt = mj.mjtObj.mjOBJ_BODY, Gt = mj.mjtObj.mjOBJ_GEOM
   const S = [1, -1], N = ['l', 'r'], qa = N.map(n => JN.map(j => m.jnt_qposadr[id(Jt, n + j)])), va = N.map(n => JN.map(j => m.jnt_dofadr[id(Jt, n + j)])), wq = m.jnt_qposadr[id(Jt, 'waist')], wv = m.jnt_dofadr[id(Jt, 'waist')]
   const torso = id(Bt, 'torso'), feet = N.map(n => id(Gt, n + 'foot')), bodyGeoms = ['pel', 'chest'].map(n => id(Gt, n)), mass = m.body_subtreemass[0], dt = .001, Tc = o.ctrl ?? .01, nc = Math.round(Tc / dt), delay = Math.round((o.delay ?? .01) / dt), R = rng((o.seed ?? 1) + 77), nz = o.noise ?? 1
-  const Ts = o.step ?? .4, W = o.width ?? .15, h0 = o.h ?? .545, T = o.T ?? 12, mode = o.mode ?? 'walk'
+  let Ts = o.step ?? .4, W = o.width ?? .15, h0 = o.h ?? .545, hot = -9, inB = false, errN = 0, nHot = 0; const hA = h0, T = o.T ?? 12, mode = o.mode ?? 'walk'
   // start: standing, knees bent, on a slope already leaning into it
   const q0 = S.map(s => ik(s, [o.slope ? .5 * Math.tan(o.slope * D) : 0, s * GEO.yy, -(h0 - SOLE)], [1, 0, 0, 0, 1, 0, 0, 0, 1], NEW ? [-.4, 0, 0, .8, -.4, 0] : [0, -.4, 0, .8, -.4, 0])); q0.forEach((q, k) => q.forEach((v, i) => { d.qpos[qa[k][i]] = v })); d.qpos[2] = h0 + (o.drop ?? 0) + .078 * Math.abs(Math.sin((o.roll ?? 0) * D)); if (o.roll) { d.qpos[3] = Math.cos(o.roll * D / 2); d.qpos[4] = Math.sin(o.roll * D / 2) } mj.mj_forward(m, d)
   const PL = (o.play ?? 0) * D, was = [0, 1].map(() => Array(6).fill(1)) // which way each gear is pressed
@@ -100,10 +101,10 @@ export const run = (o: Opt) => {
   let Tl = .95 * Ts // how long steps really take, learned while walking
   // gait
   let st = 0, t0 = mode === 'walk' || mode === 'one' ? 1.2 : 1e9, phase: 'stand' | 'step' = 'stand', lift: V3 = [0, 0, 0], goal: V3 = [0, 0, 0], anchor: V3[] = [], steps = 0, yawRef = 0, swq = [...q0[1]], lateDrop = 0, prevGoal: V3 | null = null, lastTd = 0
-  const rec: { P: number, leg: number[], tq: number[], waist: number, regen: number }[] = [], peak = Array(6).fill(0), sq = Array(6).fill(0), maxW = Array(6).fill(0); const tqAll: Float32Array[] = Array.from({ length: 6 }, () => new Float32Array(2 * Math.ceil(T / dt) + 4)), wAll = Array.from({ length: 6 }, () => new Float32Array(2 * Math.ceil(T / dt) + 4)); let qmax = 0; let waistPk = 0, waistSq = 0, fall: number | null = null, n = 0, tiltMax = 0, stumble = 0, satT = 0, minStep = 9, tr2: string[] = [], capHit = 0, scale = 1; const old: { q: number[][], w: number[][] }[] = []; const film: number[][] = []
+  const rec: { P: number, leg: number[], tq: number[], waist: number, regen: number }[] = [], peak = Array(6).fill(0), sq = Array(6).fill(0), maxW = Array(6).fill(0); const tqAll: Float32Array[] = Array.from({ length: 6 }, () => new Float32Array(2 * Math.ceil(T / dt) + 4)), wAll = Array.from({ length: 6 }, () => new Float32Array(2 * Math.ceil(T / dt) + 4)); let qmax = 0; let waistPk = 0, waistSq = 0, fall: number | null = null, n = 0, tiltMax = 0, stumble = 0, satT = 0, minStep = 9, tr2: string[] = [], capHit = 0, scale = 1; const old: { q: number[][], w: number[][] }[] = []; const film: number[][] = [], ph = new Float32Array(2 * Math.ceil(T / dt) + 4), px = new Float32Array(Math.ceil(T / dt) + 4), kq = new Float32Array(2 * Math.ceil(T / dt) + 4)
   const watts = (u: number[], ws: number[]) => u.reduce((sum, t, j) => { const w = ws[j], pm = t * w; let heat = j < 4 ? MOT.RS06.k * t ** 2 : 0; if (j > 3) { const a = t / LIM[j] * 14; heat = 2 * MOT.RS00.k * a * a } return sum + (pm > 0 ? pm / ETA : pm * ETA) + heat }, 0)
   const LM = LIM.map((l, j) => Math.min(l * (o.vary ? .9 : 1), j < 4 ? (o.lim ?? 99) * (j === 3 ? K2 : 1) : 99)), flip = [0, 1].map(() => Array(6).fill(0))
-  const pushes = (o.push ?? []).map(p => ({ ...p })), cmd = { x: 0, y: 0, w: 0 }
+  const pushes = (o.push ?? []).map(p => ({ ...p })), cmd = { x: 0, y: 0, w: 0 }; let pv: V3 | null = null, zl: V3 = [0, 0, 0], rs: V3 = [0, 0, 0], trim = 0, tp: V3 = [0, 0, 0], tt = 0
   for (let k = 0; k * dt < T; k++) { const t = k * dt
     const cn: V3 = [d.subtree_com[0], d.subtree_com[1], d.subtree_com[2]]; if (lastc) { const a = .08; cvf = cvf.map((v, i) => v + a * ((cn[i] - lastc![i]) / dt - v)) as V3 } lastc = cn
     hist.push(o.est ? guess(sense()) : sense()); if (hist.length > delay + 1) hist.shift()
@@ -111,8 +112,12 @@ export const run = (o: Opt) => {
     if (k % nc === 0) { const x = hist[0], up = (delay * dt + Tc / 2) * g_.up, om = Math.sqrt(G / Math.max(.3, x.c[2] - Math.min(d0[0], d0[1]))), c = add(x.c, mul(x.cv, up)), sl = Math.tan((o.slope ?? 0) * D) * (x.c[2] - Math.min(d0[0], d0[1])), xi: V3 = [c[0] + sl + x.cv[0] / om, c[1] + x.cv[1] / om, 0], pp = add(x.p, mul(x.v, up)), yaw = yawOf(x.R)
       const Rp = mm([1, -x.w[2] * up, x.w[1] * up, x.w[2] * up, 1, -x.w[0] * up, -x.w[1] * up, x.w[0] * up, 1], x.R)
       const F = S.map((s, i) => fk(s, x.q[i])), ank = F.map(f => add(x.p, mv(x.R, f.p))), cy = Math.cos(yawRef), sy = Math.sin(yawRef), H = (v: V3): V3 => [cy * v[0] - sy * v[1], sy * v[0] + cy * v[1], v[2]], Hi = (v: V3): V3 => [cy * v[0] + sy * v[1], -sy * v[0] + cy * v[1], v[2]]
-      const ramp = (a: number, b: number, r: number) => a + clip(b - a, r); if (phase === 'step') { cmd.x = ramp(cmd.x, o.vx ?? 0, .4 * Tc); cmd.y = ramp(cmd.y, o.vy ?? 0, .3 * Tc); cmd.w = ramp(cmd.w, o.wz ?? 0, .6 * Tc); yawRef += cmd.w * Tc }
+      const ramp = (a: number, b: number, r: number) => a + clip(b - a, r); if (phase === 'step') { cmd.x = inB ? ramp(cmd.x, oB.vx ?? .35, 2 * Tc) : ramp(cmd.x, (o.vx ?? 0) + trim, .4 * Tc); cmd.y = ramp(cmd.y, o.vy ?? 0, .3 * Tc); cmd.w = ramp(cmd.w, o.wz ?? 0, .6 * Tc); yawRef += cmd.w * Tc }
       d0 = ank.map(a => a[2] - SOLE)
+      { const dv: V3 = pv ? [x.cv[0] - pv[0] - om * om * (x.c[0] - zl[0]) * Tc, x.cv[1] - pv[1] - om * om * (x.c[1] - zl[1]) * Tc, 0] : [0, 0, 0]; pv = x.cv; const k9 = 1 - Tc / .08; rs = [rs[0] * k9 + dv[0], rs[1] * k9 + dv[1], 0]; const el = t - t0 < .1, yy = rs[1] * (st === 0 ? 1 : -1); errN = phase === 'step' && steps > 0 ? Math.max(((el ? -.114 : -.012) - rs[0]) / (el ? .21 : .125), Math.abs(yy - (el ? -.04 : .011)) / (el ? .1 : .085)) : 0 }
+      if (oB) { if (phase === 'step' && steps > 1 && errN > (oB.th ?? 1)) hot = t
+        const want = t - hot < (oB.keep ?? 1.5); if (want !== inB) { inB = want; nHot += +want; const T2 = want ? oB.step : o.step!; t0 = t - (t - t0) * T2 / Ts; Tl *= T2 / Ts; Ts = T2; W = want ? oB.width : o.width!; g_ = want ? gB : gA; prevGoal = null }
+        h0 += clip((inB ? oB.h : hA) - h0, .08 * Tc) }
       let leanNow = 0; let share = [.5, .5], zmp: V3[], hz = h0
       const ground = Math.min(...ank.map(a => a[2])) - SOLE
       if (phase === 'stand' && t >= t0) { // shift the weight over the left foot, then lift the right one
@@ -128,25 +133,25 @@ export const run = (o: Opt) => {
         const foot0 = add(ank[st], H([g_.mid, 0, 0])), nom: V3 = [L / (E - 1) * Math.exp(om * tau), -s * by0 * Math.exp(om * tau) + sway / (E - 1) * Math.exp(om * tau), 0], er = mode === 'one' ? Hi(sub(xi, foot0)) : sub(Hi(sub(xi, foot0)), nom), kz = mode === 'one' ? 2.2 : g_.kz
         const want = add(foot0, H([kz * er[0], kz * er[1], 0])), z = inFoot(st, want)
         const dbl = steps > 0 ? clip(tau / g_.dbl, 0, 1) : 1; stance = dbl < 1 ? [0, 1] : [st]; share = st === 0 ? [dbl, 1 - dbl] : [1 - dbl, dbl]; zmp = [z, z]; zmp[sw] = inFoot(sw, z)
-        hz = h0 + g_.bob * Math.sin(Math.PI * clip(tau / Tl, 0, 1)); if (mode === 'one') { const a = clip((tau - 1.5) / (o.per ?? 4), 0, 1) * 2 * Math.PI, dn = (1 - Math.cos(a)) / 2; hz = h0 - (o.depth ?? 0) * dn; leanNow = (o.lean ?? 0) * D * Math.pow(dn, +(process.env.LE ?? 1)) }
+        hz = h0 + g_.bob * Math.sin(Math.PI * clip(tau / Tl, 0, 1)); if (mode === 'walk') leanNow = g_.ln ?? 0; if (mode === 'one') { const a = clip((tau - 1.5) / (o.per ?? 4), 0, 1) * 2 * Math.PI, dn = (1 - Math.cos(a)) / 2; hz = h0 - (o.depth ?? 0) * dn; leanNow = (o.lean ?? 0) * D * Math.pow(dn, +(process.env.LE ?? 1)) }
         // next step: from where the weight will be when this one ends
         const xe = add(z, mul(sub(xi, z), Math.exp(om * rest))), b = H([L / (E - 1), -(-s) * by0 + sway / (E - 1), 0]); let g = sub([xe[0], xe[1], 0], add(b, H([g_.mid, 0, 0])))
         const rel = Hi(sub(g, ank[st])); rel[0] = clip(rel[0], -(o.maxs ?? .34) + .06, o.maxs ?? .34); const side = -s * rel[1]; rel[1] = -s * clip(side, .098, .30); g = add(ank[st], H([rel[0], rel[1], 0])); if (tau < .8 * Ts || !prevGoal) goal = prevGoal ? add(prevGoal, mul(sub(g, prevGoal), g_.sm)) : g; prevGoal = goal
         const one = mode === 'one'; const landed = !one && tau > .55 * Ts && x.f[sw] > 40
-        const u = (q: number) => clip((q - .05) / (g_.end * Ts - .05 + .0001), 0, 1), path = (q: number): V3 => { if (one) { const b = clip(q / 1, 0, 1), c = b * b * (3 - 2 * b); return [lift[0] - .0 * c, lift[1], lift[2] + .07 * c] } const a = u(q), e = a * a * a * (10 - 15 * a + 6 * a * a), gz = ank[st][2], late = Math.max(0, q - Ts * .97), up2 = g_.lift * Math.sin(Math.PI * Math.min(1, a)) ** 1; return [lift[0] + (goal[0] - lift[0]) * e, lift[1] + (goal[1] - lift[1]) * e, lift[2] + (gz - lift[2]) * e + up2 - .35 * late] }
+        const u = (q: number) => clip((q - .05) / (g_.end * Ts - .05 + .0001), 0, 1), path = (q: number): V3 => { if (one) { const b = clip(q / 1, 0, 1), c = b * b * (3 - 2 * b); return [lift[0] - .0 * c, lift[1], lift[2] + .07 * c] } const a = u(q), e = (1 - (g_.cu ?? 0)) * a * a * a * (10 - 15 * a + 6 * a * a) + (g_.cu ?? 0) * a * a * (3 - 2 * a), gz = ank[st][2], late = Math.max(0, q - Ts * .97), up2 = g_.lift * Math.sin(Math.PI * Math.min(1, a) ** (g_.fe ?? 1)); return [lift[0] + (goal[0] - lift[0]) * e, lift[1] + (goal[1] - lift[1]) * e, lift[2] + (gz - lift[2]) * e + up2 - .35 * late] }
         if (tau > .04 || steps === 0) { const Rf = mm(tr(Rp), rot(2, yawRef)), q1 = ik(S[sw], mv(tr(Rp), sub(path(tau + Tc / 2), pp)), Rf, swq), p2 = add(pp, mul(x.v, Tc)), q2 = ik(S[sw], mv(tr(Rp), sub(path(tau + 1.5 * Tc), p2)), Rf, q1); swq = q1; for (let i = 0; i < 6; i++) { QD[sw][i] = q1[i]; VD[sw][i] = clip((q2[i] - q1[i]) / Tc, (o as any).vmax ?? 12) } }
-        if (landed || !one && tau > Ts + .12) { steps++; Tl += .25 * (clip(tau, .7 * Ts, 1.1 * Ts) - Tl); minStep = Math.min(minStep, Math.abs(Hi(sub(ank[sw], ank[st]))[1])); st = sw; t0 = t; lift = ank[1 - st]; prevGoal = null; swq = [...x.q[1 - st]]; lastTd = t; if (mode === 'walk' && o.log) tr2.push(`${t.toFixed(2)} step ${steps} ${N[st]} at ${Hi(ank[st]).map(v => v.toFixed(3)).join(' ')} v ${Hi(x.cv).map(v => v.toFixed(2)).join(' ')}`) } }
+        if (landed || !one && tau > Ts + .12) { steps++; if (g_.ti && steps > 2 && t - hot > 3) { const v = Hi(sub(x.p, tp))[0] / Math.max(.05, t - tt); trim = clip(trim + g_.ti * ((o.vx ?? 0) - v), -.3, .8) } tp = x.p; tt = t; Tl += .25 * (clip(tau, .7 * Ts, 1.1 * Ts) - Tl); minStep = Math.min(minStep, Math.abs(Hi(sub(ank[sw], ank[st]))[1])); st = sw; t0 = t; lift = ank[1 - st]; prevGoal = null; swq = [...x.q[1 - st]]; lastTd = t; if (mode === 'walk' && o.log) tr2.push(`${t.toFixed(2)} step ${steps} ${N[st]} at ${Hi(ank[st]).map(v => v.toFixed(3)).join(' ')} v ${Hi(x.cv).map(v => v.toFixed(2)).join(' ')}`) } }
       // whole-body push: toward height hz, upright, and with the pressure point where it should be
-      const z = zmp.reduce((a, p, i) => add(a, mul(p, share[i])), [0, 0, 0] as V3), Fz = clip(mass * (G + 60 * (hz + ground - pp[2]) - 12 * x.v[2]), .35 * mass * G, 1.7 * mass * G), hc = c[2] - ground
+      const z = zmp.reduce((a, p, i) => add(a, mul(p, share[i])), [0, 0, 0] as V3), Fz = clip(mass * (G + (g_.kv ?? 60) * (hz + ground - pp[2]) - (g_.dv ?? 12) * x.v[2]), .35 * mass * G, 1.7 * mass * G), hc = c[2] - ground
       const Rt = mm(tr(mm(rot(2, yawRef), rot(1, leanNow))), Rp), tiltE: V3 = [(Rt[7] - Rt[5]) / 2, (Rt[2] - Rt[6]) / 2, (Rt[3] - Rt[1]) / 2], M = add(mul(H(tiltE), -g_.kt), mul(x.w, -g_.dt)), Fh = H(((): V3 => { const l = Hi([Fz * (c[0] - z[0]) / hc - M[1] / hc, Fz * (c[1] - z[1]) / hc + M[0] / hc, 0]); return l })())
-      const lim = .6 * (o.mu ?? .8) * Fz, k0 = Math.min(1, lim / Math.max(1e-6, Math.hypot(Fh[0], Fh[1]))), Ft: V3 = [Fh[0] * k0, Fh[1] * k0, Fz], Mz = clip(M[2], 6)
+      zl = z; const lim = .6 * (o.mu ?? .8) * Fz, k0 = Math.min(1, lim / Math.max(1e-6, Math.hypot(Fh[0], Fh[1]))), Ft: V3 = [Fh[0] * k0, Fh[1] * k0, Fz], Mz = clip(M[2] * (g_.yw ?? 1), 6)
       for (const i of [0, 1]) { const on = stance.includes(i) && share[i] > .02, f = F[i]
         for (let j = 0; j < 6; j++) { const a = mv(x.R, f.ax[j]), r = add(x.p, mv(x.R, f.pos[j])); let tq = 0
           if (on) { const p: V3 = [zmp[i][0], zmp[i][1], ank[i][2] - SOLE]; tq -= dot(a, cross(sub(p, r), mul(Ft, share[i]))) + a[2] * Mz * share[i] }
           for (let l = j; l < 6; l++) tq -= dot(a, cross(sub(add(x.p, mv(x.R, f.com[l])), r), [0, 0, -LINK[l].m * G]))
           const light = on ? clip(1 - x.f[i] / (.25 * mass * G * share[i]), 0, 1) : 0
           if (on && j > 3) { const flat = mm(tr(mm(x.R, f.R)), rot(2, yawRef)), e = j === 4 ? (flat[2] - flat[6]) / 2 : (flat[7] - flat[5]) / 2; TF[i][j] = tq * (1 - light); QD[i][j] = x.q[i][j] + e; VD[i][j] = 0; KP[i][j] = light * .27 * g_.kh; KD[i][j] = .4 * g_.ks + light * .24 * g_.dh; continue }
-          TF[i][j] = tq; if (on) { KP[i][j] = 0; KD[i][j] = (j < 4 ? 1 : .4) * g_.ks; VD[i][j] = x.dq[i][j] * .7 } else { KP[i][j] = (Y3 ? [1, .55, 1, 1, .27, .27] : [1, 1, .55, 1, .27, .27])[j] * g_.kh; KD[i][j] = (Y3 ? [1, .6, 1, 1, .24, .24] : [1, 1, .6, 1, .24, .24])[j] * g_.dh } } }
+          TF[i][j] = tq; if (on) { KP[i][j] = 0; KD[i][j] = (j < 4 ? 1 : .4) * g_.ks; VD[i][j] = x.dq[i][j] * (g_.vd ?? .7) } else { KP[i][j] = (Y3 ? [1, .55, 1, 1, .27, .27] : [1, 1, .55, 1, .27, .27])[j] * g_.kh; KD[i][j] = (Y3 ? [1, .6, 1, 1, .24, .24] : [1, 1, .6, 1, .24, .24])[j] * g_.dh } } }
       if (Math.acos(clip(x.tR[8], 1)) / D > 50 || x.p[2] < .22) { fall ??= t; if (!o.hook && !(o as any).stepper) break } }
     if (o.pre) { old.push({ q: qa.map(a => a.map(i => d.qpos[i])), w: va.map(a => a.map(i => d.qvel[i])) }); if (old.length > o.pre.age + 1) old.shift()
       if (k % o.pre.every === 0) { const x = old[0], raw = [0, 1].map(i => TF[i].map((f, j) => f + KP[i][j] * (QD[i][j] - x.q[i][j]) + KD[i][j] * (VD[i][j] - x.w[i][j])))
@@ -172,6 +177,7 @@ export const run = (o: Opt) => {
     const own = o.hook?.({ mj, m, d, t, tilt: Math.acos(clip(d.xmat[9 * torso + 8], 1)) / D, qa, va, U }); if (own) own.forEach((u, i) => { U[i] = u })
     for (const i of [0, 1]) { const u = U[i]; leg[i] = power(u, i)
       for (let j = 0; j < 6; j++) { d.qfrc_applied[va[i][j]] = u[j]; peak[j] = Math.max(peak[j], Math.abs(u[j])); tqAll[j][2 * k + i] = u[j]; wAll[j][2 * k + i] = d.qvel[va[i][j]]; if (j === 3) qmax = Math.max(qmax, d.qpos[qa[i][3]]); sq[j] += u[j] ** 2; maxW[j] = Math.max(maxW[j], Math.abs(d.qvel[va[i][j]])); if (Math.abs(u[j]) > .99 * LM[j]) satT += dt; tqs.push(u[j]) } }
+    ph[2 * k] = phase === 'step' ? 1 + st : 0; ph[2 * k + 1] = t - t0; px[k] = d.qpos[0]; kq[2 * k] = d.qpos[qa[0][3]]; kq[2 * k + 1] = d.qpos[qa[1][3]];
     d.qfrc_applied[wv] = wT; waistPk = Math.max(waistPk, Math.abs(wT)); waistSq += wT * wT
     P = leg[0] + leg[1] + Pw; Pr = P; n++
     if (k % 1 === 0) rec.push({ P: P + 120, leg, tq: tqs, waist: wT, regen: Pr })
@@ -180,7 +186,7 @@ export const run = (o: Opt) => {
     if (o.film && k % 33 === 0) film.push(Array.from({ length: 7 }, (_, i) => d.qpos[i]).concat([d.qpos[wq]], ...qa.map(a => a.map(i => d.qpos[i])), d.xpos[3 * torso] * 0))
     if ((o as any).stepper) (o as any).stepper({ mj, m, d, t, k, qa, va, wv, torso, tilt: Math.acos(clip(d.xmat[9 * torso + 8], 1)) / D }); else mj.mj_step(m, d); tiltMax = Math.max(tiltMax, Math.acos(clip(d.xmat[9 * torso + 8], 1)) / D)
   }
-  const r = { tqAll, wAll, n, qmax, fall, steps, dist: Math.hypot(d.qpos[0], d.qpos[1]), x: d.qpos[0], y: d.qpos[1], z: d.qpos[2], mass, tiltMax, peak, rms: sq.map(v => Math.sqrt(v / n / 2)), maxW, waistPk, waistRms: Math.sqrt(waistSq / n), satT, rec, minStep, capHit, film, tr: tr2 }; d.delete(); m.delete(); return r
+  const r = { kq, nHot, ph, px, tqAll, wAll, n, qmax, fall, steps, dist: Math.hypot(d.qpos[0], d.qpos[1]), x: d.qpos[0], y: d.qpos[1], z: d.qpos[2], mass, tiltMax, peak, rms: sq.map(v => Math.sqrt(v / n / 2)), maxW, waistPk, waistRms: Math.sqrt(waistSq / n), satT, rec, minStep, capHit, film, tr: tr2 }; d.delete(); m.delete(); return r
 }
 // current from the pack at V volts, 5 ms average: peaks above `lim`, how long, how close together
 export const amps = (rec: { P: number }[], V = 44, lim = 28) => { const w = 5, a: number[] = []; let s = 0; rec.forEach((r, i) => { s += Math.max(r.P, 0); if (i >= w) s -= Math.max(rec[i - w].P, 0); a.push(s / Math.min(i + 1, w) / V) })

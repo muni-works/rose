@@ -70,7 +70,29 @@ Margins are from the exported parts, at the simulation's hardest moments, calcul
 
 **Open:** the screws between tube, rings and hub, the holder up to the waist motor, end stops, cables, and the tube's real inside (the motor has 0.3 mm of air).
 
-**Heat decides how long it walks.** By hand, easily 50 % off: both forward/back motors together make about 210 W on a quick walk and 90 W on a slow one. From 25 to 75 degrees at the housing that takes about 9 and 25 minutes. The closed cover lets only 10 to 20 W out.
+**Checked again with the loads of the default walk below, shoves included.** Thigh head 3.2, hip arm 2.7, bracket 3.3, pelvis tube 2.9, bearings about 2.1 forward/back, 1.8 turn, 2.2 sideways. The turn joint tips more than before, up to 225 N.m instead of 170. All stay over 1.5.
+
+## Walk and heat
+**Default walk: 0.4 m/s. 0.55 m/s for short stretches.** Settings in [`walk/walk.json`](walk/walk.json), printed by [`walk/table.ts`](walk/table.ts). Body 2 cm higher than before, standing knee straighter, steps 10 % longer and slower. After a shove it takes quick short steps for 1.5 seconds.
+
+| | 0.4 before | **0.4 default** | 0.55 before | **0.55 default** | From |
+|---|---:|---:|---:|---:|---|
+| Standing knee bent, degrees | 45 | 38 | 44 | 35 | simulation |
+| Forward/back, average N.m | 34 | **28** | 42 | **39** | simulation |
+| Sideways | 30 | **29** | 30 | **34** | simulation |
+| Turn | 23 | **18** | 26 | **24** | simulation |
+| Knee, both motors together | 71 | **53** | 73 | **59** | simulation |
+| Falls without a shove, runs of 7 seconds | 0 of 32 | 1 of 56 | 0 of 32 | 1 of 56 | simulation |
+| Still up after a shove | 41 of 48 | 34 of 48 | 39 of 48 | 32 of 48 | simulation |
+| Heat, both forward/back motors together, W | 163 | **111** | 249 | **215** | torque x maker's figures |
+| Minutes to 75 degrees, no heat lost | 11 | **14** | 8 | **9** | estimate |
+| Minutes, metal behind and a plain cover | 14 | **28** | 10 | **12** | estimate |
+| Minutes, with a small fan and vents | 19 to 26 | **60 or more** | 12 to 15 | **16 to 19** | estimate |
+
+- Minutes count from 25 degrees to the first motor's housing at 75. With heat loss that's the knee at 0.4 before, the forward/back pair in the others.
+- **The heat paths are estimates, nothing is measured:** 2,300 J per degree for two motors in their tube, 1,050 for the sideways motor, 700 to 1,300 for the metal behind at 1.2 to 3 W per degree, 0.5 W per degree through the cover, 1.2 to 2 W per degree with a fan.
+- **The price of the straighter knee:** it catches fewer shoves.
+- Not drawn: fan and vents. No belt.
 
 ## Thigh and knee metal
 
@@ -112,13 +134,13 @@ Standing on one leg with the knee at 90 degrees needs **193 N.m** (182 before th
 **Speed is enough.** In the mini's walking simulation, shoved, the knee reaches what would be 7.8 rad/s here. An RS04 still gives about 95 N.m at 13.6 rad/s. Holding every joint to about 6 rad/s didn't make it fall more often: 16 of 24 shoves ended upright, against 15 without the limit.
 
 ## Motors and torque, N.m
-| Joint | Motor | Needed on average, slow / quicker walk | It gives all the time | Needed at most | Peak |
+| Joint | Motor | Needed on average, 0.4 / 0.55 m/s | It gives all the time | Needed at most | Peak |
 |---|---|---:|---:|---:|---:|
-| Hip forward/back | RS04 | 25 / **46** | 29 to 40 | **120** | 120 |
-| Hip sideways | RS04 | 31 / 37 | 29 to 40 | 105 | 120 |
-| Hip turn | RS04 | 16 / 25 | 29 to 40 | 73 | 120 |
-| Knee | 2 x RS04 | 38 / 53 | 57 to 80 | 182 | 240 |
-| Ankle, both motors, rods about 1.8:1 | 2 x RS06 | - / 15 | 29 to 40 | 128 | 130 |
+| Hip forward/back | RS04 | 28 / **39** | 29 to 40 | **120** | 120 |
+| Hip sideways | RS04 | 29 / 34 | 29 to 40 | 105 | 120 |
+| Hip turn | RS04 | 18 / 24 | 29 to 40 | 73 | 120 |
+| Knee | 2 x RS04 | 53 / 59 | 57 to 80 | 182 | 240 |
+| Ankle, both motors, rods about 1.8:1 | 2 x RS06 | 25 / 18 | 29 to 40 | 128 | 130 |
 | Waist lean, both motors through rods | 2 x RS04 | 56 at 30 degrees | 57 to 80 | 79 at 45 degrees | 240 |
 | Waist turn | RS03 | small | 13 to 20 | 37 | 60 |
 | Shoulder, 2 per arm | RS03 | 18, arm level | 13 to 20 | 36 with 3 kg | 60 |
@@ -127,7 +149,7 @@ Standing on one leg with the knee at 90 degrees needs **193 N.m** (182 before th
 
 - "All the time" is the maker's figure, standing still to turning, on a large metal plate. A real mount gives less. **An RS04 holds its full 120 only for 1 to 3 seconds.**
 - Leg figures are the mini's simulation, scaled by weight and height, +-30 %. The rest is by hand. The simulated knee and hip were cut off at 120.
-- **Hip sideways is the one to watch.** Recordings of another small robot, scaled the same way, gave up to 60 there on average instead of 31. Standing on one leg takes 77.
+- **Hip sideways is the one to watch.** Recordings of another small robot, scaled the same way, gave up to 60 there on average instead of 29 to 34. Standing on one leg takes 77.
 
 ## Do the motors fit?
 ![Motors inside the outer shape](look/look-motors.jpg)
