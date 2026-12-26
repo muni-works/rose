@@ -1,0 +1,18 @@
+; full head, eye plate: printed in BLACK, holds the camera behind the eye and fills the 22 mm opening with a dark funnel. Left and right are mirrored, the face falls away outward.
+; Camera: Raspberry Pi Camera Module 2, four 2.0 x 6 plastic screws in 1.7 holes. Two more hold the plate to the shell. DRAWING, do not make.
+[use shape [skin-of bx rod cut union-all EYE_Y EYE_Z]]
+[use eyeback [EYEBACK]]
+[let BOARD 70.6]                                 ; front of the camera's board
+[let BACK 73.4] [let FRONT 76.0]
+[pub let eye-plate [fn [s] [let Y [* s EYE_Y]]
+[let funnel [loft [map [fn [r] [sketch [nth r 0] Y EYE_Z 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [flatten [map [fn [i] [let a [/ [* 6.283185307 i] 96]] #[[* [nth r 1] [cos a]] [* [nth r 1] [sin a]]]] [range 0 96]]]]]]] #[#[75.4 6.2] #[80.5 10.9] #[90.0 10.9]]]]]
+[let pads [flatten [map [fn [u] [map [fn [v] #[[+ Y u] [+ EYE_Z v]]] #[-12.4 0.1]]] #[-10.5 10.5]]]]
+[let plate [union-all [flatten #[#[
+  [intersection [skin-of EYEBACK] [rod 13.0 Y EYE_Z BACK 95.0]]
+  [bx BACK [- Y 11.6] [- EYE_Z 15.0] 74.9 [+ Y 11.6] [+ EYE_Z 3.0]]
+  [bx BACK [- Y 3.2] [+ EYE_Z 2.0] FRONT [+ Y 3.2] [+ EYE_Z 17.0]] [rod 3.2 Y [+ EYE_Z 17.0] BACK FRONT]
+  [bx BACK [- Y 3.2] [- EYE_Z 19.0] FRONT [+ Y 3.2] [- EYE_Z 14.0]] [rod 3.2 Y [- EYE_Z 19.0] BACK FRONT]]
+  [map [fn [q] [rod 2.4 [nth q 0] [nth q 1] BOARD 74.8]] pads]]]]]
+[cut [flatten #[#[funnel [bx 60.0 [- Y 5.3] [- EYE_Z 5.3] 77.0 [+ Y 5.3] [+ EYE_Z 5.3]]
+  [rod 1.15 Y [+ EYE_Z 17.0] 60.0 90.0] [rod 1.15 Y [- EYE_Z 19.0] 60.0 90.0]]
+  [map [fn [q] [rod 0.85 [nth q 0] [nth q 1] 60.0 75.7]] pads]]] plate]]]

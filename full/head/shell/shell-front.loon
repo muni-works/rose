@@ -1,0 +1,29 @@
+; full head, shell, front half: face, seats for speaker, eye plates and amplifier, shelf for the motor adapter, two lugs to the neck. DRAWING, do not make.
+; PRINT: PETG or ASA, 0.4 nozzle.
+[use shape [shell-front skin-of bx side rod up lo hi cut union-all behind beside neck-column EYE_Y EYE_Z]]
+[use mid [MID]]
+[use lipout [LIPOUT]]
+[use lipin [LIPIN]]
+[material "print" 0.9 0.9 0.88 0.0 0.6]
+[let mid [skin-of MID]]
+; ---- the joint: a lip all round inside, 1.8 thick, reaches 6 into the rear half with 0.2 of air. Not at the crown (hook) and not below z 56 (neck and screws)
+[let crown [bx 10.0 -10.0 190.0 60.0 10.0 240.0]]
+[let below [bx -30.0 -100.0 -10.0 60.0 100.0 56.0]]
+[let lip [cut #[[skin-of LIPIN] crown below] [union [intersection [beside -6.0 1.0 40.0 230.0] [skin-of LIPOUT]] [intersection [beside 0.8 3.5 40.0 230.0] mid]]]]
+; one spring hook at the crown: an arm 14 wide and 1.8 thick, 17 long, goes under a block of the rear half, its nose (45 degrees both ways) sits behind it
+[let hook [intersection mid [side #[220.4 19.0 221.2 17.0 223.8 20.3 223.8 21.4 222.2 23.0 222.2 39.0 230.0 39.0 230.0 46.0 219.0 46.0 220.4 38.5] -7.0 7.0]]]
+; ---- two lugs for M3 x 16 from below, nut in the neck's arm, as on the mini
+[let lug [fn [s] [cut #[[up 1.7 12.5 [* s 36.0] 30.0 60.0]] [union
+  [intersection mid [union [bx 8.0 [lo s 32.6 56.0] 45.5 20.5 [hi s 32.6 56.0] 50.5] [bx 13.0 [lo s 55.0 90.0] 45.5 20.5 [hi s 55.0 90.0] 50.5]]]
+  [intersection mid [bx 13.5 [lo s 45.7 90.0] 36.3 17.3 [hi s 45.7 90.0] 48.7]]]]]]
+; ---- speaker 36 x 26 x 9 behind the mouth: a frame round it, 0.3 of air, held with a bead of silicone
+[let speaker [difference [bx 60.0 -18.3 54.7 95.0 18.3 81.3] [intersection mid [bx 76.0 -19.9 53.1 100.0 19.9 82.9]]]]
+; ---- shelf over it for the USB to CAN adapter, up to 50 x 22 x 13 lying across, a strap up to 10 wide between the two rails
+[let shelf [fn [s] [intersection mid [union [bx 53.0 [lo s 8.0 18.0] 89.0 100.0 [hi s 8.0 18.0] 91.7] [bx 76.0 [lo s 11.0 14.0] 82.0 100.0 [hi s 11.0 14.0] 90.0]]]]]
+; ---- flat pad for the amplifier on the left wall, held with double-sided tape
+[let amp-pad [intersection mid [bx 35.0 56.7 61.0 54.0 90.0 78.0]]]
+; ---- two bosses for each eye plate, 1.7 holes for 2.0 x 6 plastic screws
+[let boss [fn [s z] [intersection mid [rod 3.2 [* s EYE_Y] [+ EYE_Z z] 76.2 95.0]]]]
+[let boss-hole [fn [s z] [rod 0.85 [* s EYE_Y] [+ EYE_Z z] 70.0 80.9]]]
+[root [cut #[[boss-hole 1.0 17.0] [boss-hole 1.0 -19.0] [boss-hole -1.0 17.0] [boss-hole -1.0 -19.0]]
+  [union-all #[shell-front lip hook [lug 1.0] [lug -1.0] speaker [shelf 1.0] [shelf -1.0] amp-pad [boss 1.0 17.0] [boss 1.0 -19.0] [boss -1.0 17.0] [boss -1.0 -19.0]]]] "print"]

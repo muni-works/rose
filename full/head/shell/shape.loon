@@ -1,0 +1,57 @@
+; full head: the agreed outside and the numbers both halves share. DRAWING, do not make.
+; Frame: x forward, y the robot's left, z up, nod axis at x -5, z 50 (the mini's frame). 1590 under it is the floor.
+; Slices lie parallel to the sloping underside, written by slices.rs from the agreed shape.
+[use skin [SKIN]]
+[use groove [GROOVE]]
+[use cav [CAV]]
+[pub let PI 3.141592653589793]
+[pub let sq [fn [v] [* v v]]]
+[let max2 [fn [a b] [if [> a b] a b]]]
+[pub let union-all [fn [xs] [fold [nth xs 0] [fn [a b] [union a b]] [slice xs 1 [len xs]]]]]
+[pub let cut [fn [xs body] [fold body [fn [b c] [difference c b]] xs]]]
+[pub let round [fn [r n] [flatten [map [fn [i] [let a [/ [* 2.0 PI i] n]] #[[* r [cos a]] [* r [sin a]]]] [range 0 n]]]]]
+[let NX 0.214863] [let NZ 0.976644]             ; normal of the slices: the underside rises 0.22 per mm towards the back
+[pub let skin-of [fn [rs] [loft [map [fn [r] [sketch [* NX [nth r 0]] 0.0 [* NZ [nth r 0]] NZ 0.0 [- 0.0 NX] 0.0 1.0 0.0 #[[polygon [nth r 1]]]]] rs]]]]
+[pub let bx [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[pub let side [fn [pts y0 y1] [extrude 0.0 [- y1 y0] 0.0 [sketch 0.0 y0 0.0 0.0 0.0 1.0 1.0 0.0 0.0 #[[polygon pts]]]]]]    ; pts: z x pairs
+[pub let up [fn [r x y z0 z1] [extrude 0.0 0.0 [- z1 z0] [sketch x y z0 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [round r 48]]]]]]]
+[pub let rod [fn [r y z x0 x1] [extrude [- x1 x0] 0.0 0.0 [sketch x0 y z 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [round r 32]]]]]]]
+[pub let lo [fn [s a b] [if [> s 0.0] a [- 0.0 b]]]] [pub let hi [fn [s a b] [if [> s 0.0] b [- 0.0 a]]]]        ; a to b outward, left or right
+
+; ---- named numbers ----
+[let SEAM_X 21.0] [let SEAM_Z 125.0] [let SEAM_LEAN 0.12]      ; the seam leans 0.12 forward per mm up
+[let GROOVE_HALF 0.7]                                          ; seam: 1.4 wide, 0.9 deep
+[pub let EYE_Y 36.5] [pub let EYE_Z 135.0] [let EYE_R 11.0]
+[let MOUTH_Z 68.0] [let EAR_X -21.0] [let EAR_Z 129.0]
+[let HOLE_SCALE 1.12]                                          ; mouth and ears: the mini's oval, larger
+[let NECK_X -5.0] [pub let NECK_FRONT 72.4] [pub let NECK_REAR 55.5] [pub let NECK_SIDE 51.0] [let NECK_TOP 85.0]
+
+[let seam-x [fn [z] [+ SEAM_X [* SEAM_LEAN [- z SEAM_Z]]]]]
+; everything from a to b in x beside the seam's middle, z from to
+[pub let beside [fn [a b z0 z1] [side #[z0 [+ [seam-x z0] a] z1 [+ [seam-x z1] a] z1 [+ [seam-x z1] b] z0 [+ [seam-x z0] b]] -120.0 120.0]]]
+[pub let behind [beside -200.0 0.05 -10.0 260.0]] [let rear-side [beside -200.0 -0.05 -10.0 260.0]]      ; each half stops 0.05 from the seam's middle
+[let oval-holes [flatten [map [fn [j] [flatten [map [fn [i]
+  [let u [* 5.0 [+ i [if [= [% [abs j] 2] 1] 0.5 0.0]]]] [let v [* 4.33 j]]
+  [let q [sqrt [+ [sq [/ u 22.0]] [sq [/ v 11.0]]]]]
+  [if [<= q 1.0] #[#[[* HOLE_SCALE u] [* HOLE_SCALE v] [* HOLE_SCALE [max2 0.6 [* 2.0 [- 1.0 [* 0.62 [pow q 1.6]]]]]]]] #[]]]
+  [range -5 6]]]] [range -3 4]]]]
+[let hole [fn [r] [polygon [round r 20]]]]
+[let mouth [map [fn [h] [extrude 30.0 0.0 0.0 [sketch 77.0 [nth h 0] [+ MOUTH_Z [nth h 1]] 0.0 1.0 0.0 0.0 0.0 1.0 #[[hole [nth h 2]]]]]] oval-holes]]
+[let ear [fn [s] [map [fn [h] [extrude 0.0 40.0 0.0 [sketch [+ EAR_X [nth h 1]] [if [> s 0.0] 55.0 -95.0] [+ EAR_Z [nth h 0]] 0.0 0.0 1.0 1.0 0.0 0.0 #[[hole [nth h 2]]]]]] oval-holes]]]
+; the eye's rim follows the face: sketched square to the face's own normal there, so the edge is even all round. OUT: how far over the face, R: radius seen from the front
+[let EYE_X 83.6] [let TILT 0.302] [let LEAN 0.052]                ; middle of the rim on the face, and how far x falls per mm outward and upward
+[let eye-ring [fn [s out r] [let k [sqrt [+ 1.0 [sq TILT]]]] [let m [sqrt [+ 1.0 [+ [sq TILT] [sq LEAN]]]]]
+  [sketch [+ EYE_X out] [* s EYE_Y] EYE_Z [/ [* -1.0 [* s TILT]] k] [/ 1.0 k] 0.0 [/ [- 0.0 LEAN] [* m k]] [/ [- 0.0 [* s [* TILT LEAN]]] [* m k]] [/ [sq k] [* m k]]
+    #[[polygon [flatten [map [fn [i] [let a [/ [* 2.0 PI i] 96]] [let dy [* r [cos a]]] [let dz [* r [sin a]]]
+      ; point on the plane that is seen at dy dz from the front, in the sketch's own two directions
+      [let dx [- [* -1.0 [* s [* TILT dy]]] [* LEAN dz]]]
+      #[[+ [* dx [/ [* -1.0 [* s TILT]] k]] [/ dy k]] [+ [* dx [/ [- 0.0 LEAN] [* m k]]] [+ [* dy [/ [- 0.0 [* s [* TILT LEAN]]] [* m k]]] [* dz [/ [sq k] [* m k]]]]]]] [range 0 96]]]]]]]]
+[let eye [fn [s] [loft #[[eye-ring s -14.0 EYE_R] [eye-ring s -3.2 EYE_R] [eye-ring s 6.8 [+ EYE_R 5.5]]]]]]
+; opening for the neck: longer to the front, so the head nods 20 degrees down with room to the outer neck
+[pub let neck-oval [fn [g] [flatten [map [fn [i] [let a [/ [* 2.0 PI i] 144]] [let c [cos a]] [let n [sin a]]
+  [let r [pow [+ [pow [abs c] 2.4] [pow [abs n] 2.4]] [/ -1.0 2.4]]]
+  #[[* r [* c [+ g [if [> c 0.0] NECK_FRONT NECK_REAR]]]] [* r [* n [+ g NECK_SIDE]]]]] [range 0 144]]]]]
+[pub let neck-column [fn [g z0 z1] [extrude 0.0 0.0 [- z1 z0] [sketch NECK_X 0.0 z0 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [neck-oval g]]]]]]]
+[let seam [difference [skin-of GROOVE] [beside [- 0.0 GROOVE_HALF] GROOVE_HALF 0.0 260.0]]]
+[pub let shell-front [cut [flatten #[#[[skin-of CAV] seam [neck-column 0.0 0.0 NECK_TOP] [eye 1.0] [eye -1.0] behind] mouth]] [skin-of SKIN]]]
+[pub let shell-rear [cut [flatten #[#[[skin-of CAV] seam [neck-column 0.0 0.0 NECK_TOP]] [ear 1.0] [ear -1.0]]] [intersection rear-side [skin-of SKIN]]]]

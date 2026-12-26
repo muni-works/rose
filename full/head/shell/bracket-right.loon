@@ -1,0 +1,4 @@
+; full head, rear bracket, right. DRAWING, do not make.
+[use bracket [bracket]]
+[material "print" 0.9 0.9 0.88 0.0 0.6]
+[root [bracket -1.0] "print"]

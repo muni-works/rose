@@ -1,0 +1,21 @@
+; full head, way for the cooling air: in through the holes under the back of the head, up along the rear wall, over the computer's own fan. DRAWING, do not make. Printed with the shell's rear half.
+[use shape [skin-of cut round PI sq]]
+[use mid [MID]]
+[let WALL 1.6]
+; middle line: #[x y z, half size across the way, half size along y]
+[let WAY #[#[-74.0 0.0 30.0 10.0 31.0] #[-75.8 -1.0 60.0 9.0 30.5] #[-77.5 -6.0 85.0 8.5 30.0] #[-75.0 -14.0 110.0 9.5 28.0] #[-65.0 -20.0 132.0 13.0 27.0] #[-51.5 -23.0 143.0 17.0 26.0] #[-41.0 -24.5 139.5 21.0 25.0]]]
+[let at [fn [i k] [nth [nth WAY i] k]]]
+; one section, square to the way: s along it, half sizes grown by g
+[let ring [fn [i s g]
+  [let a [if [> i 0] [- i 1] 0]] [let b [if [< i 6] [+ i 1] 6]]
+  [let dx [- [at b 0] [at a 0]]] [let dz [- [at b 2] [at a 2]]] [let l [sqrt [+ [sq dx] [sq dz]]]] [let tx [/ dx l]] [let tz [/ dz l]]
+  [let w [+ g [at i 3]]] [let h [+ g [at i 4]]]
+  [sketch [+ [at i 0] [* s tx]] [at i 1] [+ [at i 2] [* s tz]] [- 0.0 tz] 0.0 tx 0.0 -1.0 0.0 #[[polygon #[[- 0.0 w] [- 0.0 h] w [- 0.0 h] w h [- 0.0 w] h]]]]]]
+[let tube [fn [g e] [loft #[[ring 0 0.0 g] [ring 1 0.0 g] [ring 2 0.0 g] [ring 3 0.0 g] [ring 4 0.0 g] [ring 5 0.0 g] [ring 6 e g]]]]]
+; the ring over the fan: middle of the fan's face, and up from it
+[let FAN #[-27.3 -23.5 111.6]] [let UP #[-0.5205 -0.0701 0.8510]]
+[let can [fn [r h0 h1] [extrude [* [- h1 h0] [nth UP 0]] [* [- h1 h0] [nth UP 1]] [* [- h1 h0] [nth UP 2]] [sketch [+ [nth FAN 0] [* h0 [nth UP 0]]] [+ [nth FAN 1] [* h0 [nth UP 1]]] [+ [nth FAN 2] [* h0 [nth UP 2]]] 0.0 0.996624 0.082096 -0.853882 0.042731 -0.518743 #[[polygon [round r 64]]]]]]]
+[let AIR 1.6]                                   ; the ring stands this far over the fan
+[let low [can 70.0 -90.0 AIR]]                  ; nothing under the fan's face, except the way up at the back
+[let front-of [extrude 0.0 200.0 0.0 [sketch -61.0 -100.0 0.0 0.0 0.0 1.0 1.0 0.0 0.0 #[[polygon #[0.0 0.0 105.0 0.0 105.0 100.0 0.0 100.0]]]]]]
+[pub let duct [intersection [skin-of MID] [cut #[[tube 0.0 0.0] [can 24.0 0.0 22.0] [intersection low front-of]] [union [tube WALL WALL] [can [+ 24.0 WALL] AIR 23.6]]]]]
