@@ -49,7 +49,7 @@
 [let ribs [difference [cx 48.0 -20.0 34.0] [intersection [bx -10.0 [sy [neg W]] -174.5 34.0 [sy W] -150.0]
   [ext-y #[#[-6.0 Z1] #[-6.0 -174.6] #[34.0 -174.6] #[34.0 -142.2]] 30.0 126.0]]]]
 ; ---- the roll motor and the hip arm's ring turn past here ----
-[let motor-way [translate 0.0 YR ZR [rotate 0.0 90.0 0.0 [union [translate 0.0 0.0 -40.0 [cylinder-n 46.0 71.51 128]] [translate 0.0 0.0 31.5 [cone 46.0 44.5 1.5]]]]]]
+[let motor-way [translate 0.0 YR ZR [rotate 0.0 90.0 0.0 [union [translate 0.0 0.0 -40.0 [cylinder-n 46.0 71.5 128]] [translate 0.0 0.0 31.5 [cone 46.0 44.5 1.5]]]]]]
 
 ; ---- turn stop: beside the two edges everything ends 0.7 above the blocks ----
 [let polar [fn [r a] #[[* r [cos [* D2R a]]] [+ YR [* r [sin [* D2R a]]]]]]]
