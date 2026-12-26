@@ -1,0 +1,2511 @@
+{
+ "by": "nerv pro",
+ "nets": {
+  "+3V3": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V supply or logic; 5.1 V if U6 shorts"
+  },
+  "+5V": {
+   "high": 5.1,
+   "fault": 9.2,
+   "why": "behind U28, which may let through what D44 leaves when U5 shorts"
+  },
+  "+5V_BK": {
+   "high": 5.1,
+   "fault": 9.2,
+   "why": "U5 shorted: D44 (SMBJ5.0A) clamps until F4 opens, about 1 ms. Robot off afterwards"
+  },
+  "BK1_BST": {
+   "high": 70,
+   "fault": 105,
+   "why": "above VIN by the gate supply; 90 V at most at the input when a short is cut, 78 V when the pack is plugged in (ngspice, approximate models, PEAKS.md)"
+  },
+  "BK1_EN": {
+   "high": 2.7,
+   "fault": 95,
+   "why": "VIN x 0.0509; R21 open: full input voltage"
+  },
+  "BK1_FB": {
+   "high": 1.22,
+   "fault": 4.8,
+   "why": "U5 regulates 1.2 V; one divider resistor open or C90 coupling, +5V_RAW stays under 8 V then"
+  },
+  "BK1_PG": {
+   "high": 3.4,
+   "fault": 95,
+   "why": "dead U5: only R25 (100k) hangs on it, 0.8 mA into +3V3"
+  },
+  "BK1_RIPP": {
+   "high": 5.1,
+   "fault": 20,
+   "why": "sits at +5V_RAW through C89"
+  },
+  "BK1_RON": {
+   "high": 1.3,
+   "fault": 2,
+   "why": "set resistor to ground"
+  },
+  "BK1_SW": {
+   "high": 56,
+   "fault": 91,
+   "why": "12S pack 50.4 V, 56 V while braking; 90 V at most at the input when a short is cut, 78 V when the pack is plugged in (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md"
+  },
+  "BK2_FB": {
+   "high": 0.61,
+   "fault": 3.6,
+   "why": "0.6 V feedback of the 3.3 V supply"
+  },
+  "BK2_SW": {
+   "high": 5.1,
+   "fault": 5.9,
+   "why": "swings between 0 and +5V"
+  },
+  "BOOT0": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "BRK2_12": {
+   "high": 14.5,
+   "fault": 57,
+   "why": "D5 less Q9 threshold; Q9 shorted: bus through R93 1k"
+  },
+  "BRK2_D": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "BRK2_F": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "BRK2_G": {
+   "high": 14.5,
+   "fault": 57,
+   "why": "U22 from BRK_12"
+  },
+  "BRK2_M": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 91 V at most when a dead short at a plug is cut; nerv pro stays lower, 80 V, see README.md"
+  },
+  "BRK2_O": {
+   "high": 14.5,
+   "fault": 57,
+   "why": "U22 from BRK_12"
+  },
+  "BRK2_OK": {
+   "high": 3.0,
+   "fault": 4.7,
+   "why": "1:18.8 of BRK_D; PC1 is 5 V tolerant only as digital input, 80 uA at most"
+  },
+  "BRK2_P": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 91 V at most when a dead short at a plug is cut; nerv pro stays lower, 80 V, see README.md"
+  },
+  "BRK2_PG": {
+   "high": 15.6,
+   "fault": 16.5,
+   "why": "D5 15 V"
+  },
+  "BRK2_REF": {
+   "high": 5.01,
+   "fault": 5.1,
+   "why": "U21 5.000 V"
+  },
+  "BRK2_S": {
+   "high": 5.4,
+   "fault": 8.7,
+   "why": "200k over 21.0k, 91 V bus"
+  },
+  "BRK2_VS": {
+   "high": 2.6,
+   "fault": 3.9,
+   "why": "BRK_12 / 6; 57 V if Q9 shorts gives 0.5 mA into the MCU"
+  },
+  "BRK_12": {
+   "high": 14.5,
+   "fault": 57,
+   "why": "D5 less Q9 threshold; Q9 shorted: bus through R93 1k"
+  },
+  "BRK_D": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "BRK_F": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "BRK_G": {
+   "high": 14.5,
+   "fault": 57,
+   "why": "U22 from BRK_12"
+  },
+  "BRK_M": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 91 V at most when a dead short at a plug is cut; nerv pro stays lower, 80 V, see README.md"
+  },
+  "BRK_O": {
+   "high": 14.5,
+   "fault": 57,
+   "why": "U22 from BRK_12"
+  },
+  "BRK_OK": {
+   "high": 3.0,
+   "fault": 4.7,
+   "why": "1:18.8 of BRK_D; PC1 is 5 V tolerant only as digital input, 80 uA at most"
+  },
+  "BRK_P": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 91 V at most when a dead short at a plug is cut; nerv pro stays lower, 80 V, see README.md"
+  },
+  "BRK_PG": {
+   "high": 15.6,
+   "fault": 16.5,
+   "why": "D5 15 V"
+  },
+  "BRK_REF": {
+   "high": 5.01,
+   "fault": 5.1,
+   "why": "U21 5.000 V"
+  },
+  "BRK_S": {
+   "high": 5.4,
+   "fault": 8.7,
+   "why": "200k over 21.0k, 91 V bus"
+  },
+  "BRK_VS": {
+   "high": 2.6,
+   "fault": 3.9,
+   "why": "BRK_12 / 6; 57 V if Q9 shorts gives 0.5 mA into the MCU"
+  },
+  "BTN_PWR": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "10k to +3V3"
+  },
+  "BUS_CUT": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "CAN1_RX": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V supply or logic; 5.1 V if U6 shorts"
+  },
+  "CAN1_TX": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V supply or logic; 5.1 V if U6 shorts"
+  },
+  "CAN2_RX": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V supply or logic; 5.1 V if U6 shorts"
+  },
+  "CAN2_TX": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V supply or logic; 5.1 V if U6 shorts"
+  },
+  "CAN3_RX": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V supply or logic; 5.1 V if U6 shorts"
+  },
+  "CAN3_TX": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V supply or logic; 5.1 V if U6 shorts"
+  },
+  "CANX4_CS": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "CANX5_CS": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "CANX_INT": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "CAN_STBY": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "CHG_BST": {
+   "high": 70,
+   "fault": 105,
+   "why": "above CHG_SW by the gate supply"
+  },
+  "CHG_EN": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "PP_GO through 10k"
+  },
+  "CHG_FB": {
+   "high": 1.22,
+   "fault": 2,
+   "why": "bus x 0.0208: 1.2 V at 57.6 V"
+  },
+  "CHG_NC": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "100k to +3V3"
+  },
+  "CHG_OUT": {
+   "high": 57,
+   "fault": 91,
+   "why": "U39 passes the bus on at most; upper transistor shorted: the bus, 80 V for microseconds when a short is cut",
+   "low": -1,
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "CHG_PG": {
+   "high": 3.4,
+   "fault": 95,
+   "why": "dead U39: only R204 (100k) hangs on it and pin 45 of U7"
+  },
+  "CHG_RON": {
+   "high": 1.3,
+   "fault": 2,
+   "why": "set resistor to ground"
+  },
+  "CHG_S": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "from STOP_Q"
+  },
+  "CHG_SW": {
+   "high": 57,
+   "fault": 91,
+   "why": "swings between the bus and D47",
+   "low": -1,
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "FL_CS": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "FL_MISO": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "FL_MOSI": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "FL_SCK": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "HD_BST": {
+   "high": 70,
+   "fault": 105,
+   "why": "above HD_SW by the gate supply"
+  },
+  "HD_EN": {
+   "high": 2.5,
+   "fault": 91,
+   "why": "VIN x 0.0435; R206 open: full input voltage"
+  },
+  "HD_FB": {
+   "high": 1.22,
+   "fault": 2.1,
+   "why": "1.2 V feedback; 2.1 V while D48 clamps"
+  },
+  "HD_PG": {
+   "high": 3.4,
+   "fault": 95,
+   "why": "dead U40: only R212 (100k) hangs on it"
+  },
+  "HD_RIPP": {
+   "high": 17.2,
+   "fault": 33,
+   "why": "sits at HEAD_16V8 through C105"
+  },
+  "HD_RON": {
+   "high": 1.3,
+   "fault": 2,
+   "why": "set resistor to ground"
+  },
+  "HD_SW": {
+   "high": 56,
+   "fault": 91,
+   "why": "swings between the input and D49",
+   "low": -1,
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "HEAD_16V8": {
+   "high": 17.1,
+   "fault": 29.2,
+   "why": "1.2 V x 14; U40 shorted: D48 clamps until F2 opens"
+  },
+  "HSE_IN": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "crystal pins, inside the 3.3 V supply"
+  },
+  "HSE_OUT": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "crystal pins, inside the 3.3 V supply"
+  },
+  "HS_BST": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "HS_CSN": {
+   "high": 56,
+   "fault": 91,
+   "why": "12S pack 50.4 V, 56 V while braking; 90 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "HS_CSP": {
+   "high": 56,
+   "fault": 91,
+   "why": "12S pack 50.4 V, 56 V while braking; 90 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "HS_DIODE": {
+   "high": 5,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "HS_EN": {
+   "high": 2.1,
+   "fault": 8.0,
+   "why": "470k/16.2k of VIN; dead U2: 88 V through 150k into 16.2k"
+  },
+  "HS_ENP": {
+   "high": 2.1,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "HS_ENT": {
+   "high": 30.5,
+   "fault": 56,
+   "why": "half way down R11 + R175; R11 shorted: VIN"
+  },
+  "HS_FLT_T": {
+   "high": 5,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "HS_G": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "HS_IMA": {
+   "high": 3.3,
+   "fault": 3.9,
+   "why": "behind 10k: a dead chip pushes at most 9 mA into the MCU, less than +3V3 uses"
+  },
+  "HS_IMON": {
+   "high": 5,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "HS_INP": {
+   "high": 2.8,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "HS_INPM": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; behind 22k: a dead U2 pushes 4 mA at most"
+  },
+  "HS_INP_G": {
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; D41 holds -0.4 V, C57 (50 V) keeps it from the MCU; nerv pro stays lower, 80 V, see README.md",
+   "low": -0.5
+  },
+  "HS_ISCP": {
+   "high": 56,
+   "fault": 91,
+   "why": "12S pack 50.4 V, 56 V while braking; 90 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "HS_IWRN": {
+   "high": 5,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "HS_PCG": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "HS_PCH": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "MCU pin; dead U2 lifts it by a charge of 23 uC through C57, 0.8 V on +3V3"
+  },
+  "HS_PD": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "HS_PU": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "HS_SNSN": {
+   "high": 56,
+   "fault": 91,
+   "why": "12S pack 50.4 V, 56 V while braking; 90 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "HS_SNSP": {
+   "high": 56,
+   "fault": 91,
+   "why": "12S pack 50.4 V, 56 V while braking; 90 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "HS_TMR": {
+   "high": 5,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "HS_VS": {
+   "high": 56,
+   "fault": 91,
+   "why": "12S pack 50.4 V, 56 V while braking; 90 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "I2C_SCL": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "I2C_SDA": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "ID_G": {
+   "high": 59,
+   "fault": 96,
+   "why": "6.3 V at most above VIN_F (D45). 95.4 V at most when a dead short at a plug is cut, one of C71 to C73 open and port slow, breaker fast (ngspice, approximate models, PEAKS.md). Only with 0.2 to 1 uH in the pack and its leads"
+  },
+  "ID_GND": {
+   "high": 1,
+   "fault": 1,
+   "why": "one diode drop (D10) above GND. If D10 opens, the whole chip floats up with its supply, see floats"
+  },
+  "ID_VS": {
+   "high": 56,
+   "fault": 91,
+   "why": "12S pack 50.4 V, 56 V while braking; 90 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "IMU_CS": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "IMU_INT": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "IMU_SDO": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "NRST": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "P1_BST": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P1_CANH": {
+   "high": 5,
+   "fault": 57,
+   "why": "CAN; a crushed cable can put the port voltage on it"
+  },
+  "P1_CANL": {
+   "high": 5,
+   "fault": 57,
+   "why": "CAN; a crushed cable can put the port voltage on it"
+  },
+  "P1_CSP": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P1_DIODE": {
+   "high": 5,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P1_DIV": {
+   "high": 4.1,
+   "fault": 9.2,
+   "why": "plug / 14: 4.1 V at 57 V. One half of the divider shorted: 7.6 V behind 71.5k, 6.5 at 91 V for microseconds. Above +5V U30's input takes less than 1 mA, 10 are allowed"
+  },
+  "P1_DVT": {
+   "high": 32,
+   "fault": 91,
+   "why": "middle of the plug's divider: half of it, all of it when one half is shorted; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P1_EN": {
+   "high": 3.1,
+   "fault": 91,
+   "why": "EN of the port chip: dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P1_ENM": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; behind 4.7k: a dead port chip pushes 10 mA at most into the MCU, less than +3V3 uses"
+  },
+  "P1_FLT": {
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P1_G": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P1_GA": {
+   "high": 70,
+   "fault": 93,
+   "why": "12 to 14 V above the source; while a dead short at another plug is cut the bus reaches 91 V for less than 0.1 ms: through 56k or 150k into 22 nF and two gates it follows by 2 V at most, otherwise the source pulls it along through the gates to about the bus voltage (by hand)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 71,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P1_GA2": {
+   "high": 70,
+   "fault": 93,
+   "why": "12 to 14 V above the source; while a dead short at another plug is cut the bus reaches 91 V for less than 0.1 ms: through 56k or 150k into 22 nF and two gates it follows by 2 V at most, otherwise the source pulls it along through the gates to about the bus voltage (by hand)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 71,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P1_GB": {
+   "high": 70,
+   "fault": 93,
+   "why": "12 to 14 V above the source; while a dead short at another plug is cut the bus reaches 91 V for less than 0.1 ms: through 56k or 150k into 22 nF and two gates it follows by 2 V at most, otherwise the source pulls it along through the gates to about the bus voltage (by hand)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 71,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P1_GC": {
+   "high": 70,
+   "fault": 93,
+   "why": "12 to 14 V above the source; while a dead short at another plug is cut the bus reaches 91 V for less than 0.1 ms: through 56k or 150k into 22 nF and two gates it follows by 2 V at most, otherwise the source pulls it along through the gates to about the bus voltage (by hand)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 71,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P1_GC2": {
+   "high": 70,
+   "fault": 93,
+   "why": "12 to 14 V above the source; while a dead short at another plug is cut the bus reaches 91 V for less than 0.1 ms: through 56k or 150k into 22 nF and two gates it follows by 2 V at most, otherwise the source pulls it along through the gates to about the bus voltage (by hand)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 71,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P1_IMA": {
+   "high": 3.3,
+   "fault": 3.9,
+   "why": "behind 10k: a dead chip pushes at most 9 mA into the MCU, less than +3V3 uses"
+  },
+  "P1_IMON": {
+   "high": 5,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P1_INP": {
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P1_INPG": {
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins. Behind 22k from PP_PLS, which D46 holds; nerv pro stays lower, 80 V, see README.md",
+   "low": -0.7
+  },
+  "P1_ISCP": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P1_IWRN": {
+   "high": 5,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P1_NCH": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; U30's outputs only pull down, its supply is +5V"
+  },
+  "P1_OFF": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; behind 10k: a dead port chip pushes 9 mA at most into the flip-flop and U7, less than +3V3 uses"
+  },
+  "P1_ON": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; behind 10k: a dead port chip pushes 9 mA at most into the flip-flop, less than +3V3 uses"
+  },
+  "P1_OUT": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P1_PCD": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P1_PD": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P1_PU": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P1_SH": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P1_SNN": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P1_SNP": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P1_SRC": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "low": -4,
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P1_TMR": {
+   "high": 5,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P1_VS": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P2_BST": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P2_CANH": {
+   "high": 5,
+   "fault": 57,
+   "why": "CAN; a crushed cable can put the port voltage on it"
+  },
+  "P2_CANL": {
+   "high": 5,
+   "fault": 57,
+   "why": "CAN; a crushed cable can put the port voltage on it"
+  },
+  "P2_CSP": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P2_DIODE": {
+   "high": 5,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P2_DIV": {
+   "high": 4.1,
+   "fault": 9.2,
+   "why": "plug / 14: 4.1 V at 57 V. One half of the divider shorted: 7.6 V behind 71.5k, 6.5 at 91 V for microseconds. Above +5V U30's input takes less than 1 mA, 10 are allowed"
+  },
+  "P2_DVT": {
+   "high": 32,
+   "fault": 91,
+   "why": "middle of the plug's divider: half of it, all of it when one half is shorted; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P2_EN": {
+   "high": 3.1,
+   "fault": 91,
+   "why": "EN of the port chip: dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P2_ENM": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; behind 4.7k: a dead port chip pushes 10 mA at most into the MCU, less than +3V3 uses"
+  },
+  "P2_FLT": {
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P2_G": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P2_GA": {
+   "high": 70,
+   "fault": 93,
+   "why": "12 to 14 V above the source; while a dead short at another plug is cut the bus reaches 91 V for less than 0.1 ms: through 56k or 150k into 22 nF and two gates it follows by 2 V at most, otherwise the source pulls it along through the gates to about the bus voltage (by hand)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 71,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P2_GA2": {
+   "high": 70,
+   "fault": 93,
+   "why": "12 to 14 V above the source; while a dead short at another plug is cut the bus reaches 91 V for less than 0.1 ms: through 56k or 150k into 22 nF and two gates it follows by 2 V at most, otherwise the source pulls it along through the gates to about the bus voltage (by hand)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 71,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P2_GB": {
+   "high": 70,
+   "fault": 93,
+   "why": "12 to 14 V above the source; while a dead short at another plug is cut the bus reaches 91 V for less than 0.1 ms: through 56k or 150k into 22 nF and two gates it follows by 2 V at most, otherwise the source pulls it along through the gates to about the bus voltage (by hand)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 71,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P2_GC": {
+   "high": 70,
+   "fault": 93,
+   "why": "12 to 14 V above the source; while a dead short at another plug is cut the bus reaches 91 V for less than 0.1 ms: through 56k or 150k into 22 nF and two gates it follows by 2 V at most, otherwise the source pulls it along through the gates to about the bus voltage (by hand)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 71,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P2_GC2": {
+   "high": 70,
+   "fault": 93,
+   "why": "12 to 14 V above the source; while a dead short at another plug is cut the bus reaches 91 V for less than 0.1 ms: through 56k or 150k into 22 nF and two gates it follows by 2 V at most, otherwise the source pulls it along through the gates to about the bus voltage (by hand)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 71,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P2_IMA": {
+   "high": 3.3,
+   "fault": 3.9,
+   "why": "behind 10k: a dead chip pushes at most 9 mA into the MCU, less than +3V3 uses"
+  },
+  "P2_IMON": {
+   "high": 5,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P2_INP": {
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P2_INPG": {
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins. Behind 22k from PP_PLS, which D46 holds; nerv pro stays lower, 80 V, see README.md",
+   "low": -0.7
+  },
+  "P2_ISCP": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P2_IWRN": {
+   "high": 5,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P2_NCH": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; U30's outputs only pull down, its supply is +5V"
+  },
+  "P2_OFF": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; behind 10k: a dead port chip pushes 9 mA at most into the flip-flop and U7, less than +3V3 uses"
+  },
+  "P2_ON": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; behind 10k: a dead port chip pushes 9 mA at most into the flip-flop, less than +3V3 uses"
+  },
+  "P2_OUT": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P2_PCD": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P2_PD": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P2_PU": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P2_SH": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P2_SNN": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P2_SNP": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P2_SRC": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "low": -4,
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P2_TMR": {
+   "high": 5,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P2_VS": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P3_BST": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P3_CANH": {
+   "high": 5,
+   "fault": 57,
+   "why": "CAN; a crushed cable can put the port voltage on it"
+  },
+  "P3_CANL": {
+   "high": 5,
+   "fault": 57,
+   "why": "CAN; a crushed cable can put the port voltage on it"
+  },
+  "P3_CSP": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P3_DIODE": {
+   "high": 5,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P3_DIV": {
+   "high": 4.1,
+   "fault": 9.2,
+   "why": "plug / 14: 4.1 V at 57 V. One half of the divider shorted: 7.6 V behind 71.5k, 6.5 at 91 V for microseconds. Above +5V U30's input takes less than 1 mA, 10 are allowed"
+  },
+  "P3_DVT": {
+   "high": 32,
+   "fault": 91,
+   "why": "middle of the plug's divider: half of it, all of it when one half is shorted; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P3_EN": {
+   "high": 3.1,
+   "fault": 91,
+   "why": "EN of the port chip: dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P3_ENM": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; behind 4.7k: a dead port chip pushes 10 mA at most into the MCU, less than +3V3 uses"
+  },
+  "P3_FLT": {
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P3_G": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P3_GA": {
+   "high": 70,
+   "fault": 93,
+   "why": "12 to 14 V above the source; while a dead short at another plug is cut the bus reaches 91 V for less than 0.1 ms: through 56k or 150k into 22 nF and two gates it follows by 2 V at most, otherwise the source pulls it along through the gates to about the bus voltage (by hand)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 71,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P3_GB": {
+   "high": 70,
+   "fault": 93,
+   "why": "12 to 14 V above the source; while a dead short at another plug is cut the bus reaches 91 V for less than 0.1 ms: through 56k or 150k into 22 nF and two gates it follows by 2 V at most, otherwise the source pulls it along through the gates to about the bus voltage (by hand)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 71,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P3_GC": {
+   "high": 70,
+   "fault": 93,
+   "why": "12 to 14 V above the source; while a dead short at another plug is cut the bus reaches 91 V for less than 0.1 ms: through 56k or 150k into 22 nF and two gates it follows by 2 V at most, otherwise the source pulls it along through the gates to about the bus voltage (by hand)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 71,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P3_IMA": {
+   "high": 3.3,
+   "fault": 3.9,
+   "why": "behind 10k: a dead chip pushes at most 9 mA into the MCU, less than +3V3 uses"
+  },
+  "P3_IMON": {
+   "high": 5,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P3_INP": {
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P3_INPG": {
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins. Behind 22k from PP_PLS, which D46 holds; nerv pro stays lower, 80 V, see README.md",
+   "low": -0.7
+  },
+  "P3_ISCP": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P3_IWRN": {
+   "high": 5,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P3_NCH": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; U30's outputs only pull down, its supply is +5V"
+  },
+  "P3_OFF": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; behind 10k: a dead port chip pushes 9 mA at most into the flip-flop and U7, less than +3V3 uses"
+  },
+  "P3_ON": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; behind 10k: a dead port chip pushes 9 mA at most into the flip-flop, less than +3V3 uses"
+  },
+  "P3_OUT": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P3_PCD": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P3_PD": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P3_PU": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P3_SH": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P3_SNN": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P3_SNP": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P3_SRC": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "low": -4,
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P3_TMR": {
+   "high": 5,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P3_VS": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P4_BST": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P4_CANH": {
+   "high": 5,
+   "fault": 57,
+   "why": "CAN; a crushed cable can put the port voltage on it"
+  },
+  "P4_CANL": {
+   "high": 5,
+   "fault": 57,
+   "why": "CAN; a crushed cable can put the port voltage on it"
+  },
+  "P4_CSP": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P4_DIODE": {
+   "high": 5,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P4_DIV": {
+   "high": 4.1,
+   "fault": 9.2,
+   "why": "plug / 14: 4.1 V at 57 V. One half of the divider shorted: 7.6 V behind 71.5k, 6.5 at 91 V for microseconds. Above +5V U30's input takes less than 1 mA, 10 are allowed"
+  },
+  "P4_DVT": {
+   "high": 32,
+   "fault": 91,
+   "why": "middle of the plug's divider: half of it, all of it when one half is shorted; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P4_EN": {
+   "high": 3.1,
+   "fault": 91,
+   "why": "EN of the port chip: dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P4_ENM": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; behind 4.7k: a dead port chip pushes 10 mA at most into the MCU, less than +3V3 uses"
+  },
+  "P4_FLT": {
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P4_G": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P4_GA": {
+   "high": 70,
+   "fault": 93,
+   "why": "12 to 14 V above the source; while a dead short at another plug is cut the bus reaches 91 V for less than 0.1 ms: through 56k or 150k into 22 nF and two gates it follows by 2 V at most, otherwise the source pulls it along through the gates to about the bus voltage (by hand)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 71,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P4_GB": {
+   "high": 70,
+   "fault": 93,
+   "why": "12 to 14 V above the source; while a dead short at another plug is cut the bus reaches 91 V for less than 0.1 ms: through 56k or 150k into 22 nF and two gates it follows by 2 V at most, otherwise the source pulls it along through the gates to about the bus voltage (by hand)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 71,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P4_GC": {
+   "high": 70,
+   "fault": 93,
+   "why": "12 to 14 V above the source; while a dead short at another plug is cut the bus reaches 91 V for less than 0.1 ms: through 56k or 150k into 22 nF and two gates it follows by 2 V at most, otherwise the source pulls it along through the gates to about the bus voltage (by hand)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 71,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P4_IMA": {
+   "high": 3.3,
+   "fault": 3.9,
+   "why": "behind 10k: a dead chip pushes at most 9 mA into the MCU, less than +3V3 uses"
+  },
+  "P4_IMON": {
+   "high": 5,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P4_INP": {
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P4_INPG": {
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins. Behind 22k from PP_PLS, which D46 holds; nerv pro stays lower, 80 V, see README.md",
+   "low": -0.7
+  },
+  "P4_ISCP": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P4_IWRN": {
+   "high": 5,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P4_NCH": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; U30's outputs only pull down, its supply is +5V"
+  },
+  "P4_OFF": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; behind 10k: a dead port chip pushes 9 mA at most into the flip-flop and U7, less than +3V3 uses"
+  },
+  "P4_ON": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; behind 10k: a dead port chip pushes 9 mA at most into the flip-flop, less than +3V3 uses"
+  },
+  "P4_OUT": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P4_PCD": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P4_PD": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P4_PU": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P4_SH": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P4_SNN": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P4_SNP": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P4_SRC": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "low": -4,
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P4_TMR": {
+   "high": 5,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P4_VS": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P5_BST": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P5_CANH": {
+   "high": 5,
+   "fault": 57,
+   "why": "CAN; a crushed cable can put the port voltage on it"
+  },
+  "P5_CANL": {
+   "high": 5,
+   "fault": 57,
+   "why": "CAN; a crushed cable can put the port voltage on it"
+  },
+  "P5_CSP": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P5_DIODE": {
+   "high": 5,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P5_DIV": {
+   "high": 4.1,
+   "fault": 9.2,
+   "why": "plug / 14: 4.1 V at 57 V. One half of the divider shorted: 7.6 V behind 71.5k, 6.5 at 91 V for microseconds. Above +5V U30's input takes less than 1 mA, 10 are allowed"
+  },
+  "P5_DVT": {
+   "high": 32,
+   "fault": 91,
+   "why": "middle of the plug's divider: half of it, all of it when one half is shorted; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P5_EN": {
+   "high": 3.1,
+   "fault": 91,
+   "why": "EN of the port chip: dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P5_ENM": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; behind 4.7k: a dead port chip pushes 10 mA at most into the MCU, less than +3V3 uses"
+  },
+  "P5_FLT": {
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P5_G": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P5_GA": {
+   "high": 70,
+   "fault": 93,
+   "why": "12 to 14 V above the source; while a dead short at another plug is cut the bus reaches 91 V for less than 0.1 ms: through 56k or 150k into 22 nF and two gates it follows by 2 V at most, otherwise the source pulls it along through the gates to about the bus voltage (by hand)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 71,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P5_GB": {
+   "high": 70,
+   "fault": 93,
+   "why": "12 to 14 V above the source; while a dead short at another plug is cut the bus reaches 91 V for less than 0.1 ms: through 56k or 150k into 22 nF and two gates it follows by 2 V at most, otherwise the source pulls it along through the gates to about the bus voltage (by hand)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 71,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P5_GC": {
+   "high": 70,
+   "fault": 93,
+   "why": "12 to 14 V above the source; while a dead short at another plug is cut the bus reaches 91 V for less than 0.1 ms: through 56k or 150k into 22 nF and two gates it follows by 2 V at most, otherwise the source pulls it along through the gates to about the bus voltage (by hand)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 71,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P5_IMA": {
+   "high": 3.3,
+   "fault": 3.9,
+   "why": "behind 10k: a dead chip pushes at most 9 mA into the MCU, less than +3V3 uses"
+  },
+  "P5_IMON": {
+   "high": 5,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P5_INP": {
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P5_INPG": {
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins. Behind 22k from PP_PLS, which D46 holds; nerv pro stays lower, 80 V, see README.md",
+   "low": -0.7
+  },
+  "P5_ISCP": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P5_IWRN": {
+   "high": 5,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P5_NCH": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; U30's outputs only pull down, its supply is +5V"
+  },
+  "P5_OFF": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; behind 10k: a dead port chip pushes 9 mA at most into the flip-flop and U7, less than +3V3 uses"
+  },
+  "P5_ON": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; behind 10k: a dead port chip pushes 9 mA at most into the flip-flop, less than +3V3 uses"
+  },
+  "P5_OUT": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P5_PCD": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P5_PD": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P5_PU": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P5_SH": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P5_SNN": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P5_SNP": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P5_SRC": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "low": -4,
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P5_TMR": {
+   "high": 5,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins; nerv pro stays lower, 80 V, see README.md"
+  },
+  "P5_VS": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "PC48": {
+   "high": 56,
+   "fault": 91,
+   "why": "12S pack 50.4 V, 56 V while braking; 90 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "PC_D": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 91 V at most when a dead short at a plug is cut; nerv pro stays lower, 80 V, see README.md"
+  },
+  "PMUX_PR1": {
+   "high": 1.2,
+   "fault": 1.4,
+   "why": "+5V_BK x 0.233"
+  },
+  "PP_CLK": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic"
+  },
+  "PP_GO": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic"
+  },
+  "PP_PLS": {
+   "high": 3.4,
+   "fault": 5.4,
+   "why": "D46 holds it: 5.4 V when dead chips push through their 22k",
+   "low": -0.7
+  },
+  "Q1_G": {
+   "high": 59,
+   "fault": 96,
+   "why": "6.3 V at most above VIN_F (D45). 95.4 V at most when a dead short at a plug is cut, one of C71 to C73 open and port slow, breaker fast (ngspice, approximate models, PEAKS.md). Only with 0.2 to 1 uH in the pack and its leads"
+  },
+  "Q2_G": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "Q3_G": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "Q71_G": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "Q72_G": {
+   "high": 59,
+   "fault": 96,
+   "why": "6.3 V at most above VIN_F (D45). 95.4 V at most when a dead short at a plug is cut, one of C71 to C73 open and port slow, breaker fast (ngspice, approximate models, PEAKS.md). Only with 0.2 to 1 uH in the pack and its leads"
+  },
+  "SPI_MISO": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "SPI_MOSI": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "SPI_SCK": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "STOP_CLR": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts. Dead U2: 3.6 V"
+  },
+  "STOP_KILL": {
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead port chip through its diode, 91 V until Q6 pulls or dies. D11 to D14 (BAV21WS, 250 V) keep it away from the other ports, D9 from the breaker; nerv pro stays lower, 80 V, see README.md"
+  },
+  "STOP_NC": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "100k to +3V3"
+  },
+  "STOP_PRE": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "10k to +3V3"
+  },
+  "STOP_Q": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "STOP_QN": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "STOP_SW": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "STOP_CLR behind 1k"
+  },
+  "SWCLK": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "SWDIO": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "U18_RXCAN": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V supply or logic; 5.1 V if U6 shorts"
+  },
+  "U18_TXCAN": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V supply or logic; 5.1 V if U6 shorts"
+  },
+  "U43_RXCAN": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V supply or logic; 5.1 V if U6 shorts"
+  },
+  "U43_TXCAN": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V supply or logic; 5.1 V if U6 shorts"
+  },
+  "USB_CC1": {
+   "high": 1.2,
+   "fault": 5.5,
+   "why": "5.1k to ground; a bad cable could join it to VBUS"
+  },
+  "USB_CC2": {
+   "high": 1.2,
+   "fault": 5.5,
+   "why": "5.1k to ground; a bad cable could join it to VBUS"
+  },
+  "USB_DM": {
+   "high": 3.6,
+   "fault": 5.5,
+   "why": "USB data; a bad cable could join it to VBUS"
+  },
+  "USB_DP": {
+   "high": 3.6,
+   "fault": 5.5,
+   "why": "USB data; a bad cable could join it to VBUS"
+  },
+  "USB_VBUS": {
+   "high": 5.5,
+   "fault": 5.5,
+   "why": "USB 5 V supply, 4.75-5.5 V"
+  },
+  "VBUS48": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "VBUS_ADC": {
+   "high": 3.2,
+   "fault": 4.9,
+   "why": "1:18, 187k limits to 0.5 mA"
+  },
+  "VBUS_ADM": {
+   "high": 3.2,
+   "fault": 4.9,
+   "why": "behind 10k: R14 shorted pushes 6 mA at most, less than +3V3 uses"
+  },
+  "VBUS_CMP": {
+   "high": 3.2,
+   "fault": 5.6,
+   "why": "VBUS_ADC behind 10k: R14 shorted pushes 5 mA at most into U30's inputs and +5V, 10 are allowed"
+  },
+  "VCAP1": {
+   "high": 1.36,
+   "fault": 1.4,
+   "why": "processor core supply"
+  },
+  "VCAP2": {
+   "high": 1.36,
+   "fault": 1.4,
+   "why": "processor core supply"
+  },
+  "VDDA": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V supply behind FB2; 5.1 V if U6 shorts"
+  },
+  "VIN": {
+   "high": 56,
+   "fault": 91,
+   "why": "12S pack 50.4 V, 56 V while braking; 90 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "VIN_ADC": {
+   "high": 3.2,
+   "fault": 4.9,
+   "why": "1:18, 187k limits to 0.5 mA"
+  },
+  "VIN_ADM": {
+   "high": 3.2,
+   "fault": 4.9,
+   "why": "behind 10k: R91 shorted pushes 6 mA at most, less than +3V3 uses"
+  },
+  "VIN_BK": {
+   "high": 56,
+   "fault": 91,
+   "why": "behind F4: 12S pack 50.4 V, 56 V while braking; 90 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "VIN_F": {
+   "high": 56,
+   "fault": 91,
+   "why": "12S pack 50.4 V, 56 V while braking; 90 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "VIN_RAW": {
+   "high": 56,
+   "fault": 91,
+   "why": "12S pack 50.4 V, 56 V while braking; 90 V at most at the input when a short is cut, 78 V when the pack is plugged in (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md"
+  },
+  "VIN_S": {
+   "high": 56,
+   "fault": 91,
+   "why": "12S pack 50.4 V, 56 V while braking; 90 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, nerv/PEAKS.md); nerv pro stays lower, 80 V, see README.md",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "Y4_OSC1": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "crystal pins, inside the 3.3 V supply"
+  },
+  "Y4_OSC2": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "crystal pins, inside the 3.3 V supply"
+  },
+  "Y5_OSC1": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "crystal pins, inside the 3.3 V supply"
+  },
+  "Y5_OSC2": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "crystal pins, inside the 3.3 V supply"
+  }
+ },
+ "between": [
+  {
+   "a": "P1_BST",
+   "b": "P1_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P1_PU",
+   "b": "P1_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P1_PD",
+   "b": "P1_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P1_GB",
+   "b": "P1_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P1_GA",
+   "b": "P1_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P1_GC",
+   "b": "P1_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P1_GA2",
+   "b": "P1_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P1_GC2",
+   "b": "P1_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P2_BST",
+   "b": "P2_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P2_PU",
+   "b": "P2_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P2_PD",
+   "b": "P2_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P2_GB",
+   "b": "P2_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P2_GA",
+   "b": "P2_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P2_GC",
+   "b": "P2_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P2_GA2",
+   "b": "P2_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P2_GC2",
+   "b": "P2_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P3_BST",
+   "b": "P3_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P3_PU",
+   "b": "P3_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P3_PD",
+   "b": "P3_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P3_GB",
+   "b": "P3_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P3_GA",
+   "b": "P3_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P3_GC",
+   "b": "P3_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P4_BST",
+   "b": "P4_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P5_BST",
+   "b": "P5_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P4_PU",
+   "b": "P4_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P5_PU",
+   "b": "P5_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P4_PD",
+   "b": "P4_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P5_PD",
+   "b": "P5_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P4_GB",
+   "b": "P4_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P5_GB",
+   "b": "P5_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P4_GA",
+   "b": "P4_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P5_GA",
+   "b": "P5_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P4_GC",
+   "b": "P4_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P5_GC",
+   "b": "P5_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "Q3_G",
+   "b": "VBUS48",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "HS_PCG",
+   "b": "VBUS48",
+   "high": 13,
+   "fault": 14,
+   "why": "same charge pump"
+  },
+  {
+   "a": "HS_ISCP",
+   "b": "HS_CSN",
+   "high": 0.1,
+   "fault": 8,
+   "why": "both hang on RS1 through ohms; 542 A in 0.3 mohm is 0.16 V"
+  },
+  {
+   "a": "BK1_BST",
+   "b": "BK1_SW",
+   "high": 5.2,
+   "fault": 5.5,
+   "why": "U5 makes 5 V for its high-side drive (SNVSAU4D)"
+  },
+  {
+   "a": "CHG_BST",
+   "b": "CHG_SW",
+   "high": 5.2,
+   "fault": 5.5,
+   "why": "U5 makes 5 V for its high-side drive (SNVSAU4D)"
+  },
+  {
+   "a": "HD_BST",
+   "b": "HD_SW",
+   "high": 5.2,
+   "fault": 5.5,
+   "why": "U5 makes 5 V for its high-side drive (SNVSAU4D)"
+  },
+  {
+   "a": "ID_VS",
+   "b": "ID_GND",
+   "high": 50.4,
+   "fault": 84,
+   "why": "R1"
+  },
+  {
+   "a": "ID_G",
+   "b": "VIN_F",
+   "high": 13,
+   "fault": 15,
+   "why": "LM74700 gate drive above ANODE"
+  },
+  {
+   "a": "Q1_G",
+   "b": "VIN_F",
+   "high": 13,
+   "fault": 15,
+   "why": "LM74700 gate drive above ANODE"
+  },
+  {
+   "a": "Q72_G",
+   "b": "VIN_F",
+   "high": 13,
+   "fault": 15,
+   "why": "LM74700 gate drive above ANODE"
+  },
+  {
+   "a": "P1_SRC",
+   "b": "P1_BST",
+   "high": 0.3,
+   "fault": 1,
+   "why": "the bootstrap diode in the chip conducts"
+  },
+  {
+   "a": "P2_SRC",
+   "b": "P2_BST",
+   "high": 0.3,
+   "fault": 1,
+   "why": "the bootstrap diode in the chip conducts"
+  },
+  {
+   "a": "P3_SRC",
+   "b": "P3_BST",
+   "high": 0.3,
+   "fault": 1,
+   "why": "the bootstrap diode in the chip conducts"
+  },
+  {
+   "a": "P4_SRC",
+   "b": "P4_BST",
+   "high": 0.3,
+   "fault": 1,
+   "why": "the bootstrap diode in the chip conducts"
+  },
+  {
+   "a": "P5_SRC",
+   "b": "P5_BST",
+   "high": 0.3,
+   "fault": 1,
+   "why": "the bootstrap diode in the chip conducts"
+  },
+  {
+   "a": "BK1_SW",
+   "b": "BK1_BST",
+   "high": 0.3,
+   "fault": 1,
+   "why": "the bootstrap diode in the chip conducts"
+  },
+  {
+   "a": "HS_CSN",
+   "b": "HS_ISCP",
+   "high": 0.1,
+   "fault": 8,
+   "why": "as the other way round"
+  },
+  {
+   "a": "HS_G",
+   "b": "Q2_G",
+   "high": 1,
+   "fault": 16,
+   "why": "one diode drop; the whole gate drive if the line breaks"
+  },
+  {
+   "a": "Q2_G",
+   "b": "HS_G",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "Q71_G",
+   "b": "HS_G",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "Q2_G",
+   "b": "HS_G",
+   "high": 1,
+   "fault": 16,
+   "why": "PNP conducts above one drop"
+  },
+  {
+   "a": "Q71_G",
+   "b": "HS_G",
+   "high": 1,
+   "fault": 16,
+   "why": "PNP conducts above one drop"
+  },
+  {
+   "a": "HS_G",
+   "b": "Q3_G",
+   "high": 1,
+   "fault": 16,
+   "why": "one diode drop; the whole gate drive if the line breaks"
+  },
+  {
+   "a": "Q3_G",
+   "b": "HS_G",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "Q3_G",
+   "b": "HS_G",
+   "high": 1,
+   "fault": 16,
+   "why": "PNP conducts above one drop"
+  },
+  {
+   "a": "P1_G",
+   "b": "P1_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip and the transistor take 16 V"
+  },
+  {
+   "a": "P2_G",
+   "b": "P2_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip and the transistor take 16 V"
+  },
+  {
+   "a": "P3_G",
+   "b": "P3_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip and the transistor take 16 V"
+  },
+  {
+   "a": "P4_G",
+   "b": "P4_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip and the transistor take 16 V"
+  },
+  {
+   "a": "P5_G",
+   "b": "P5_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip and the transistor take 16 V"
+  }
+ ],
+ "floats": {}
+}

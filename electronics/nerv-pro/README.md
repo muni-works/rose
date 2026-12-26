@@ -1,10 +1,11 @@
 # nerv pro: the power board of rook full
 
-**First plan. Nothing is routed, simulated in detail, measured or ordered.** The mini keeps [`nerv`](../nerv) unchanged. Cam's yes to a bigger board: 2026-12-26.
+**Full circuit, not routed. Nothing is measured or ordered.** The mini keeps [`nerv`](../nerv) unchanged. Cam's yes to a bigger board: 2026-12-26.
 
 ![Block diagram and board](plan.svg)
 
-- [`nerv-pro.loon`](nerv-pro.loon): the board's outline and the parts the big currents flow through, at true size. The control parts come from nerv's file in the next step.
+- [`nerv-pro.loon`](nerv-pro.loon): the circuit, 509 parts, and a first placement that shows they fit. Not a layout.
+- [`build.sh`](build.sh) exports it and runs the checks that need no routing.
 - [`picture.ts`](picture.ts) writes `plan.svg`; the board in it is read from the Loon file.
 
 ## What it has to carry
@@ -13,11 +14,25 @@ Simulated walk with shoves ([`mini/walk/new-legs`](../../mini/walk/new-legs)), s
 | At 36 V, shoved | Highest | Longest above the slow trip | Slow trip | At once |
 |---|---:|---:|---:|---:|
 | Total | 118 A for 5 ms | 0.31 s above 50 A | 50 A after 0.65 s (0.48 at the earliest) | 160 A |
-| One leg | 107 A for 5 ms | 0.23 s above 45 A | 45 A after 0.6 s | 140 A |
+| One leg | 107 A for 5 ms | 0.23 s above 45 A | 45.6 A after 0.65 s (0.48 at the earliest) | 139 A |
 
 - **The slow trips sit at what the plugs take for good:** XT90 45 A for 85 C of warming ([Amass](https://www.china-amass.net/uploads/XT90PW-M-SPEC.pdf)). Lasting current, 35 A in all and 20 A per leg, is watched by the program as on nerv.
 - Arms and waist take nerv's leg branch as it is: 17.9 A after 0.35 s, 52 A at once.
 - **Leg wire:** two 14 AWG silicone wires per pole. At the trip each carries 22.5 A, by scaling about as warm as the mini's 16 AWG at 16 A.
+
+## Standing on one leg with a bent knee
+By hand from the joint torques of rook full, trunk level, +-30 %. The leg's slow trip is at 45.6 A.
+
+| Knee bent by | Battery at 44 V | At 36 V, nearly empty |
+|---:|---:|---:|
+| 40 degrees | 21 A | 26 A |
+| 60 | 34 A | 42 A |
+| 70 | 42 A | 51 A |
+| 90 | **59 A** | **72 A** |
+
+- **What the robot can't do:** hold still on one leg with the knee bent more than about 65 degrees, or do a one-legged squat. For longer (20 A) it's 30 to 38 degrees. Both legs together are fine: 12 to 15 A each in a deep squat. Walking and catching a shove are fine, those peaks are shorter than the trip.
+- **The program doesn't catch it yet.** Its limit of 80 A is for all motors together, one leg gets to 59 without reaching it. The breaker would cut the leg after 0.65 s and the robot would fall.
+- **So the program needs a second limit: 40 A per leg, averaged over 0.3 s.** It has to stop bending or put the other foot down before that. That allows about 58 degrees at 36 V and 68 at 44. Not written yet.
 
 ## What changes against nerv
 | Block | nerv | nerv pro |
@@ -25,17 +40,47 @@ Simulated walk with shoves ([`mini/walk/new-legs`](../../mini/walk/new-legs)), s
 | Battery plug, fuse | XT60, 40 A soldered | XT90, 80 A bolted, 70 V DC, breaks 2,500 A |
 | Polarity guard | 1 transistor | 2 |
 | Breaker | 2 transistors, 1 mOhm | 3 transistors, 0.5 mOhm |
+| Capacitors against the peak | 3 before the breaker | 4 before it, 2 behind it |
 | Leg branches | 1 + 1 transistors, 2 mOhm, XT30 | 2 + 2, 1 mOhm, XT90 with CAN pins |
 | Arms, waist | 2 branches | 3, same circuit |
 | Brake | 1 channel | nerv's channel twice, one resistor each |
+| CAN | 4 buses | 5 |
 | Head | 48 V out, bought module | 16.8 V made on the board |
 | Start | pulse through resistors, one per branch | one charger for all |
-| Controller, stop, CAN, 5 V, 3.3 V | | the same. The waist's CAN is on the left arm's bus, so the end resistors move to the last motors |
+| Controller, stop, 5 V, 3.3 V | | the same |
 
-**All big transistors are one type, Infineon IPT015N10N5,** nerv's breaker type. That gets rid of the port transistor nobody had in stock: it was only needed because nerv's first idea charged the motors through it.
+**All big transistors are one type, Infineon IPT015N10N5,** nerv's breaker type. Brakes and charging use one type too, TI CSD19532Q5B, nerv's brake type.
+
+## Short cut: the peak stays under 85 V
+nerv's simulation with this board's parts: dead short right at a leg's plug, trips at the late end of their range (181 and 157 A), aged capacitors, battery with 0.2 to 1 uH, one branch's or the breaker's trip slow, fast or missing.
+
+| Highest voltage | Without the change | Two capacitors behind the breaker | One of those two loose |
+|---|---:|---:|---:|
+| Input of the head supply | 92 V | **70 V** | 79 V |
+| Motor bus, input of the charger | 96 V | **71 V** | 80 V |
+| Across a leg's transistors (100 V type) | 108 V | 91 V | **102 V** |
+
+- **The breaker stays at 160 A.** The fix is two more 27 uF capacitors on the motor bus. Both converters take 100 V.
+- Cut while braking at 55 V: 75 V at the head supply, 77 V on the bus, 100 V across the leg's transistors.
+- 102 V on a 100 V transistor lasts well under a microsecond and only with a loose capacitor and a dead short at the plug.
+- Approximate models, nothing measured.
+
+## CAN: a fifth bus
+Each motor takes 0.3 ms per exchange. The hand adds 20 to 25 % (coordinator's figure, 100 Hz).
+
+| At 200 Hz | Motors | Four buses, waist on the left arm, neck on the right | Five buses |
+|---|---:|---:|---:|
+| Left arm with hand | 7 | 80 to 85 % | **62 to 67 %** |
+| Right arm with hand | 7 | 74 to 79 % | **62 to 67 %** |
+| Waist and neck | 5 | | 30 % |
+| Each leg | 7 | 42 % | 42 % |
+
+- **Drawn: a fifth bus for waist and neck.** nerv's fourth-bus circuit once more, about $3.40 of parts per board and one pin of the controller.
+- Free instead: waist on a leg's bus, neck on the other's. The arms get the same 62 to 67 %, the legs 60 and 54 %. Not taken: a broken waist cable would then stop a leg.
+- **The neck's CAN pair joins the waist's plug,** its power stays on the right arm's.
 
 ## Charging the motors' capacitors, whatever size they have
-A converter (TI LM5013, 100 V) works as a current source. It fills one branch after the other through a small transistor each. The main transistor may close only once the plug is above 90 % of the bus, nerv's hardware lock.
+A converter (TI LM5013, 100 V) works as a current source behind the closed breaker. It fills one branch after the other through a diode and a small transistor each. The main transistors may close only once the plug has 83 % of the bus (79 to 86), nerv's hardware lock.
 
 | Capacitors on the branch | Time, 2.5 A, motors drawing 15 W |
 |---:|---:|
@@ -44,17 +89,23 @@ A converter (TI LM5013, 100 V) works as a current source. It fills one branch af
 | 50 mF | 1.1 s |
 
 - **A short can stay forever:** the chip limits its own current. Up to 5 ohm the plug never charges and the branch stays off. After 3 s without success the program gives up.
+- It gets to about 91 % of the bus (calculated), so the lock was set to 83 instead of the 90 of the first plan.
 - What limits it is the motors' own draw while they wake up: 15 W works at any size, 30 W doesn't. RobStride gives 18 mA per motor, about 1 W, for the types looked up so far.
-- 2.5 A is assumed from TI's 3.2 A peak limit. The table is a simple calculation, a full simulation comes with the circuit.
+- 2.5 A is assumed from TI's 3.2 A peak limit. TI doesn't give the pause after each limited pulse as a number, so this is a calculation, not a simulation.
 
 ## The head's supply on the board
-A second LM5013: 16.8 V, 2 A, ahead of the breaker behind nerv's 5 A fuse, so it stays on through a motor stop. About 30 x 22 mm and 6 dollars of parts, about 3 W of heat.
-- Its input needs nerv's 5 V converter's filter: the bus peaks at up to 96 V when a short is cut (simulated on nerv), the chip takes 100.
+A second LM5013: 16.8 V, 2 A, ahead of the breaker behind a 2 A fuse, so it stays on through a motor stop. About 6 dollars of parts, about 3 W of heat.
+- **48 V stays off contact 270:** if the chip shorts, a clamp (`D48`) holds the output at 29 V at most until the fuse opens. Open: how long the fuse takes, its melting value is still missing.
 - **It doesn't limit at 2 A exactly.** In a fault up to about 3 to 5 A flow, over both contacts at 270.
 - It's a supply, not a charger. Fine here, this head has no battery.
 
 ## Room and heat
-**130 x 100 x 27 mm, flat on top of the battery** (rose), 8 layers. Flat back up against an aluminium plate, tall parts down. The draft fits without overlap. Open with rose: room for the plugged-in cable halves beyond the edge.
+**110 x 100 mm, flat on top of the battery** (rose), 31 mm high in all. Tall parts and plugs down, transistors and small parts up towards rose's aluminium plate.
+- **All 509 parts fit without overlap** in KiCad. It's tight: about three quarters of the front is taken.
+- **The back isn't flat:** the transistors are 2.3 mm high. The plate needs a soft heat pad over them, about 3 mm more height.
+- **Cables, 25 mm free left and right: the XT90 fits.** Plugged in it reaches 13.5 mm past the board's plug ([Amass](https://www.china-amass.net/uploads/XT90PW-M-SPEC.pdf)), which leaves 11 mm for the bend of two 14 AWG. Shrink tube instead of Amass' rear cover, the cover takes 5 mm more.
+- **Arm wire, planned:** two pairs of 20 AWG side by side, same length, joined at both ends (lymb). At 17.9 A for good about 70 C over the air, calculated. Not drawn yet.
+- **6 layers drawn instead of 8.** The routing has to prove it.
 
 | Heat, calculated | Walking | At 35 A lasting |
 |---|---:|---:|
@@ -71,19 +122,30 @@ Stock and prices from JLC's public parts list on 2026-12-26, small quantities.
 | Part | Per board | In stock | Each |
 |---|---:|---:|---:|
 | IPT015N10N5, transistor | 19 | 1,670 | $1.6 |
+| CSD19532Q5B, small transistor | 8 | 10,398 | $2.4 |
 | TPS48111, breaker chip | 6 | 9,993 | $3.4 |
 | WSK25121L000FEA, 1 mOhm | 4 | 3,679 | $1.2 |
 | WSK25122L000FEA, 2 mOhm | 3 | **223** | $3.4 |
 | LM5013, converter | 2 | 20,481 | $1.3 |
+| SRP1265A-470M, coil | 2 | 3,356 | $1.1 |
+| MCP2518FD / TCAN1044AV, CAN | 2 / 2 | 1,747 / 44,225 | $2.6 / 0.6 |
 | XT90PW-M / XT90PW(2+2)-M | 1 / 2 | 6,813 / 3,162 | $0.9 / 2.3 |
 | XT30PW(2+2)-M | 3 | 23,921 | $0.6 |
 | Fuse 0998080, 80 A | 1 | 0 at JLC, [377 at DigiKey](https://azcus.digikey.com/en/products/detail/littelfuse-inc/0998080-UX-2M8/15297491) (search result, page not opened) | $12.3 |
 | Brake fuse 0680L7000 | 2 | **46** | $1.1 |
+| Capacitor 100SXV27M | 6 | **0 at JLC**, as on nerv | $1.7 |
+| Fuse 3403.0277.23, head | 1 | **3** | $2.1 |
+| Clamp 8.0SMDJ18A, head | 1 | **0 at JLC** | $0.6 |
 
-**About 550 to 950 dollars per board when two are built,** 1,100 to 1,900 together, five bare boards included. nerv's own estimate is 1,100 to 1,750 for two. Parts are about 190 of it per board, the rest is board, assembly, shipping and duty. Estimate, no quote.
+**About 550 to 950 dollars per board when two are built,** 1,100 to 1,900 together, five bare boards included. nerv's own estimate is 1,100 to 1,750 for two. Parts are about 190 of it per board, the rest is board, assembly, shipping and duty. Estimate from the first plan, no quote.
+
+**Kept cheap:** 6 layers, 1 oz copper, plain vias where they fit, one type for all big transistors and one for all small ones, nerv's part types elsewhere. 14 pulse resistors fell away. Parts on both sides are needed, one side is too small.
 
 ## Open
-- [ ] Room for the plugged-in cables (rose)
+- [ ] Program: 40 A per leg, averaged over 0.3 s
 - [ ] The battery has to give 80 A for 0.3 s and up to 118 A for some ms. Its own protection isn't chosen
-- [ ] Cutting a short at 160 A instead of 80: simulate again, clamps and transistors
-- [ ] Lands of XT90PW(2+2) and the fuse compared with the makers' drawings by somebody else
+- [ ] Lands of XT90PW(2+2), the MIDI fuse and the coil compared with the makers' drawings by somebody else
+- [ ] Which pad of the XT90 is minus, checked on the part
+- [ ] Shop with stock for the 27 uF capacitor, the head's fuse and its clamp
+- [ ] Melting value of the head's fuse against what `D48` takes
+- [ ] Ratings of the new parts in the voltage check, 126 parts have something not checked. Rows over their rating are the same kinds as on nerv
