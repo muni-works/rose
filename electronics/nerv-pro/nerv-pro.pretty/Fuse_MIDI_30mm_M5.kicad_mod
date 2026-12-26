@@ -1,5 +1,5 @@
-(footprint "Fuse_MIDI_M5_DRAFT" (version 20241229) (generator "hand") (layer "F.Cu")
- (descr "DRAFT, for room only: MIDI bolt-down fuse on two M5 threads, 30 mm apart. Not compared with a maker's drawing")
+(footprint "Fuse_MIDI_30mm_M5" (version 20241229) (generator "hand") (layer "F.Cu")
+ (descr "MIDI bolt-down fuse on two M5 bolts, 30.0 mm apart, fuse 41 to 42 x 12 mm, 8 mm high. Drawings: OptiFuse MIDA Rev N, Littelfuse 0498 REV07272021")
  (attr through_hole)
  (fp_text reference "REF**" (at 0 -7.5) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
  (fp_text value "MIDI" (at 0 7.5) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))

@@ -82,6 +82,7 @@ export const RATINGS: Rating[] = [
   chip(/TPD6S300A/, "TI SLVSEL8, June 2018", [/^VPWR$/, 4.5, 5], [/^(C_CC[12]|RPD_G[12])$/, 5.5, 24], [/^C_SBU[12]$/, 4.3, 24], [/^CC[12]$/, 5.5, 6], [/^SBU[12]$/, 4.3, 6], [/^D[12]$/, 5.5, 6], [/^(~\{FLT\}|FLT)$/, 5.5, 6], [/^VBIAS$/, undefined, 24]),
   // Converters and regulators
   chip(/LM5164/, "TI SNVSAU4D, February 2026", [/^(VIN|EN\/UVLO|SW)$/, 100, 100], [/^(FB|RON)$/, undefined, 5.5], [/^BST$/, undefined, 105.5], [/^BST$/, undefined, 5.5, /^SW$/], [/^PGOOD$/, undefined, 14]),
+  chip(/LM5013/, "TI SNVSCB3, October 2022", [/^(VIN|EN\/UVLO|SW)$/, 100, 100], [/^(FB|RON)$/, undefined, 5.5], [/^BST$/, undefined, 105.5], [/^BST$/, undefined, 5.5, /^SW$/], [/^PGOOD$/, undefined, 14]),
   chip(/LM5145/, "TI SNVSAI4B, November 2020", [/^(VIN|SW|ILIM|EN\/UVLO)$/, 75, 105], [/^VCC$/, 13, 14], [/^PGOOD$/, 13, 14], [/^(FB|COMP|SS\/TRK|RT)$/, undefined, 6], [/^BST$/, 88, 115], [/^BST$/, 13, 14, /^SW$/]),
   chip(/TPS56C215/, "TI SLVSD05H, June 2025", [/^VIN$/, 17, 20], [/^SW$/, undefined, 19], [/^(EN|SS|MODE|FB|PGOOD)$/, undefined, 6.5], [/^VREG5$/, undefined, 6], [/^BOOT$/, undefined, 25.5], [/^BOOT$/, undefined, 6.5, /^SW$/]),
   chip(/TPS629210/, "TI SLVSGE0B, January 2022", [/^VIN$/, 17, 18], [/^(EN|PG)$/, undefined, 18], [/^(VOS|FB\/VSET)$/, undefined, 6], [/^SW$/, undefined, 0.3, /^VIN$/]),
@@ -132,13 +133,18 @@ export const RATINGS: Rating[] = [
   chip(/TMP102/, "TI SBOS397I, June 2024", [/^V\+$/, 3.6, 4]),
   // Its IN+, IN- and OUT may be 0.3 V above V+, or more at 10 mA at most. That needs a person, so they stay "not checked".
   chip(/TLV1805/, "TI SNOSD50A, January 2020", [/^V\+$/, 40, 42], [/^SHDN$/, undefined, 5.5]),
+  // Inputs as on the TLV1805. The outputs are open drain.
+  chip(/TLV170[14]/, "TI SBOS589D, June 2015", [/^V\+$/, 36, 40]),
   chip(/INA290/, "TI SBOS961C", [/^V\+$/, 20, 22], [/^[+-]$/, 120, 122]),
   chip(/INA180/, "TI SBOS741H, July 2022", [/^V\+$/, 5.5, 6], [/^[+-]$/, 26, 26]),
   chip(/MSPM0L1306/, "TI SLASEX0D, January 2024", [/^VDD$/, undefined, 4.1]),
   chip(/STM32G0B1/, "ST DS13560 Rev 6, February 2026", [/^(VDD|VDDIO2|VBAT)$/, undefined, 4]),
+  chip(/STM32H723/, "ST DS13313 Rev 5, May 2025", [/^(VDD|VDDA|VBAT)$/, 3.6, 4]),
   chip(/STM32C031/, "ST DS13867 Rev 4, January 2024", [/^VDD$/, 3.6, 4]),
   chip(/ISM330DHCX/, "ST DS13012 Rev 7, November 2020", [/^(VDD|VDDIO)$/, 3.6, 4.8]),
   chip(/24LC512/, "Microchip DS21754M", [/^VCC$/, undefined, 6.5]),
+  chip(/24AA02E48T/, "Microchip DS20002124F", [/^V_\{CC\}$/, 5.5, 6.5]),
+  chip(/W25Q128JV/, "Winbond W25Q128JV Revision J, April 2024", [/^VCC$/, 3.6, 4.6]),
   chip(/24AA02/, "Microchip DS21709J", [/^VCC$/, undefined, 6.5]),
   // CAN and Ethernet
   chip(/TCAN1042HGVDRQ1/, "TI SLLSES9D, October 2021", [/^VDD$/, 5.5, 7], [/^VIO$/i, 5.5, 7], [/^CAN[HL]$/, undefined, 70]),
@@ -157,6 +163,7 @@ export const RATINGS: Rating[] = [
   fet(/CSD17578Q5A/, "TI SLPS526", 30, 20),
   fet(/CSD17573Q5B/, "TI SLPS492B, April 2017", 30, 20),
   fet(/CSD19532Q5B/, "TI SLPS414B, May 2017", 100, 20),
+  fet(/IPT015N10N5/, "Infineon IPT015N10N5 Rev. 2.4, May 2023", 100, 20),
   fet(/CSD19537Q3/, "TI SLPS549B, November 2022", 100, 20),
   fet(/CSD18510Q5B/, "TI SLPS632, March 2017", 40, 20),
   fet(/NTR4003N/, "onsemi NTR4003N/D Rev. 6, January 2026", 30, 20),
@@ -180,6 +187,9 @@ export const RATINGS: Rating[] = [
   npn(/MMBTA42/, "onsemi MMBTA42LT1/D Rev. 15, September 2026", 300, 6),
   // Diodes: reverse voltage. BAV99W goes by pin number: KiCad's symbol calls its anode, pin 1, "K"
   diode(/FSV20100V/, "onsemi FSV20100V/D Rev. 4, September 2024", 100),
+  diode(/SS510/, "Microdiode SS52C to SS5200C Rev. 2024A3", 100),
+  diode(/PDS5100H/, "Diodes DS30471 Rev. 25", 100),
+  diode(/ES5D/, "Hongjiacheng ES5AC to ES5JC Rev. 2.0", 200),
   diode(/BAV21WS/, "Diodes DS30119 Rev. 24", 200),
   diode(/BAV21W(?!S)/, "Diodes DS12024 Rev. 25", 200),
   diode(/BAT54WS/, "Diodes DS30098 Rev. 14", 30),
@@ -213,6 +223,11 @@ export const RATINGS: Rating[] = [
   clamp(/SMBJ58A/, "Vishay 88392, January 2024", 58),
   { value: /SMBJ58CA/, sheet: "Vishay 88392, January 2024", limits: [{ pin: /^A1$/, to: /^A2$/, use: 58 }, { pin: /^A2$/, to: /^A1$/, use: 58 }] },
   clamp(/SMF58A/, "MCC SMF series Rev. 4-1, July 2024", 58),
+  { value: /8.0SMDJ51CA/, sheet: "Littelfuse 8.0SMDJ, 10 June 2019", limits: [{ pin: /^A1$/, to: /^A2$/, use: 51 }, { pin: /^A2$/, to: /^A1$/, use: 51 }] },
+  { value: /8.0SMDJ54CA/, sheet: "Littelfuse 8.0SMDJ, 10 June 2019", limits: [{ pin: /^A1$/, to: /^A2$/, use: 54 }, { pin: /^A2$/, to: /^A1$/, use: 54 }] },
+  clamp(/5.0SMDJ18A/, "DOWO 5.0SMDJ series, no revision printed", 18),
+  clamp(/SP0503BAHT/, "Tech Public SP0503BAHTG, no revision printed", 5.5),
+  { value: /PESD2CANFD24LT/, sheet: "Nexperia PESD2CANFD24LT-Q, 19 July 2022", limits: [{ pin: /^A[12]$/, use: 24 }] },
   // Opto emulator. By pin number: 1 and 2 are the light, 4 and 3 collector and emitter
   { value: /ISOM8110/, numbered: true, sheet: "TI SLLSFS9G, September 2025", limits: [{ pin: /^2$/, to: /^1$/, max: 7 }, { pin: /^4$/, to: /^3$/, max: 80 }, { pin: /^3$/, to: /^4$/, max: 7 }] },
   { value: /NUP4114/, sheet: "onsemi NUP4114/D Rev. 8, December 2021", limits: [{ pin: /^(I\/O[12]|VBUS)$/, use: 5.5 }] },
@@ -226,7 +241,11 @@ export const RATINGS: Rating[] = [
   bzt52c(/BZT52C12(?!S)/, 8, 11.4, 12.7),
   bzt52c(/BZT52C15(?!S)/, 10.5, 13.8, 15.6),
   zener(/MMBZ5232BS/, "Diodes DS31039 Rev. 15", 3, 5.32, 20, TWO),
+  zener(/BZT52B6V2S/, "MSKSEMI BZT52B series, no revision printed", 4, 6.08, 5),
   // Connectors: volts between neighbours
   { value: /USB4105/, connector: true, sheet: "GCT USB4105 specification Rev A3, 27 February 2023", limits: [{ use: 48, max: 48 }] },
   { value: /SM\d+B-GHS/, connector: true, sheet: "JST GH connector catalogue page, no revision printed", limits: [{ use: 50, max: 50 }] },
+  { value: /XT90PW-M/, connector: true, sheet: "Amass XT90PW-M Ver. 2026V0E", limits: [{ use: 150, max: 150 }] },
+  { value: /XT30PW.2.2.-M/, connector: true, sheet: "Amass XT30PW(2+2)-M product specification", limits: [{ use: 500, max: 500 }] },
+  { value: /XT90PW.2.2.-M/, connector: true, sheet: "Amass XT90PW(2+2)-M product specification", limits: [{ use: 500, max: 500 }] },
 ];

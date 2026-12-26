@@ -19,9 +19,9 @@
 [let TOLL "Package_TO_SOT_SMD:Infineon_PG-HSOF-8-1"]
 [let SHUNT "nerv:R_Shunt_Vishay_WSK2512_T2.21mm_S1.70"]
 [let XT30 "nerv:AMASS_XT30PW22_M"]
-[let XT90 "Connector_AMASS:AMASS_XT90PW-M_1x02_P10.90mm_Horizontal"]
-[let XT9022 "nerv:AMASS_XT90PW22_M"]   ;; land from the first nerv, still to be compared with Amass' drawing by somebody else
-[let COIL "Inductor_SMD:L_Bourns_SRP1245A"]   ;; drawn for the 1245A, the 1265A has the same outline: still to be compared
+[let XT90 "nerv-pro:AMASS_XT90PW_M_2026"]   ;; KiCad's land with the larger holes of Amass' 2026 sheet
+[let XT9022 "nerv-pro:AMASS_XT90PW22_M"]   ;; compared with Amass' drawing 2026-12-26, + and - were swapped before
+[let COIL "Inductor_SMD:L_Bourns_SRP1245A"]   ;; drawn for the 1245A, the same land as Bourns gives for the 1265A
 [let SON8 "Package_TO_SOT_SMD:TDSON-8-1"]
 
 ;; a part and its connections; pins is flat: #["pin" "net" "pin" "net" ...]
@@ -38,13 +38,13 @@
 [let shunt [fn [ref val a b sa sb] [part ref "Device:R_Shunt" val SHUNT #["1" a "4" b "2" sa "3" sb]]]]
 ;; CSD19532Q5B: the brakes and every transistor that charges something.
 [let son [fn [ref what g s d] [part ref "Transistor_FET:CSD19532Q5B" [str "CSD19532Q5B 100V 4.9mR (" what ")"] SON8 #["1" s "2" s "3" s "4" g "5" d]]]]
-[let bulk [fn [ref net] [part ref "Device:C_Polarized" "27u 100V polymer" CP10 #["1" net "2" "GND"]]]]
+[let bulk [fn [ref net] [part ref "Device:C_Polarized" "47u 100V polymer 35mR (APAQ 101AVHA470M1012)" CP10 #["1" net "2" "GND"]]]]
 
 ;; ==== pack in: XT90, fuse, clamps, ideal diode out of two ====
 ;; THE CHARGING MINUS MUST NEVER BE JOINED TO GND HERE (it would bypass the battery's own protection).
 ;; Pad 1 is -, pad 2 is +, as on nerv's XT60: signs in KiCad's Amass footprint, to be checked on the part.
 [part "J1" "Connector_Generic:Conn_01x02" "XT90PW-M pack in (1 -, 2 +)" XT90 #["1" "GND" "2" "VIN_RAW"]]
-[part "F1" "Device:Fuse" "Littelfuse 0998080 MIDI 80A 70VDC bolted (breaks 2500A)" "nerv-pro:Fuse_MIDI_M5_DRAFT" #["1" "VIN_RAW" "2" "VIN_F"]]
+[part "F1" "Device:Fuse" "MIDI 80A 58VDC bolted (JDT 0498080.J, breaks 2500A)" "nerv-pro:Fuse_MIDI_30mm_M5" #["1" "VIN_RAW" "2" "VIN_F"]]
 [part "D1" "Device:D_TVS" "8.0SMDJ51CA (input clamp, pack side: never above the pack's 50.4 V)" "Diode_SMD:D_SMC"
   #["1" "VIN_F" "2" "GND"]]
 [part "D79" "Device:D_TVS" "8.0SMDJ54CA (input clamp, breaker side)" "Diode_SMD:D_SMC"
@@ -55,7 +55,7 @@
 [cfp "C59" "2.2u 100V X7R" C1210 "VIN" "GND"]
 [cfp "C60" "2.2u 100V X7R" C1210 "VIN" "GND"]
 ;; Six polymer capacitors, four before the breaker and two behind it, hold the peak when a dead short at a plug is cut (simulated: README.md).
-;; The two behind the breaker matter most: without them the bus reaches 96 V, with them 71, with one of them loose 80.
+;; The two behind the breaker matter most: without them the bus reaches 96 V, with them 69, with one of them loose 79.
 [bulk "C71" "VIN"]
 [bulk "C72" "VIN"]
 [bulk "C73" "VIN"]
@@ -111,7 +111,7 @@
 [r "R163" "27k (latch-off, empties C3)" "HS_TMR" "GND"]
 [r "R5" "4.99k (RIMON)" "HS_IMON" "GND"]
 [rhv "R108" "10k (a dead U2 can't lift +3V3 through the MCU)" "HS_IMON" "HS_IMA"]
-[c "C4" "1n" "HS_IMA" "GND"]
+[c "C4" "1n 50V X7R" "HS_IMA" "GND"]
 [cfp "C5" "1u 25V (CBST)" C0603 "HS_BST" "VBUS48"]
 [r "R6" "10 (PU)" "HS_PU" "HS_G"]
 [r "R7" "10 (PD)" "HS_PD" "HS_G"]
@@ -144,10 +144,10 @@
 ;; 187k / 11k = 1 : 18, 2.80 V at 50.4 V.
 [rhv "R14" "187k 1%" "VBUS48" "VBUS_ADC"]
 [r "R15" "11k 1%" "VBUS_ADC" "GND"]
-[c "C6" "10n" "VBUS_ADC" "GND"]
+[c "C6" "10n 50V X7R" "VBUS_ADC" "GND"]
 [rhv "R91" "187k 1%" "VIN" "VIN_ADC"]
 [r "R92" "11k 1%" "VIN_ADC" "GND"]
-[c "C49" "10n" "VIN_ADC" "GND"]
+[c "C49" "10n 50V X7R" "VIN_ADC" "GND"]
 [r "R173" "10k (a shorted R14 can't lift +3V3 through the MCU)" "VBUS_ADC" "VBUS_ADM"]
 [r "R174" "10k (a shorted R91 can't lift +3V3 through the MCU)" "VIN_ADC" "VIN_ADM"]
 [part "D3" "Device:D_TVS" "8.0SMDJ54CA (bus clamp)" "Diode_SMD:D_SMC"
@@ -177,10 +177,10 @@
 [flag "PF6" "BRK_12"]
 [rhv "R114" "100k 1%" "BRK_12" "BRK_VS"]
 [r "R115" "20k 1%" "BRK_VS" "GND"]
-[c "C65" "10n" "BRK_VS" "GND"]
+[c "C65" "10n 50V X7R" "BRK_VS" "GND"]
 [part "R95" "Device:R" "200k 0.1% 10ppm 0805" R0805 #["1" "VBUS48" "2" "BRK_S"]]
 [part "R96" "Device:R" "21.0k 0.1% 25ppm" R0603 #["1" "BRK_S" "2" "GND"]]
-[c "C55" "22p C0G" "BRK_S" "GND"]
+[c "C55" "22p 50V C0G" "BRK_S" "GND"]
 [rhv "R97" "10M (hysteresis)" "BRK_O" "BRK_S"]
 [part "U21" "Reference_Voltage:LM4050xEM3-5.0" "LM4050AIM3-5.0 0.1%" "Package_TO_SOT_SMD:SOT-23" #["1" "BRK_REF" "2" "GND" "3" "GND"]]   ; pin 3: open or on pin 2 (LM4050-N sheet)
 [r "R98" "49.9k" "BRK_12" "BRK_REF"]
@@ -205,10 +205,10 @@
 [flag "PF36" "BRK2_12"]
 [rhv "R214" "100k 1%" "BRK2_12" "BRK2_VS"]
 [r "R215" "20k 1%" "BRK2_VS" "GND"]
-[c "C165" "10n" "BRK2_VS" "GND"]
+[c "C165" "10n 50V X7R" "BRK2_VS" "GND"]
 [part "R195" "Device:R" "200k 0.1% 10ppm 0805" R0805 #["1" "VBUS48" "2" "BRK2_S"]]
 [part "R196" "Device:R" "21.0k 0.1% 25ppm" R0603 #["1" "BRK2_S" "2" "GND"]]
-[c "C155" "22p C0G" "BRK2_S" "GND"]
+[c "C155" "22p 50V C0G" "BRK2_S" "GND"]
 [rhv "R197" "10M (hysteresis)" "BRK2_O" "BRK2_S"]
 [part "U41" "Reference_Voltage:LM4050xEM3-5.0" "LM4050AIM3-5.0 0.1%" "Package_TO_SOT_SMD:SOT-23" #["1" "BRK2_REF" "2" "GND" "3" "GND"]]
 [r "R198" "49.9k" "BRK2_12" "BRK2_REF"]
@@ -252,14 +252,14 @@
     [r [str "R" [+ 109 k]] rlatch [str p "_TMR"] "GND"]
     [r [str "R" [+ 103 k]] rimon [str p "_IMON"] "GND"]
     [rhv [str "R" [+ 112 k]] "10k (chip to MCU)" [str p "_IMON"] [str p "_IMA"]]
-    [c [str "C" [+ 101 k]] "1n" [str p "_IMA"] "GND"]
+    [c [str "C" [+ 101 k]] "1n 50V X7R" [str p "_IMA"] "GND"]
     [cfp [str "C" [+ 102 k]] "1u 25V (CBST)" C0603 [str p "_BST"] [str p "_SRC"]]
     [r [str "R" [+ 104 k]] "150k (PU slew)" [str p "_PU"] [str p "_GB"]]
     [r [str "R" [+ 105 k]] "10 (PD fast-off)" [str p "_PD"] [str p "_GB"]]
     [cfp [str "C" [+ 104 k]] "10n 100V X7R (gate slew)" C0603 [str p "_GB"] "GND"]
     [part [str "U" [+ 30 n]] "74xGxx:74AUP1G74" "SN74AUP1G74DCUR" "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
        #["1" "PP_CLK" "2" [str p "_NCH"] "3" [str p "_ON"] "4" "GND" "6" "+3V3" "7" [str p "_OFF"] "8" "+3V3"]]
-    [c [str "C" [+ 106 k]] "100n" "+3V3" "GND"]
+    [c [str "C" [+ 106 k]] "100n 16V" "+3V3" "GND"]
     [r [str "R" [+ 127 k]] "100k (off unless EN is high)" [str p "_OFF"] [str p "_EN"]]
     [rhv [str "R" [+ 128 k]] "10k (chip to flip-flop)" [str p "_FLT"] [str p "_OFF"]]
     [r [str "R" [+ 129 k]] "10k (not charged unless U30 says so)" "+3V3" [str p "_NCH"]]
@@ -339,14 +339,14 @@
 [part "U30" "Comparator:LM2901" "TLV1704AIPWR" "Package_SO:TSSOP-14_4.4x5mm_P0.65mm"
   #["3" "+5V" "12" "GND" "4" "P1_DIV" "5" "VBUS_CMP" "2" "P1_NCH" "6" "P2_DIV" "7" "VBUS_CMP" "1" "P2_NCH"
     "8" "P3_DIV" "9" "VBUS_CMP" "14" "P3_NCH" "10" "P4_DIV" "11" "VBUS_CMP" "13" "P4_NCH"]]
-[c "C75" "100n" "+5V" "GND"]
+[c "C75" "100n 25V" "+5V" "GND"]
 [rhv "R184" "10k (a shorted R14 can't lift +5V through U30)" "VBUS_ADC" "VBUS_CMP"]
 [part "U38" "Comparator:LMV331" "TLV1701AIDBVR (waist)" "Package_TO_SOT_SMD:SOT-23-5" #["5" "+5V" "2" "GND" "3" "P5_DIV" "1" "VBUS_CMP" "4" "P5_NCH"]]
-[c "C99" "100n" "+5V" "GND"]
+[c "C99" "100n 25V" "+5V" "GND"]
 
 ;; ==== the head's supply: 16.8 V, 2 A, ahead of the breaker ====
 ;; F2 is nerv's fuse family at 2 A (it draws 1.05 A at 36 V). U40 shorted would put 48 V on the head's contact 270: D48 holds it at 29 V at most until F2 opens.
-[part "F2" "Device:Fuse" "SCHURTER UMT-H 3403.0277.23 2A time-lag, 125 VDC, breaks 1500 A" "nerv:Fuse_Schurter_UMT-H" #["1" "VIN" "2" "PC48"]]
+[part "F2" "Device:Fuse" "2A slow 125 VDC 2410 (Bel 0680L2000)" "nerv:Fuse_Bel_0680L_2410" #["1" "VIN" "2" "PC48"]]
 [flag "PF37" "PC48"]
 [part "U40" "Regulator_Switching:LM5164DDA" "LM5013DDAR 100V 3.5A (head 16.8 V; same pins as the LM5164)" "Package_SO:Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm"
   #["2" "PC48" "3" "HD_EN" "4" "HD_RON" "1" "GND" "9" "GND" "7" "HD_BST" "8" "HD_SW" "5" "HD_FB" "6" "HD_PG"]]
@@ -367,7 +367,7 @@
 [cfp "C105" "4.7n 100V X7R (COT ripple Ca)" C0603 "HD_RIPP" "HEAD_16V8"]
 [c "C106" "470p 50V C0G (COT ripple Cb)" "HD_RIPP" "HD_FB"]
 [r "R212" "100k" "+3V3" "HD_PG"]
-[part "D48" "Device:D_Zener" "8.0SMDJ18A (head clamp)" "Diode_SMD:D_SMC" #["1" "HEAD_16V8" "2" "GND"]]
+[part "D48" "Device:D_Zener" "5.0SMDJ18A (head clamp)" "Diode_SMD:D_SMC" #["1" "HEAD_16V8" "2" "GND"]]
 [part "J2" "Connector_Generic:Conn_01x02" "16.8 V to the head, Nano-Fit RA (Molex 105313): 1 16.8V, 2 GND" "Connector_Molex:Molex_Nano-Fit_105313-xx02_1x02_P2.50mm_Horizontal" #["1" "HEAD_16V8" "2" "GND"]]
 
 ;; ==== STOP: hardware latch. Button sets it, power-on sets it, only the MCU arms it ====
@@ -380,11 +380,11 @@
 ;; (SCES794G table 8-1); then Q40 would let go and the motors could be armed while charging.
 [part "U4" "74xGxx:74AUP1G74" "SN74AUP1G74DCUR" "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
   #["1" "GND" "2" "GND" "6" "STOP_CLR" "7" "STOP_PRE" "5" "STOP_Q" "3" "STOP_QN" "8" "+3V3" "4" "GND"]]
-[c "C10" "100n" "+3V3" "GND"]
+[c "C10" "100n 16V" "+3V3" "GND"]
 [r "R170" "1k (Q7 wins against a dead U4 or U7)" "STOP_SW" "STOP_CLR"]
 [r "R17" "10k (E-stop ~CLR pull-up)" "+3V3" "STOP_CLR"]
 ;; On the button's side of R170, so Q7 empties it at once and the stop isn't slower.
-[c "C11" "1u (power-on stop ~CLR)" "STOP_SW" "GND"]
+[c "C11" "1u 16V (power-on stop ~CLR)" "STOP_SW" "GND"]
 ;; STOP button: off-board on J4 (NC loop -> Q7 -> STOP_CLR).
 [r "R18" "10k (MCU arm ~PRE pull-up)" "+3V3" "STOP_PRE"]
 [part "Q6" "Transistor_FET:2N7002" "NTR4003NT1G (STOP kill; on-resistance specified at 2.5 V gate)" "Package_TO_SOT_SMD:SOT-23"
@@ -408,7 +408,7 @@
 [rhv "R20" "100k" "VIN_BK" "BK1_EN"]
 [r "R21" "32.4k" "BK1_EN" "GND"]
 [r "R22" "61.9k" "BK1_RON" "GND"]
-[c "C13" "2.2n" "BK1_BST" "BK1_SW"]
+[c "C13" "2.2n 50V X7R" "BK1_BST" "BK1_SW"]
 [part "L1" "Device:L" "47u 1.2A (SRN6045TA-470M)" "Inductor_SMD:L_Bourns_SRN6045TA"
   #["1" "BK1_SW" "2" "+5V_BK"]]
 [r "R23" "100k" "+5V_BK" "BK1_FB"]
@@ -430,7 +430,7 @@
   #["1" "BK2_SW" "2" "+3V3"]]
 [r "R26" "100k" "+3V3" "BK2_FB"]
 [r "R27" "22.1k" "BK2_FB" "GND"]
-[c "C16" "10p" "+3V3" "BK2_FB"]
+[c "C16" "10p 50V C0G" "+3V3" "BK2_FB"]
 [cfp "C17" "10u 10V" C0805 "+5V" "GND"]
 [cfp "C18" "22u 10V" C0805 "+3V3" "GND"]
 [flag "PF7" "+3V3"]
@@ -457,25 +457,25 @@
     "77" "BTN_PWR"
     "62" "CAN_STBY"
     "31" "P5_IMA" "2" "P5_ENM" "42" "P5_NCH" "44" "P5_OFF" "32" "BRK2_OK" "33" "BRK2_VS" "45" "CHG_PG" "55" "CANX5_CS"]]
-[c "C19" "100n" "+3V3" "GND"]
-[c "C20" "100n" "+3V3" "GND"]
-[c "C21" "100n" "+3V3" "GND"]
-[c "C22" "100n" "+3V3" "GND"]
-[c "C23" "100n" "+3V3" "GND"]
-[cfp "C24" "4.7u" C0805 "+3V3" "GND"]
+[c "C19" "100n 16V" "+3V3" "GND"]
+[c "C20" "100n 16V" "+3V3" "GND"]
+[c "C21" "100n 16V" "+3V3" "GND"]
+[c "C22" "100n 16V" "+3V3" "GND"]
+[c "C23" "100n 16V" "+3V3" "GND"]
+[cfp "C24" "4.7u 16V" C0805 "+3V3" "GND"]
 [part "FB2" "Device:FerriteBead_Small" "600R@100MHz" "Inductor_SMD:L_0603_1608Metric"
   #["1" "+3V3" "2" "VDDA"]]
-[c "C25" "1u" "VDDA" "GND"]
-[c "C26" "100n" "VDDA" "GND"]
+[c "C25" "1u 16V" "VDDA" "GND"]
+[c "C26" "100n 16V" "VDDA" "GND"]
 [flag "PF8" "VDDA"]
 [cfp "C27" "2.2u 10V X7R" C0603 "VCAP1" "GND"]
 [cfp "C28" "2.2u 10V X7R" C0603 "VCAP2" "GND"]
-[c "C29" "100n" "NRST" "GND"]
+[c "C29" "100n 50V X7R" "NRST" "GND"]
 [r "R28" "10k" "BOOT0" "GND"]
 [part "Y1" "Device:Crystal_GND24" "25MHz" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
   #["1" "HSE_IN" "3" "HSE_OUT" "2" "GND" "4" "GND"]]
-[c "C30" "10p" "HSE_IN" "GND"]
-[c "C31" "10p" "HSE_OUT" "GND"]
+[c "C30" "10p 50V C0G" "HSE_IN" "GND"]
+[c "C31" "10p 50V C0G" "HSE_OUT" "GND"]
 [r "R29" "2.2k" "+3V3" "I2C_SCL"]
 [r "R30" "2.2k" "+3V3" "I2C_SDA"]
 ;; SWD on front-side pads (outward-facing in Rose chest bay): TC2030 land
@@ -495,9 +495,9 @@
 [xcvr "U8" 1]
 [xcvr "U9" 2]
 [xcvr "U17" 3]
-[c "C32" "100n" "+5V" "GND"]
-[c "C33" "100n" "+5V" "GND"]
-[c "C34" "100n" "+5V" "GND"]
+[c "C32" "100n 25V" "+5V" "GND"]
+[c "C33" "100n 25V" "+5V" "GND"]
+[c "C34" "100n 25V" "+5V" "GND"]
 [r "R31" "10k" "CAN_STBY" "GND"]
 
 [let canx [fn [ref x y cs h l cx]
@@ -507,20 +507,20 @@
         "10" "SPI_SCK" "11" "SPI_MOSI" "12" "SPI_MISO" "13" cs]]
     [part x "nerv:TCAN1044AV_DRB" "TCAN1044AVDRBRQ1 (LCSC C3234119)" "Package_SON:VSON-8-1EP_3x3mm_P0.65mm_EP1.65x2.4mm"
       #["1" [str ref "_TXCAN"] "4" [str ref "_RXCAN"] "8" "CAN_STBY" "5" "+3V3" "3" "+5V" "2" "GND" "9" "GND" "7" h "6" l]]
-    [c cx "100n" "+5V" "GND"]
+    [c cx "100n 25V" "+5V" "GND"]
     [part y "Device:Crystal_GND24" "40MHz" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
       #["1" [str y "_OSC1"] "3" [str y "_OSC2"] "2" "GND" "4" "GND"]]
     [c [str "C" y "A"] "10p" [str y "_OSC1"] "GND"]
     [c [str "C" y "B"] "10p" [str y "_OSC2"] "GND"]]]]
 [canx "U18" "U29" "Y4" "CANX4_CS" "P4_CANH" "P4_CANL" "C91"]
-[c "C35" "100n" "+3V3" "GND"]
-[c "C38" "100n" "+5V" "GND"]
+[c "C35" "100n 16V" "+3V3" "GND"]
+[c "C38" "100n 25V" "+5V" "GND"]
 [r "R32" "10k" "+3V3" "CANX_INT"]
 [r "R33" "10k" "+3V3" "CANX4_CS"]
 ;; the fifth bus: about 3.40 dollars of parts
 [canx "U43" "U44" "Y5" "CANX5_CS" "P5_CANH" "P5_CANL" "C107"]
-[c "C108" "100n" "+3V3" "GND"]
-[c "C109" "100n" "+5V" "GND"]
+[c "C108" "100n 16V" "+3V3" "GND"]
+[c "C109" "100n 25V" "+5V" "GND"]
 [r "R213" "10k" "+3V3" "CANX5_CS"]
 
 ;; ==== USB-C: link to the computer, logic power (5 V), DFU / mass storage ====
@@ -540,17 +540,17 @@
 
 [part "U25" "Memory_Flash:W25Q128JVS" "W25Q128JVSIQ (16 MB black box)" "Package_SO:SOIC-8_5.3x5.3mm_P1.27mm"
   #["1" "FL_CS" "6" "FL_SCK" "5" "FL_MOSI" "2" "FL_MISO" "3" "+3V3" "7" "+3V3" "8" "+3V3" "4" "GND"]]
-[c "C67" "100n" "+3V3" "GND"]
+[c "C67" "100n 16V" "+3V3" "GND"]
 [r "R63" "10k" "+3V3" "FL_CS"]
 [part "U26" "Sensor_Motion:ISM330DHCX" "ISM330DHCXTR (near centre, axes in silk)" "Package_LGA:LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y"
   #["13" "SPI_SCK" "14" "SPI_MOSI" "1" "IMU_SDO" "12" "IMU_CS" "4" "IMU_INT" "8" "+3V3" "5" "+3V3" "6" "GND" "7" "GND" "2" "GND" "3" "GND"]]
 [r "R72" "33" "IMU_SDO" "SPI_MISO"]
-[c "C68" "100n" "+3V3" "GND"]
-[c "C69" "100n" "+3V3" "GND"]
+[c "C68" "100n 16V" "+3V3" "GND"]
+[c "C69" "100n 16V" "+3V3" "GND"]
 [r "R64" "10k" "+3V3" "IMU_CS"]
 [part "U27" "Memory_EEPROM:24AA02E-OT" "24AA02E48T-I/OT (board ID: SN, rev, cal; EUI-48 = MAC)" "Package_TO_SOT_SMD:SOT-23-5"
   #["1" "I2C_SCL" "3" "I2C_SDA" "4" "+3V3" "2" "GND"]]
-[c "C70" "100n" "+3V3" "GND"]
+[c "C70" "100n 16V" "+3V3" "GND"]
 
 ;; ==== stop and switch-on button ====
 ;; NC fail-safe e-stop (STOP_NC): closed loop to GND holds Q7 OFF -> STOP_CLR stays HIGH via R17 (armed/OK).
