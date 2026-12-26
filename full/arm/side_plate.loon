@@ -1,0 +1,13 @@
+; rook full arm: side plate. Flat. Two per arm, front and rear, FOUR SAME PARTS per robot. Hangs on the second shoulder motor's output (front) or the bearing pin (rear) and is screwed to the edge of J3's ring.
+; FRAME     arm frame, see lib.loon. Drawn as the front one; the rear one is turned 180 degrees about z.
+; METAL     7075-T6 sheet, 4 mm, no folds. Folding 5083 was tried and fails: beside the motor there is only room for a strip 21 wide. DO NOT MAKE, NOT RELEASED: calculated only.
+; PLACE     the strip lies between two of J3's lugs, 0.5 from its body
+; SCREWS    top: 6x M4x20 countersunk + 3 pins 4 mm. Front: through 11 mm of spacers, 5 go in (6 is all there is). Rear: M4x8 into the pin's flange. Bottom: 2x M5x16 countersunk into the ring's edge, 12 go in. M4 would slip there
+[use shared.robstride [RS03_OUT_PTS RS03_PIN_PTS]]
+[use full.arm.lib [arc bar hx]]
+[let XI 41.5] [let XO 45.5]
+[let outline [flatten #[#[#[-10.5 -114.0] #[10.5 -114.0]] [arc 22.5 -58.0 12.0 180.0 141.0 8] #[#[21.0 -40.0]] [arc 0.0 0.0 22.0 -10.0 190.0 40] #[#[-21.0 -40.0]] [arc -22.5 -58.0 12.0 39.0 0.0 8]]]]
+[let low #[#[-4.9 -110.0] #[4.9 -110.0]]]
+[let cuts [union [union [hx RS03_OUT_PTS 4.5 30.0 60.0] [hx RS03_PIN_PTS 4.0 30.0 60.0]] [union [hx RS03_OUT_PTS 8.4 43.3 60.0] [union [hx low 5.3 30.0 60.0] [hx low 9.6 42.9 60.0]]]]]
+[pub let side [difference cuts [bar outline XI XO]]]
+[root side "al7075"]

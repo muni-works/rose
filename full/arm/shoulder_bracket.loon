@@ -1,0 +1,28 @@
+; rook full arm: shoulder bracket. One folded sheet: base on the first shoulder motor's output, front leg carries the second shoulder motor (RS03), rear leg holds the bush opposite it.
+; One per arm, SAME PART left and right (symmetric in z).
+; FRAME     x forward, y along the first shoulder axis, away from the body, z across. Origin = middle of the shoulder. The first motor's mounting face is at y -77.3 (PROVISIONAL, waits for the new chest), the chest plate on it is 6 thick, its opening 56 in radius.
+; METAL     5083-O or H111 sheet (yield 125 MPa counted). Cut flat, then folded. DO NOT MAKE, NOT RELEASED: calculated only, no flat pattern yet.
+; SHEET     6 mm, 2 folds, inside radius 8
+; SCREWS    6x M4x16 cap head on hard washers 9 wide, 0.8 thick (without them the heads press into the soft sheet) + 3 pins 4 mm into the first motor through a 5 mm spacer, 4.2 go in (6 is all there is). 8x M4x12 countersunk through the front leg into the second motor, 6 go in (8 there), tightened less: 3 N.m
+; BUSH      plastic, 20 inside, 23 outside, 6 long, in the rear leg
+[use shared.robstride #[RS03_OUT_PTS RS03_PIN_PTS RS03_FRONT_PTS]]
+[use full.arm.lib [arc flat bar rrect cyx cyy hx hy]]
+[let T 6.0] [let RI 8.0] [let RO 14.0]
+[let XF 28.0] [let XR -27.1] [let FACE -77.3] [let YB [+ FACE 7.5]]        ; inside of the front leg = motor's face, inside of the rear leg, underside of the base
+[let yc [+ [+ YB T] RI]]
+; the bent strip seen along z
+[let profile [flat [flatten #[
+  #[#[[- XR T] 60.0] #[[- XR T] yc]] [slice [arc [+ XR RI] yc RO 180.0 270.0 16] 1 17]
+  [arc [- XF RI] yc RO 270.0 360.0 16] #[#[[+ XF T] 60.0] #[XF 60.0]]
+  [arc [- XF RI] yc RI 360.0 270.0 16] [arc [+ XR RI] yc RI 270.0 180.0 16] #[#[XR 60.0]]]] -60.0 60.0]]
+[let W 32.5]                                         ; half width at the base: inside 56 where it turns in the chest
+; front: a 54 ring round the motor's 70 ring. rear: 19 round the bush
+[let front-o [flatten #[#[#[-80.0 [- 0.0 W]]] [arc 0.0 0.0 54.0 -108.0 108.0 48] #[#[-80.0 W]]]]]
+[let rear-o  [flatten #[#[#[-80.0 [- 0.0 W]] #[-52.0 [- 0.0 W]]] [arc 0.0 0.0 19.0 -80.0 80.0 40] #[#[-52.0 W] #[-80.0 W]]]]]
+[let outline [union [bar front-o 5.0 50.0] [bar rear-o -50.0 5.0]]]
+[let cuts [union
+  [union [union [cyx 35.1 20.0 50.0] [hx RS03_FRONT_PTS 4.5 20.0 50.0]] [hx [map [fn [p] p] RS03_FRONT_PTS] 8.4 31.8 40.0]]
+  [union [cyx 11.5 -50.0 -20.0]
+  [union [hy RS03_OUT_PTS 4.5 -90.0 -50.0] [hy RS03_PIN_PTS 4.0 -90.0 -50.0]]]]]
+[pub let bracket [difference cuts [intersection profile outline]]]
+[root bracket "al5083"]

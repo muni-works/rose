@@ -1,0 +1,18 @@
+; rook full arm: elbow plates. Two flat plates with two equal end blocks (small_parts.loon, block) between them make a stiff box from the upper-arm motor's output (J3) down to the elbow. Wires run inside.
+;   leg   outer plate, carries the elbow motor (J4, RS06) on its ring by the front face        back  the plate opposite, ends above the motor
+; One of each per arm. Left and right are cut from the SAME outline, only the countersinks go on the other side.
+; FRAME     arm frame, see lib.loon, left arm. J3's output face at z -107.5, blocks at z -115.5 to -123.5 and -234 to -242, J4's axis along y at z -291, its front face at y 19.5.
+; METAL     7075-T6 sheet, leg 5 mm, back 4 mm, no folds. Folding 5083 was tried and fails when the arm twists. DO NOT MAKE, NOT RELEASED: calculated only.
+; FRONT     above the elbow both plates and the lower block step back: the forearm folds in there at 120 degrees, with both covers. The room is tight, change nothing there without the look program
+; SCREWS    each plate 2x M4x14 countersunk into each block's edge. J4: 8x M3x12 countersunk, 7 go in (8.5 there). Order: upper block onto J3 first, then the plates, then the lower block
+[use shared.robstride [RS06_FRONT_PTS]]
+[use full.arm.lib [arc slab rrect cyy hy]]
+[let YL 19.5] [let YLO 24.5] [let YB -22.0] [let YBO -26.0] [let ZE -291.0]
+[let edge #[#[-11.5 -119.5] #[11.5 -119.5] #[-35.5 -238.0] #[-12.5 -238.0]]]
+[let win [rrect -15.0 15.0 -190.0 -133.0 8.0]]
+[let leg-o [flatten #[#[#[-28.0 -115.5] #[-28.0 -200.0] #[-41.0 -226.0] #[-41.0 -262.0]] [arc 0.0 ZE 44.0 160.0 440.0 80] #[#[6.0 -245.4] #[-4.0 -242.9] #[28.0 -196.0] #[28.0 -115.5]]]]]
+[let back-o #[#[-28.0 -115.5] #[-28.0 -200.0] #[-41.0 -226.0] #[-41.0 -242.0] #[-8.0 -242.0] #[28.0 -196.0] #[28.0 -115.5]]]
+[let ring-cuts [translate 0.0 0.0 ZE [union [cyy 26.1 0.0 40.0] [union [hy RS06_FRONT_PTS 3.4 0.0 40.0] [hy RS06_FRONT_PTS 6.4 [- YLO 1.6] 40.0]]]]]
+[pub let leg [difference [union [union [slab win 0.0 40.0] ring-cuts] [union [hy edge 4.5 0.0 40.0] [hy edge 8.4 [- YLO 2.2] 40.0]]] [slab leg-o YL YLO]]]
+[pub let back [difference [union [slab win -40.0 0.0] [union [hy edge 4.5 -40.0 0.0] [hy edge 8.4 -40.0 [+ YBO 2.2]]]] [slab back-o YBO YB]]]
+[root leg "al7075"] [root back "al7075"]

@@ -1,0 +1,19 @@
+; rook full arm: drawing helpers shared by the parts in this folder.
+; FRAME of the arm parts: mm, x forward, y out along J2 to J4's outside, z up. Origin = middle of the shoulder, arm hanging, so everything on the arm has negative z.
+[let RAD 0.017453292519943295]
+[let segs [fn [v] [map [fn [k] [let a [nth v k]] [let b [nth v [if [= k [- [len v] 1]] 0 [+ k 1]]]] [line [nth a 0] [nth a 1] [nth b 0] [nth b 1]]] [range 0 [len v]]]]]
+[pub let slab [fn [v y0 y1] [extrude 0.0 [- y1 y0] 0.0 [sketch 0.0 y0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 [segs v]]]]]     ; outline in x-z
+[pub let bar  [fn [v x0 x1] [extrude [- x1 x0] 0.0 0.0 [sketch x0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 [segs v]]]]]     ; outline in y-z
+[pub let flat [fn [v z0 z1] [extrude 0.0 0.0 [- z1 z0] [sketch 0.0 0.0 z0 1.0 0.0 0.0 0.0 1.0 0.0 [segs v]]]]]     ; outline in x-y
+; n+1 points on an arc, degrees
+[pub let arc [fn [u v r a0 a1 n] [map [fn [k] [let a [* RAD [+ a0 [/ [* [- a1 a0] k] n]]]] #[[+ u [* r [cos a]]] [+ v [* r [sin a]]]]] [range 0 [+ n 1]]]]]
+; a slot or rounded rectangle, u0..u1 by v0..v1, corner radius r
+[pub let rrect [fn [u0 u1 v0 v1 r] [flatten #[[arc [- u1 r] [- v1 r] r 0.0 90.0 8] [arc [+ u0 r] [- v1 r] r 90.0 180.0 8] [arc [+ u0 r] [+ v0 r] r 180.0 270.0 8] [arc [- u1 r] [+ v0 r] r 270.0 360.0 8]]]]]
+[pub let cyz [fn [r z0 z1] [translate 0.0 0.0 z0 [cylinder-n r [- z1 z0] 96]]]]
+[pub let cyx [fn [r x0 x1] [translate x0 0.0 0.0 [rotate 0.0 90.0 0.0 [cylinder-n r [- x1 x0] 96]]]]]
+[pub let cyy [fn [r y0 y1] [translate 0.0 y0 0.0 [rotate -90.0 0.0 0.0 [cylinder-n r [- y1 y0] 96]]]]]
+; cylinders d wide at pts #[[u v]..]: along x (u = y, v = z), along y (u = x, v = z), along z (u = x, v = y)
+[let u-all [fn [v] [fold [nth v 0] [fn [a b] [union a b]] [slice v 1 [len v]]]]]
+[pub let hx [fn [pts d x0 x1] [u-all [map [fn [p] [translate 0.0 [nth p 0] [nth p 1] [cyx [/ d 2.0] x0 x1]]] pts]]]]
+[pub let hy [fn [pts d y0 y1] [u-all [map [fn [p] [translate [nth p 0] 0.0 [nth p 1] [cyy [/ d 2.0] y0 y1]]] pts]]]]
+[pub let hz [fn [pts d z0 z1] [u-all [map [fn [p] [translate [nth p 0] [nth p 1] 0.0 [cyz [/ d 2.0] z0 z1]]] pts]]]]

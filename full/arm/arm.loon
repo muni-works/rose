@@ -1,0 +1,14 @@
+; rook full arm: the whole arm put together, left arm hanging straight, motors as plain shapes. FOR LOOKING AND CHECKING, not a part.
+[use shared.robstride [rs00-body]]
+[use full.arm.upper_arm [brk-asm plates blocks brk-sp spacers ring-asm pin-asm j1m j2m j3m j4m on-x]]
+[use full.arm.elbow_leg [leg back]] [use full.arm.small_parts [t5]] [use full.arm.forearm [a1 a2 a3 a4]]
+[let y-out [fn [y z o] [translate 0.0 y z [rotate -90.0 0.0 0.0 o]]]]
+[let j5m [translate 0.0 0.0 -392.1 [rotate 180.0 0.0 0.0 rs00-body]]]
+[let j6m [y-out 24.75 -426.5 rs00-body]]
+[let j7m [translate 0.0 0.0 -484.5 [on-x 24.75 rs00-body]]]
+; colours for looking: blue-grey = folded 5083, light = flat 7075, sand = milled 7075, dark = motors
+[material "al5083" 0.36 0.47 0.60 0.85 0.32] [material "al7075" 0.80 0.81 0.83 0.9 0.28] [material "al7075m" 0.78 0.62 0.40 0.85 0.3] [material "motor" 0.05 0.05 0.055 0.3 0.45]
+[root brk-asm "al5083"] [root plates "al7075"] [root leg "al7075"] [root back "al7075"] [root blocks "al7075"]
+[root [union [union brk-sp spacers] [union ring-asm [y-out 21.0 -291.0 t5]]] "al7075"] [root pin-asm "al7075m"]
+[root a1 "al7075m"] [root a2 "al7075m"] [root a3 "al7075m"] [root a4 "al7075m"]
+[root j1m "motor"] [root j2m "motor"] [root j3m "motor"] [root j4m "motor"] [root j5m "motor"] [root j6m "motor"] [root j7m "motor"]
