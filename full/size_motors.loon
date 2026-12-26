@@ -6,7 +6,7 @@
 [let D2R 0.017453292519943295]
 [let up [fn [z] [* S [+ z 570.0]]]]                 ; from the mini's drawings, which count from its waist
 [let HIP_Y 130.0]                                   ; hip turn, hip roll, knee and ankle
-[let PIT_Y 54.0]                                    ; output face of the hip-pitch motor, moved: 3.6 mm stay between the two
+[let PIT_Y 53.2]                                    ; output face of the hip-pitch motor, moved: 3.6 mm stay between the two
 [let J1_Y 131.8]                                    ; output face of the first shoulder motor: 23.7 mm are free between it and the second one
 [let R04 [/ RS04_D 2.0]] [let L04 [+ RS04_BODY_L RS04_COVER_L]]
 
@@ -28,9 +28,9 @@
 [let waist-turn [az 0.0 0.0 1021.0 [cyl [/ RS03_D 2.0] RS03_LEN]]]
 [let waist-lean [two [ay -28.0 31.0 1196.0 m04]]]
 
-; ---- arms, hanging 5 degrees out. d = distance from the shoulder's middle along the arm
+; ---- arms, hanging 7 degrees out. d = distance from the shoulder's middle along the arm
 [let SH_Y 207.9] [let SH_Z [+ LEG [up 258.6]]]
-[let arm [fn [d o] [translate 0.0 SH_Y SH_Z [rotate 5.0 0.0 0.0 [translate 0.0 0.0 [- 0.0 d] o]]]]]
+[let arm [fn [d o] [translate 0.0 SH_Y SH_Z [rotate 7.0 0.0 0.0 [translate 0.0 0.0 [- 0.0 d] o]]]]]
 [let m06 [cyl [/ RS06_D 2.0] RS06_LEN]] [let m00 [cyl [/ RS00_D 2.0] RS00_LEN]] [let m03 [cyl [/ RS03_D 2.0] RS03_LEN]]
 [let shoulders [two [union
   [translate 0.0 J1_Y [+ LEG [up 266.9]] [rotate 80.0 0.0 0.0 [translate 0.0 0.0 [/ RS03_LEN 2.0] m03]]]
