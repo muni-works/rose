@@ -1,0 +1,24 @@
+; full head, eye mount: printed in BLACK, one piece with the dark ring round the lens. It carries the camera and fills the 22 mm eye from behind, so lens and ring look like one dark lens. DRAWING, do not make.
+; Camera: Waveshare IMX219-120, sizes from the maker's 3D file: board 25 x 24.2 x 1, lens 6.5 wide, its front 5.0 ahead of the board, plug 2.5 high on the lens' side, down here.
+; Two 2.0 x 6 plastic screws on the nose side, one pin and a rest on the outer side, where the wall is too close for screws. Two more screws hold the mount to the shell.
+[use shape [skin-of bx rod cut union-all lo hi EYE_Y EYE_Z]]
+[use eyeback [EYEBACK]]
+[let BOARD 75.5]                                 ; front of the camera's board. The lens' front is at 80.5
+[let UNDER 77.1]                                 ; 1.6 of room for the small parts on the board
+[let TILT 0.302] [let LEAN 0.052]                ; the face falls away outward and upward
+[let EDGE 81.6]                                  ; the ring's edge in the middle, follows the face
+[pub let eye-mount [fn [s]
+[let Y [* s EYE_Y]] [let at [fn [u v r a b] [rod r [* s [+ EYE_Y u]] [+ EYE_Z v] a b]]]
+[let box [fn [u0 u1 v0 v1 a b] [bx a [lo s [+ EYE_Y u0] [+ EYE_Y u1]] [+ EYE_Z v0] b [hi s [+ EYE_Y u0] [+ EYE_Y u1]] [+ EYE_Z v1]]]]
+; circle of radius r as seen from the front, on a plane that falls t outward and l upward
+[let ring [fn [x0 t l r] [let k [sqrt [+ 1.0 [* t t]]]] [let m [sqrt [+ 1.0 [+ [* t t] [* l l]]]]]
+  [sketch x0 Y EYE_Z [/ [* -1.0 [* s t]] k] [/ 1.0 k] 0.0 [/ [- 0.0 l] [* m k]] [/ [- 0.0 [* s [* t l]]] [* m k]] [/ [* k k] [* m k]]
+    #[[polygon [flatten [map [fn [i] [let a [/ [* 6.283185307 i] 96]] [let dy [* r [cos a]]] [let dz [* r [sin a]]] [let dx [- [* -1.0 [* s [* t dy]]] [* l dz]]]
+      #[[+ [* dx [/ [* -1.0 [* s t]] k]] [/ dy k]] [+ [* dx [/ [- 0.0 l] [* m k]]] [+ [* dy [/ [- 0.0 [* s [* t l]]] [* m k]]] [* dz [/ [* k k] [* m k]]]]]]] [range 0 96]]]]]]]]
+[let dish [union [loft #[[ring 79.8 0.0 0.0 3.6] [ring EDGE TILT LEAN 10.9]]] [loft #[[ring [- EDGE 0.01] TILT LEAN 10.9] [ring 100.0 TILT LEAN 10.95]]]]]
+[let behind-wall [intersection [skin-of EYEBACK] [union-all #[
+  [at -10.6 -6.6 2.4 BOARD 95.0] [at -10.6 6.9 2.4 BOARD 95.0] [at 10.6 -6.6 2.2 BOARD 95.0]
+  [box -9.7 9.7 9.1 10.7 73.4 95.0] [box -9.7 9.7 9.1 14.0 73.4 76.1] [box -9.0 4.0 13.0 17.2 73.4 76.1] [at -9.0 14.0 3.2 73.4 76.1] [at 4.0 14.0 3.2 73.4 76.1]]]]]
+[cut #[dish [at 0.0 0.0 3.2 70.0 90.0] [box -3.6 3.6 -3.6 3.6 70.0 79.1] [box -11.6 11.6 -15.4 -8.7 70.0 78.3]
+  [at -9.0 14.0 1.15 70.0 90.0] [at 4.0 14.0 1.15 70.0 90.0] [at -10.6 -6.6 0.85 70.0 81.5] [at -10.6 6.9 0.85 70.0 81.5]]
+  [union-all #[behind-wall [at 0.0 0.0 10.8 UNDER 90.0] [intersection [at 0.0 0.0 10.8 BOARD 79.0] [union [at 10.6 -6.6 3.0 BOARD 79.0] [at 9.0 3.0 2.4 BOARD 79.0]]] [at 10.6 -6.6 0.85 73.9 75.9]]]]]]
