@@ -8,6 +8,8 @@
 
 **What was in the way:** the corners of the pockets under the claws. They are sharp in the older drawing, and no cutter gets into them from the open side.
 
+**2026-12-26, EL05 and chest half: true circles.** The round outlines were drawn in one-degree steps, now they are arcs, so both export as an exact STEP. Fits as before: round faces move by 0.0012 at most, heights and stop walls not at all. The ends of the two slots moved by 0.02 and now stop 0.01 short of the stop walls. That is below the rest face, nothing touches there. The RS00 half keeps its steps.
+
 **What changed, all of it hidden once a motor is on:**
 - **Two slots from the motor side,** 0.6 deeper outward than the pocket, 11 degrees long, at the two stop walls (199 and 319 degrees). An end mill 2 across clears the corner through them, so the lug still meets a flat wall. Their upper end is part of the seat for the spring.
 - **No relief under the claws any more.** It only made room for the spring's two dimples. Six holes, 2.0 across, from the motor side take the dimples, 0.6 into the claw. A dimple has 0.4 of room each way.
@@ -30,7 +32,7 @@
 - **No pin holes.** Those are for a motor's disc, here friction holds.
 - Six M4 on a 24 circle, their heads 2.8 over the chest plate. Pick the length from that.
 - By hand: 100 N sideways on the crown gives 17.8 Nm at the plate, 123 N on the worst screw. Tightened to 2 Nm each holds about 2,500 N.
-- Exported file: closed, 0.023 off the drawing. The head's plate turns in and its contacts meet exactly as with the EL05 one.
+- Exported file: closed, matches the drawing (0.000). The head's plate turns in and its contacts meet exactly as with the EL05 one.
 
 ## The 3.60 and the spring's force
 
@@ -53,7 +55,7 @@ By hand, same sum as in `shared/hand/chuk-spring-load.mjs`, nothing tested. Each
 
 | | Result |
 |---|---|
-| Against the drawing | closed, deepest difference 0.023 |
+| Against the drawing | closed, deepest difference 0.023 (RS00), 0.012 (EL05), 0.000 (chest) |
 | Against the older files | differ only at the slots, the dimple holes and the filled relief |
 | Arm tool's plate turned in (`lathe-turn.rs`) | touches nowhere from 48 degrees to the lock, room over the lugs 1.03, the same as before |
 | Past the lock | stops after 1 degree on the whole flat wall, the same as before |
@@ -82,5 +84,5 @@ Goal 1.5. It would give way at roughly 115 Nm. A fall onto the hand is about 180
 **With the head's own contact ring** (`../ring/RING.md`): both files, ground first, no wrong pairs.
 
     sha256 arm-rs00-lathe.stl ce1ad3fd00042299a33ee18fb93b841679dda4e86d3a25b829e033ee8616ada1
-    sha256 arm-chest-lathe.stl 1b5fa5ea294147b647b00c3116de387a4a8a0b593e7dfb6872ad2e4707268e45
-    sha256 arm-el05-lathe.stl d6d191f64ad2af771a245b69e62cb088970c1c89a7e46631ba4ed3c7ab1ed5d5
+    sha256 arm-chest-lathe.stl 95b55b254677da76629d901ede0d66953828297479b2ed703127c3291a9ee0c1
+    sha256 arm-el05-lathe.stl 22c801f1897236ae1df33bd57cb9132632eaa6929bff262d74c287c863ba3c4c
