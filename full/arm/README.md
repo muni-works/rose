@@ -4,7 +4,7 @@
 
 ![metal of the whole arm](arm.jpg)
 
-Loon is the source. Run with `VCAD_LOON_PATH` set to the repo root. `arm.loon` shows the whole arm with plain motors, `upper_arm.loon` the shoulder and upper arm alone. Covers aren't drawn yet.
+Parts list with rough prices: [PARTS.md](PARTS.md). Loon is the source. Run with `VCAD_LOON_PATH` set to the repo root. `arm.loon` shows the whole arm with plain motors, `upper_arm.loon` the shoulder and upper arm alone. Covers aren't drawn yet.
 
 | Part | File | Per arm | Made from | Weight, all |
 | --- | --- | --- | --- | --- |
@@ -43,7 +43,7 @@ Peak stress in the exported part against yield: 125 MPa for 5083, 480 for 7075. 
 | | upper-arm motor's full 36 N·m, twisting | **1.36, below the goal** |
 | a1, elbow to forearm motor (0.9 mm) | lowest of 5: full motor torques and 3 kg from every side, two of them repeated after its hub went from 5 to 4 mm | 3.4 |
 | a2, forearm motor to wrist (0.75 mm) | lowest of 3, 14 N·m each | 2.9 |
-| a3, between the wrist motors (0.75 mm) | bending, twisting | 1.6, 1.5 |
+| a3, between the wrist motors (0.75 mm) | bending, twisting, sideways | 1.5, 1.5, 1.7 |
 | | sideways (0.9 mm, before a small bevel was added) | 1.9 |
 | a4, wrist to hand lock (0.75 mm) | lowest of 3, 14 N·m each | 1.7 |
 
